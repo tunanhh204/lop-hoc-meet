@@ -14,7 +14,7 @@ module.exports = ({ KEY, body, send }) => {
   const load = () => cred ? Promise.resolve() : loading ||= (async () => {
     await pool.query(`CREATE TABLE IF NOT EXISTS admin_password (id int PRIMARY KEY CHECK (id=1), salt text NOT NULL, hash text NOT NULL, env_mark text NOT NULL, changed_at timestamptz NOT NULL DEFAULT now());
       CREATE TABLE IF NOT EXISTS admin_resets (token_hash text PRIMARY KEY, expires_at timestamptz NOT NULL, used_at timestamptz);
-      ALTER TABLE admin_password ADD COLUMN IF NOT EXISTS email text; ALTER TABLE admin_resets ADD COLUMN IF NOT EXISTS email text`);
+      ALTER TABLE admin_password ADD COLUMN IF NOT EXISTS email text, ADD COLUMN IF NOT EXISTS avatar text; ALTER TABLE admin_resets ADD COLUMN IF NOT EXISTS email text`);
     // Quản trị đổi TEACHER_KEY trên Render thì TEACHER_KEY mới được ưu tiên: lối vào dự phòng khi mất email.
     const r = (await pool.query("SELECT * FROM admin_password WHERE id=1")).rows[0], ok = r && r.env_mark === envMark, email = (r && r.email) || "";
     cred = ok ? { salt: r.salt, hash: r.hash, ver: r.hash, email } : { hash: null, ver: "", email };
@@ -47,6 +47,16 @@ module.exports = ({ KEY, body, send }) => {
       setCookie(req, res, `${exp}.${sign(exp)}`, keep ? DAYS * 86400 : null); send(res, { ok: 1 });
     },
     async "/api/logout"(req, res) { setCookie(req, res, "", 0); send(res, { ok: 1 }); },
+    async "/api/me"(req, res) {
+      if (!await teacherAuth(req)) return send(res, { error: "Cô cần đăng nhập lại" }, 401);
+      send(res, { email: user(), avatar: pool ? ((await pool.query("SELECT avatar FROM admin_password WHERE id=1")).rows[0] || {}).avatar || "" : "" });
+    },
+    async "/api/avatar"(req, res, b) { // img rỗng: bỏ ảnh, hiện lại chữ cái đầu
+      if (!await teacherAuth(req)) return send(res, { error: "Cô cần đăng nhập lại" }, 401);
+      const img = String(b.img || ""); if (img && (img.length > 1e5 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(img))) return send(res, { error: "Ảnh chưa đúng. Cô chọn ảnh JPG hoặc PNG nhé." }, 400);
+      if (!pool || !(await pool.query("UPDATE admin_password SET avatar=$1 WHERE id=1", [img || null])).rowCount) return send(res, { error: "Cô kích hoạt tài khoản bằng email trước nhé." }, 409);
+      send(res, { ok: 1 });
+    },
     async "/api/auth-state"(req, res) { await load(); send(res, { setup: needSetup(), mail: mailReady }); },
     async "/api/forgot"(req, res, b) {
       await load(); const ip = ipOf(req), email = String(b.email || "").trim().toLowerCase(), setup = needSetup();

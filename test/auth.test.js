@@ -42,3 +42,12 @@ test("Lần đầu khi chưa cài gửi thư: có mã kích hoạt thì đặt m
   assert.equal((await post("/api/reset", { token: r.d.token, pass: "mat khau dau tien" })).s, 200); assert.equal((await post("/api/login", { user: "a@b.vn", pass: "mat khau dau tien" })).s, 200); assert.equal((await post("/api/forgot", { email: "a@b.vn" })).s, 503);
   await db.query("DROP TABLE admin_password, admin_resets");
 });
+
+test("Ảnh đại diện: phải đăng nhập, chỉ nhận ảnh JPEG nhỏ, đổi mật khẩu vẫn giữ", async () => {
+  await stop(); await db.query("DROP TABLE IF EXISTS admin_password, admin_resets"); await start("khoa-goc-6", { BREVO_API_KEY: "" }); const J = "data:image/jpeg;base64,/9j/4AAQ", A = (img, cookie) => post("/api/avatar", { img }, { cookie });
+  const make = async () => { const t = (await post("/api/forgot", { email: "a@b.vn", code: "khoa-goc-6" })).d.token; await post("/api/reset", { token: t, pass: "mat khau dau tien" }); return (await post("/api/login", { user: "a@b.vn", pass: "mat khau dau tien" })).c; }, c = await make();
+  assert.equal((await post("/api/me", {})).s, 401); assert.equal((await A(J, "")).s, 401); assert.deepEqual((await post("/api/me", {}, { cookie: c })).d, { email: "a@b.vn", avatar: "" });
+  for (const x of ["data:image/svg+xml;base64,PHN2Zz4=", 'data:image/jpeg;base64,/9j/"onerror=x', "https://example.com/a.jpg", J + "A".repeat(1e5)]) assert.equal((await A(x, c)).s, 400);
+  assert.equal((await A(J, c)).s, 200); assert.equal((await post("/api/me", {}, { cookie: c })).d.avatar, J); assert.equal((await A("", c)).s, 200); assert.equal((await post("/api/me", {}, { cookie: c })).d.avatar, "");
+  await db.query("DROP TABLE admin_password, admin_resets");
+});
