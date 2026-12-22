@@ -102,7 +102,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
   const miss = k => { for (const x of [k, "all"]) tries.set(x, (tries.get(x) || 0) + 1); };
 
   // ---- Rút lại: khoá dòng học sinh nên lần chụp đang chờ phải xếp sau và bị từ chối ----
-  const cache = new Map(), permits = new Map(), live = new Map();
+  const photo = require("./photo"), photoAt = new Map(), cache = new Map(), permits = new Map(), live = new Map();
   const label = n => n || "Học sinh chưa có tên";
   const forget = sid => { cache.delete(sid); for (const [k, p] of permits) if (p.sid === sid) permits.delete(k); };
   async function withdraw(sid, rid, purposes, actor, channel) {
@@ -118,6 +118,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
       if (!todo.length) throw new Stop(409, "Không có đồng ý nào đang hiệu lực để rút");
       await record(t, rq, actor, channel, todo.map(p => [p, "withdrawn"]));
       await t("UPDATE consent_requests SET withdrawn_at=now() WHERE id=$1", [rq.id]);
+      if (purposes.includes("study")) await t("UPDATE students SET avatar=NULL WHERE id=$1", [sid]);
       return (await t("DELETE FROM evidence_images WHERE student_id=$1 RETURNING id", [sid])).length;
     });
     forget(sid);
@@ -129,7 +130,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
   // ---- Thiết bị của học sinh ----
   async function device(req, t = q) {
     const m = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization || "");
-    const [d] = m ? await t("SELECT d.*, s.name FROM student_devices d JOIN students s ON s.id=d.student_id WHERE token_hash=$1 AND revoked_at IS NULL", [sha(m[1])]) : [];
+    const [d] = m ? await t("SELECT d.*, s.name, left(md5(s.avatar),10) ava FROM student_devices d JOIN students s ON s.id=d.student_id WHERE token_hash=$1 AND revoked_at IS NULL", [sha(m[1])]) : [];
     if (!d) throw new Stop(401, "Em mở link lớp cô gửi để bắt đầu", { stop: true });
     return d;
   }
@@ -205,6 +206,15 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
       }
       return { name };
     },
+    // Ảnh tài khoản Google của em, lấy ở màn chờ vào Meet. Chỉ nhận khi em đang đồng ý; rút đồng ý hoặc xoá em thì xoá ảnh.
+    "POST /api/s/photo": async ({ b, req }) => {
+      const d = await device(req), ok = async t => { const { e } = await stateOf(d, t); if (e.stale || e.withdrawn.study || e.student.study !== "granted") throw new Stop(403, "Chưa đủ đồng ý để lưu ảnh"); };
+      await ok(q); if (Date.now() - (photoAt.get(d.student_id) || 0) < 20000) throw new Stop(429, "Em thử lại sau ít giây"); photoAt.set(d.student_id, Date.now());
+      const img = await photo(b.url, 96); if (!img) throw new Stop(400, "Không lấy được ảnh");
+      const ava = await tx(async t => { await lock(t, d.student_id); await ok(t); return (await t("UPDATE students SET avatar=$2 WHERE id=$1 AND hidden_at IS NULL RETURNING left(md5(avatar),10) ava", [d.student_id, img]))[0]?.ava; });
+      const l = live.get(d.student_id); if (l && ava) { l.s.ava = ava; push(l.c); }
+      return { ok: 1 };
+    },
     "POST /api/s/state": async ({ b, req }) => {
       const d = await device(req), { rq, e } = await stateOf(d);
       const ses = b.code && !e.stale && !e.withdrawn.study && e.student.study === "granted" ? await session(q, normCode(b.code)) : null;
@@ -221,7 +231,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
       let s = c.students[d.student_id];
       if (a.pending) { // chưa duyệt: chỉ cho cô biết có em đang chờ, không ghi nhận trạng thái học
         const first = !s; s = c.students[d.student_id] ||= { id: d.student_id, name: d.name, title: "", host: "", st: "wait", viol: 0, reminder: null, mode: "ext", at: Date.now() };
-        s.st = "wait"; s.note = ""; s.name = d.name; s.seen = Date.now(); live.set(d.student_id, { s, c, code, meet: "visible", sharing: false }); if (first) push(c);
+        s.st = "wait"; s.note = ""; s.name = d.name; s.ava = d.ava; s.seen = Date.now(); live.set(d.student_id, { s, c, code, meet: "visible", sharing: false }); if (first) push(c);
         return { session: ses.id, pending: true, name: d.name };
       }
       if (s && s.st === "wait") { delete c.students[d.student_id]; s = null; }
@@ -229,7 +239,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
       const prev = s.st, prevNote = s.note || "";
       const limit = meet === "unfocused" ? ses.away_seconds * 2 : ses.away_seconds;
       s.note = b.stopped ? "Đã bấm Dừng ngay" : meet === "closed" ? "Không mở phòng Meet" : meet !== "visible" && away >= limit ? "Rời Meet " + away + " giây" : a.capture && !sharing ? "Chưa chia sẻ toàn màn hình" : "";
-      s.st = s.note ? "off" : "learn"; s.seen = Date.now(); s.meetOpen = meet !== "closed"; s.noCapture = !a.capture;
+      s.st = s.note ? "off" : "learn"; s.seen = Date.now(); s.ava = d.ava; s.meetOpen = meet !== "closed"; s.noCapture = !a.capture;
       if (s.st === "off" && (prev !== "off" || s.note.slice(0, 4) !== prevNote.slice(0, 4))) { s.viol++; ev(c, `<b>${esc(label(d.name))}</b>: ${s.note}`, true); }
       live.set(d.student_id, { s, c, code, meet, sharing });
       const reminder = s.reminder; s.reminder = null; push(c);
@@ -262,7 +272,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
     // ===== Cô giáo =====
     "GET /api/c/list": async () => {
       const out = [];
-      for (const s of await q("SELECT s.id,s.name,s.created_at,(SELECT count(*)::int FROM evidence_images i WHERE i.student_id=s.id AND i.expires_at>now()) images FROM students s WHERE hidden_at IS NULL AND EXISTS (SELECT 1 FROM consent_requests r WHERE r.student_id=s.id) ORDER BY s.name, s.created_at")) {
+      for (const s of await q("SELECT s.id,s.name,s.created_at,left(md5(s.avatar),10) ava,(SELECT count(*)::int FROM evidence_images i WHERE i.student_id=s.id AND i.expires_at>now()) images FROM students s WHERE hidden_at IS NULL AND EXISTS (SELECT 1 FROM consent_requests r WHERE r.student_id=s.id) ORDER BY s.name, s.created_at")) {
         const rq = await current(q, s.id), recs = await recsOf(q, rq.id), e = evaluate(rq, recs);
         out.push({ ...s, status: status(rq, e), by: recs.some(r => r.actor === "guardian") ? "guardian" : recs.some(r => r.actor === "teacher_attest") ? "teacher" : "", student: e.student, allowed: e.allowed, studentAt: rq.student_at, validUntil: rq.valid_until });
       }
@@ -290,7 +300,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
       return { url: baseUrl(req) + "/xac-nhan#" + token };
     },
     "POST /api/c/remove": async ({ b }) => {
-      await tx(async t => { await lock(t, b.id); await t("UPDATE students SET hidden_at=now() WHERE id=$1", [b.id]); await t("UPDATE student_devices SET revoked_at=now() WHERE student_id=$1 AND revoked_at IS NULL", [b.id]); await t("DELETE FROM evidence_images WHERE student_id=$1", [b.id]); });
+      await tx(async t => { await lock(t, b.id); await t("UPDATE students SET hidden_at=now(), avatar=NULL WHERE id=$1", [b.id]); await t("UPDATE student_devices SET revoked_at=now() WHERE student_id=$1 AND revoked_at IS NULL", [b.id]); await t("DELETE FROM evidence_images WHERE student_id=$1", [b.id]); });
       forget(b.id); const l = live.get(b.id); if (l) { delete l.c.students[b.id]; live.delete(b.id); push(l.c); }
       return { ok: 1 };
     },
@@ -298,6 +308,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
     "GET /api/c/history": async ({ u }) => ({
       records: await q("SELECT id::text,purpose,decision,actor,channel,terms_version,at FROM consent_records WHERE student_id=$1 ORDER BY id DESC", [u.searchParams.get("id")]),
       captures: await q("SELECT at,result,reason FROM capture_log WHERE student_id=$1 ORDER BY id DESC LIMIT 50", [u.searchParams.get("id")]) }),
+    "GET /api/c/avatar": async ({ u }) => { const [i] = await q("SELECT avatar FROM students WHERE id=$1 AND avatar IS NOT NULL", [u.searchParams.get("id")]); if (!i) throw new Stop(404, "Không có ảnh"); const [, type, d] = /^data:(image\/\w+);base64,(.*)$/.exec(i.avatar); return { raw: Buffer.from(d, "base64"), type, cache: "private, max-age=86400" }; },
     "GET /api/c/images": async ({ u }) => ({ images: await q("SELECT id,at,away_seconds,expires_at FROM evidence_images WHERE student_id=$1 AND expires_at>now() ORDER BY at DESC", [u.searchParams.get("id")]) }),
     "GET /api/c/image": async ({ u }) => { const [i] = await q("SELECT jpeg FROM evidence_images WHERE id=$1 AND expires_at>now()", [u.searchParams.get("id")]); if (!i) throw new Stop(404, "Ảnh đã bị xoá"); return { raw: i.jpeg, type: "image/jpeg" }; },
     "POST /api/c/image-delete": async ({ b }) => { await q("DELETE FROM evidence_images WHERE id=$1", [b.id]); return { ok: 1 }; },
@@ -359,7 +370,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
       const b = req.method === "POST" ? (await body(req)) || {} : {};
       await init();
       const o = await r({ b, req, u, k: "link:" + who(req) });
-      if (o.raw !== undefined) { res.writeHead(200, { "Content-Type": o.type, "Cache-Control": "no-store" }); res.end(o.raw); } else send(res, o);
+      if (o.raw !== undefined) { res.writeHead(200, { "Content-Type": o.type, "Cache-Control": o.cache || "no-store", "X-Content-Type-Options": "nosniff" }); res.end(o.raw); } else send(res, o);
     } catch (e) {
       if (e instanceof Stop) send(res, { error: e.message, ...e.extra }, e.code);
       else { console.error(u.pathname, e.message); send(res, { error: "Tạm thời chưa kiểm tra được đồng ý. Không chụp ảnh." }, 503); }

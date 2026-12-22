@@ -16,7 +16,7 @@ function pub(c) {
   const now = Date.now();
   return { allow: c.allow, block: c.block, events: c.events.slice(0, 80),
     students: Object.values(c.students).map(s => ({ id: s.id, name: s.name, title: s.title, host: s.host, windows: s.windows, meetOpen: s.meetOpen,
-      st: now - s.seen > 20000 ? "idle" : s.st, at: s.at || 0, viol: s.viol, mode: s.mode || "ext", frameAt: 0, shots: s.shots || 0, noCapture: !!s.noCapture, note: s.note || "" })) };
+      st: now - s.seen > 20000 ? "idle" : s.st, at: s.at || 0, ava: s.ava || "", viol: s.viol, mode: s.mode || "ext", frameAt: 0, shots: s.shots || 0, noCapture: !!s.noCapture, note: s.note || "" })) };
 }
 function push(c) { const d = "data: " + JSON.stringify(pub(c)) + "\n\n"; c.sse.forEach(r => r.write(d)); }
 function ev(c, text, bad) { c.events.unshift({ at: Date.now(), text, bad: +bad || 0 }); /* 1: cần chú ý, 2: mất kết nối, rút đồng ý */ c.events.length = Math.min(c.events.length, 300); }

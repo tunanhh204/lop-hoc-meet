@@ -25,6 +25,10 @@ chrome.tabs.onUpdated.addListener((_, c, t) => { if (c.status === "complete" && 
 async function remember(code) { const { rooms = [] } = await chrome.storage.local.get("rooms"); await chrome.storage.local.set({ rooms: [code, ...rooms.filter(r => r !== code)].slice(0, 20) }); }
 async function handle(m, from) {
   if (m.type === "name") return api("name", { name: m.name });
+  if (m.type === "photo") { // ảnh không đổi thì không gửi lại trong 1 ngày
+    const { pic } = await chrome.storage.local.get("pic"), token = await getToken(); if (pic && pic.url === m.url && pic.token === token && Date.now() - pic.at < 864e5) return { ok: true };
+    await api("photo", { url: m.url }); await chrome.storage.local.set({ pic: { url: m.url, token, at: Date.now() } }); return { ok: true };
+  }
   if (!from.startsWith(DEFAULT_SERVER + "/join")) throw Error("Nguồn không hợp lệ");
   const code = /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(m.c) ? m.c : ""; if (!code) throw Error("Link lớp chưa đúng");
   if (m.type === "status") {
@@ -36,6 +40,6 @@ async function handle(m, from) {
   await chrome.storage.local.set({ token }); await remember(code); return { ok: true };
 }
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
-  if (!["name", "status", "enroll"].includes(m?.type)) return;
+  if (!["name", "photo", "status", "enroll"].includes(m?.type)) return;
   handle(m, sender.url || "").then(reply, e => reply({ error: e.message })); return true;
 });

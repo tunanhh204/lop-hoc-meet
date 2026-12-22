@@ -10,7 +10,7 @@ const teacher = (p, b) => call("/api/c/" + p, b, { cookie });
 const stu = (p, b, tok) => call("/api/s/" + p, b || {}, { Authorization: "Bearer " + tok });
 const free = () => new Promise(r => { const s = net.createServer().listen(0, () => { const p = s.address().port; s.close(() => r(p)); }); });
 async function startServer() {
-  srv = spawn(process.execPath, [path.join(__dirname, "../server/server.js")], { env: { ...process.env, PORT: port, TEACHER_KEY: KEY, DATABASE_URL: DB.replace(/@([^/:]+)(:\d+)?\//, `@127.0.0.1:${proxyPort}/`), CONSENT_SECRET: "bi-mat-chi-de-thu-nghiem", TEACHER_NAME: "Cô Thử", TEACHER_CONTACT: "0900000000" }, stdio: "ignore" });
+  srv = spawn(process.execPath, [path.join(__dirname, "../server/server.js")], { env: { ...process.env, PORT: port, TEACHER_KEY: KEY, DATABASE_URL: DB.replace(/@([^/:]+)(:\d+)?\//, `@127.0.0.1:${proxyPort}/`), CONSENT_SECRET: "bi-mat-chi-de-thu-nghiem", TEACHER_NAME: "Cô Thử", TEACHER_CONTACT: "0900000000", NODE_OPTIONS: "-r " + path.join(__dirname, "google-gia.js") }, stdio: "ignore" });
   for (let i = 0; i < 60; i++) { try { const r = await fetch(base() + "/api/login", { method: "POST", body: JSON.stringify({ user: "CoGiao", pass: KEY, remember: true }) }); cookie = r.headers.get("set-cookie").split(";")[0]; if ((await teacher("list")).s === 200) return; } catch {} await new Promise(r => setTimeout(r, 100)); } throw new Error("server không chạy");
 }
 before(async () => {
@@ -85,3 +85,13 @@ test("Đăng nhập: sai tài khoản, sai mật khẩu, cookie giả, sai nhi�
 });
 test("Điều khoản trên trang giống hệt Mục 4", async () => { const l = await parent(await student("Chữ")), t = require("../server/terms.json"); assert.deepEqual(l.terms.paragraphs, t.guardian.paragraphs.map(x => x.replace("[tên cô, số liên hệ]", "Cô Thử, 0900000000"))); assert.deepEqual((await T()).paragraphs, t.student.paragraphs); });
 test("Ảnh quá hạn không xem được", async () => { const p = await full("Quá hạn"); await hb(p); await shoot(p); await db.query("UPDATE evidence_images SET expires_at=now()-interval '1 second' WHERE student_id=$1", [p.id]); assert.equal(await images(p), 0); });
+
+test("Ảnh đại diện học sinh: chỉ khi em đồng ý, chỉ từ Google, cô mới xem được, rút hoặc xoá là mất", async () => {
+  const PIC = "https://lh3.googleusercontent.com/a/anh-a=s192-c-mo", ph = (p, url = PIC) => stu("photo", { url }, p.tok), find = async p => (await teacher("list")).d.students.find(s => s.id === p.id), get = (p, h = { cookie }) => fetch(base() + "/api/c/avatar?id=" + p.id, { headers: h });
+  const p = await student("Ảnh A"); assert.equal((await find(p)).ava, null); assert.equal((await get(p)).status, 404); assert.equal((await stu("photo", { url: PIC }, "0".repeat(64))).s, 401);
+  assert.equal((await ph(p)).s, 200); assert.match((await find(p)).ava, /^[0-9a-f]{10}$/); const r = await get(p); assert.equal(r.status, 200); assert.equal(r.headers.get("content-type"), "image/webp"); assert.equal((await get(p, {})).status, 401); assert.equal((await ph(p)).s, 429);
+  const o = await student("Ảnh B"); assert.equal((await ph(o, "https://kho-anh-la.example/x.jpg")).s, 400); assert.equal((await find(o)).ava, null);
+  const n = await student("Ảnh C", false, false); assert.equal((await ph(n)).s, 403);
+  assert.equal((await stu("withdraw", { purposes: ["study"] }, p.tok)).s, 200); assert.equal((await get(p)).status, 404);
+  const x = await student("Ảnh D"); await ph(x); await teacher("remove", { id: x.id }); assert.equal((await db.query("SELECT avatar FROM students WHERE id=$1", [x.id])).rows[0].avatar, null);
+});

@@ -1,7 +1,7 @@
 // Tài khoản vào trang quản lý. Mỗi người một tài khoản (email + mật khẩu, hoặc Google), thấy chung lớp và học sinh. Học sinh không cần tài khoản.
 // Muốn có tài khoản phải có mã kích hoạt, vì trang này công khai. Người đầu tiên dùng TEACHER_KEY; người sau dùng mã do người đang có tài khoản tạo trên trang.
 // Mọi mã chỉ dùng một lần. Mất hết lối vào: đổi TEACHER_KEY trên Render là có mã kích hoạt mới.
-const crypto = require("crypto"), { promisify } = require("util"), scrypt = promisify(crypto.scrypt), env = process.env;
+const crypto = require("crypto"), { promisify } = require("util"), scrypt = promisify(crypto.scrypt), env = process.env, photo = require("./photo");
 const sha = s => crypto.createHash("sha256").update(String(s)).digest("hex");
 const same = (a, b) => crypto.timingSafeEqual(Buffer.from(sha(a)), Buffer.from(sha(b)));
 const DAYS = 30, RESET_MIN = 30, MIN_LEN = 10, INVITE_HOURS = 24, MAX_USERS = 20, ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -84,14 +84,6 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
     const c = JSON.parse(Buffer.from(String((await r.json()).id_token).split(".")[1], "base64url"));
     if (!["https://accounts.google.com", "accounts.google.com"].includes(c.iss) || c.aud !== GID || !(c.exp * 1000 > Date.now()) || !c.sub || !c.email || String(c.email_verified) !== "true") throw new Error("Thông tin Google trả về không hợp lệ");
     return { sub: String(c.sub), email: String(c.email).toLowerCase(), hd: !!c.hd, name: nick(c.name), pic: String(c.picture || "") };
-  }
-  // Chép ảnh về máy chủ (chỉ từ kho ảnh của Google) để trang của cô không phải tải từ nơi khác.
-  async function photo(pic) {
-    try {
-      const u = new URL(pic.replace(/=s\d+-c$/, "=s192-c")); if (u.protocol !== "https:" || !u.hostname.endsWith(".googleusercontent.com")) return null;
-      const r = await fetch(u, { signal: AbortSignal.timeout(4000), redirect: "error" }), t = (r.headers.get("content-type") || "").split(";")[0]; if (!r.ok || !/^image\/(jpeg|png|webp)$/.test(t)) return null;
-      const b = Buffer.from(await r.arrayBuffer()); return b.length && b.length <= 150000 ? `data:${t};base64,${b.toString("base64")}` : null;
-    } catch { return null; }
   }
   // Chỉ tin email khi chính Google quản lý hộp thư đó (Gmail hoặc Workspace); còn lại phải khớp mã tài khoản Google đã lưu.
   const mine = g => [...users.values()].find(u => u.google_sub === g.sub) || (g.hd || g.email.endsWith("@gmail.com") ? byEmail(g.email) : null);
