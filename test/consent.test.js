@@ -79,7 +79,7 @@ test("Đăng nhập: sai tài khoản, sai mật khẩu, cookie giả, sai nhi�
   const L = (user, pass, ip) => call("/api/login", { user, pass }, { "x-forwarded-for": ip });
   assert.equal((await L("aiđó", KEY, "7.0.0.1")).s, 401); assert.equal((await L("cogiao", "sai", "7.0.0.1")).s, 401); assert.equal((await L("cogiao", KEY, "7.0.0.1")).s, 200);
   const ck = async remember => (await fetch(base() + "/api/login", { method: "POST", body: JSON.stringify({ user: "cogiao", pass: KEY, remember }) })).headers.get("set-cookie"); assert.match(await ck(true), /Max-Age=2592000/); assert.doesNotMatch(await ck(false), /Max-Age/); assert.match(await ck(false), /HttpOnly; SameSite=Strict/);
-  const [n, sig] = cookie.slice(3).split("."); for (const c of [`lh=${+n + 1000}.${sig}`, `lh=${n}.${"0".repeat(64)}`, "lh=1." + sig]) assert.equal((await call("/api/c/list", null, { cookie: c })).s, 401);
+  const [id, n, sig] = cookie.slice(3).split("."); for (const c of [`lh=${id}.${+n + 1000}.${sig}`, `lh=${id}.${n}.${"0".repeat(64)}`, `lh=1.${n}.${sig}`, `lh=${id}.1.${sig}`]) assert.equal((await call("/api/c/list", null, { cookie: c })).s, 401);
   assert.equal((await call("/api/t/remind?code=" + CODE, { id: "all" })).s, 401);
   for (let i = 0; i < 10; i++) await L("cogiao", "sai", "7.0.0.2"); assert.equal((await L("cogiao", KEY, "7.0.0.2")).s, 429);
 });

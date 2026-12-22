@@ -1,37 +1,67 @@
-// Tài khoản của cô. Lần đầu: bấm Quên mật khẩu, nhập email + mã kích hoạt (TEACHER_KEY), đặt mật khẩu; email và mật khẩu (dạng băm) lưu trong database.
-// Bắt buộc có mã kích hoạt vì trang này công khai: không có nó thì người lạ bấm trước sẽ chiếm được tài khoản.
+// Tài khoản vào trang quản lý. Mỗi người một tài khoản (email + mật khẩu, hoặc Google), thấy chung lớp và học sinh. Học sinh không cần tài khoản.
+// Muốn có tài khoản phải có mã kích hoạt, vì trang này công khai. Người đầu tiên dùng TEACHER_KEY; người sau dùng mã do người đang có tài khoản tạo trên trang.
+// Mọi mã chỉ dùng một lần. Mất hết lối vào: đổi TEACHER_KEY trên Render là có mã kích hoạt mới.
 const crypto = require("crypto"), { promisify } = require("util"), scrypt = promisify(crypto.scrypt), env = process.env;
 const sha = s => crypto.createHash("sha256").update(String(s)).digest("hex");
 const same = (a, b) => crypto.timingSafeEqual(Buffer.from(sha(a)), Buffer.from(sha(b)));
-const DAYS = 30, RESET_MIN = 30, MIN_LEN = 10;
+const DAYS = 30, RESET_MIN = 30, MIN_LEN = 10, INVITE_HOURS = 24, MAX_USERS = 20, ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/, BAD_CODE = "Mã kích hoạt chưa đúng, đã dùng hoặc đã hết hạn";
 
-module.exports = ({ KEY, body, send }) => {
-  const FIXED = (env.TEACHER_USER || "").trim().toLowerCase(), SECRET = env.CONSENT_SECRET || "";
-  const envMark = crypto.createHmac("sha256", SECRET).update("khoa-goc:" + KEY).digest("hex");
-  let pool, cred = env.DATABASE_URL ? null : { hash: null, ver: "", email: "" }, loading;
-  const user = () => FIXED || cred.email || "cogiao", needSetup = () => !!pool && !user().includes("@");
+module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
+  const SECRET = env.CONSENT_SECRET || "", envMark = crypto.createHmac("sha256", SECRET).update("khoa-goc:" + KEY).digest("hex");
+  // Tài khoản tạm "cogiao" + TEACHER_KEY, chỉ dùng được khi chưa có tài khoản nào.
+  const MASTER = { id: 0, email: "cogiao", ver: "" };
+  let pool, users = env.DATABASE_URL ? null : new Map(), loading;
   if (env.DATABASE_URL) { pool = new (require("pg").Pool)({ connectionString: env.DATABASE_URL, max: 2, connectionTimeoutMillis: 5000, query_timeout: 8000 }); pool.on("error", e => console.error("Database:", e.message)); }
-  const load = () => cred ? Promise.resolve() : loading ||= (async () => {
-    await pool.query(`CREATE TABLE IF NOT EXISTS admin_password (id int PRIMARY KEY CHECK (id=1), salt text NOT NULL, hash text NOT NULL, env_mark text NOT NULL, changed_at timestamptz NOT NULL DEFAULT now());
-      CREATE TABLE IF NOT EXISTS admin_resets (token_hash text PRIMARY KEY, expires_at timestamptz NOT NULL, used_at timestamptz);
-      ALTER TABLE admin_password ADD COLUMN IF NOT EXISTS email text, ADD COLUMN IF NOT EXISTS avatar text, ADD COLUMN IF NOT EXISTS google_sub text, ADD COLUMN IF NOT EXISTS google_avatar text; ALTER TABLE admin_resets ADD COLUMN IF NOT EXISTS email text`);
-    // Quản trị đổi TEACHER_KEY trên Render thì TEACHER_KEY mới được ưu tiên: lối vào dự phòng khi mất email.
-    const r = (await pool.query("SELECT * FROM admin_password WHERE id=1")).rows[0], ok = r && r.env_mark === envMark, email = (r && r.email) || "";
-    cred = ok ? { salt: r.salt, hash: r.hash, ver: r.hash, email, sub: r.google_sub } : { hash: null, ver: "", email };
+  const refresh = async () => { users = new Map((await pool.query("SELECT id,email,salt,hash,google_sub,ver FROM admin_users ORDER BY id")).rows.map(r => [r.id, r])); };
+  async function tx(fn) {
+    const c = await pool.connect();
+    try { await c.query("BEGIN"); const r = await fn(c); await c.query("COMMIT"); return r; } catch (e) { await c.query("ROLLBACK").catch(() => {}); throw e; } finally { c.release(); }
+  }
+  const load = () => users ? Promise.resolve() : loading ||= (async () => {
+    await tx(async c => {
+      await c.query("SELECT pg_advisory_xact_lock(724501)");
+      await c.query(`CREATE TABLE IF NOT EXISTS admin_users (id serial PRIMARY KEY, email text NOT NULL UNIQUE, salt text, hash text, google_sub text UNIQUE, avatar text, google_avatar text, ver text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+        CREATE TABLE IF NOT EXISTS admin_codes (code_hash text PRIMARY KEY, expires_at timestamptz, used_at timestamptz);
+        CREATE TABLE IF NOT EXISTS admin_resets (token_hash text PRIMARY KEY, expires_at timestamptz NOT NULL, used_at timestamptz);
+        ALTER TABLE admin_resets ADD COLUMN IF NOT EXISTS email text, ADD COLUMN IF NOT EXISTS code_hash text`);
+      // Bản cũ chỉ có một tài khoản trong bảng admin_password: chép sang một lần, giữ mật khẩu, Google và ảnh.
+      if ((await c.query("SELECT to_regclass('admin_password') t")).rows[0].t) {
+        const o = (await c.query("SELECT * FROM admin_password WHERE id=1")).rows[0];
+        if (o && o.email) {
+          await c.query("INSERT INTO admin_users(email,salt,hash,google_sub,avatar,google_avatar,ver) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING", [o.email, o.salt, o.hash, o.google_sub || null, o.avatar || null, o.google_avatar || null, o.hash]);
+          await c.query("INSERT INTO admin_codes(code_hash,used_at) VALUES($1,now()) ON CONFLICT DO NOTHING", [o.env_mark]);
+        }
+        await c.query("ALTER TABLE admin_password RENAME TO admin_password_cu");
+      }
+      await c.query("INSERT INTO admin_codes(code_hash) VALUES($1) ON CONFLICT DO NOTHING", [envMark]);
+    });
+    await refresh();
   })().finally(() => { loading = null; });
-  const check = async pass => cred.hash ? same((await scrypt(pass, cred.salt, 32)).toString("hex"), cred.hash) : same(pass, KEY);
+  const byEmail = e => [...users.values()].find(u => u.email === e), needSetup = () => !!pool && !users.size;
+  const checkPass = async (u, pass) => { const h = (await scrypt(pass, (u && u.salt) || "0", 32)).toString("hex"); return !!(u && u.hash) && same(h, u.hash); };
 
-  // Phiên: cookie có chữ ký. Đổi mật khẩu thì mọi phiên cũ hết hiệu lực.
-  const sign = exp => crypto.createHmac("sha256", [KEY, user(), SECRET, cred.ver].join("|")).update("phien:" + exp).digest("hex");
+  // Mã kích hoạt: chỉ lưu dạng băm. Mã tạo trên trang gõ hoa, thường, có gạch hay không đều được.
+  const codeHash = s => same(s, KEY) ? envMark : crypto.createHmac("sha256", SECRET).update("ma-moi:" + String(s).toUpperCase().replace(/[^A-Z0-9]/g, "")).digest("hex");
+  const LIVE = "used_at IS NULL AND (expires_at IS NULL OR expires_at>now())";
+  const codeOk = async h => (await pool.query(`SELECT 1 FROM admin_codes WHERE code_hash=$1 AND ${LIVE}`, [h])).rowCount > 0;
+  const useCode = async (c, h) => (await c.query(`UPDATE admin_codes SET used_at=now() WHERE code_hash=$1 AND ${LIVE} RETURNING 1`, [h])).rowCount > 0;
+
+  // Phiên: cookie có chữ ký, gắn với từng tài khoản. Đổi mật khẩu hoặc gỡ tài khoản thì phiên của người đó hết hiệu lực.
+  const sign = (u, exp) => crypto.createHmac("sha256", [KEY, SECRET, u.id, u.ver].join("|")).update("phien:" + exp).digest("hex");
   const cookie = (req, res, name, v, age, site = "Strict") => res.appendHeader("Set-Cookie", `${name}=${v}; Path=/; HttpOnly; SameSite=${site}${age === null ? "" : "; Max-Age=" + age}${req.headers["x-forwarded-proto"] === "https" ? "; Secure" : ""}`);
-  const setCookie = (req, res, v, age) => cookie(req, res, "lh", v, age);
   const readCookie = (req, name) => (new RegExp("(?:^|;\\s*)" + name + "=([^;]*)").exec(req.headers.cookie || "") || [])[1] || "";
-  const session = (req, res, keep) => { const exp = Date.now() + (keep ? DAYS * 864e5 : 12 * 36e5); setCookie(req, res, `${exp}.${sign(exp)}`, keep ? DAYS * 86400 : null); };
-  const teacherAuth = async req => { const m = /(?:^|;\s*)lh=(\d+)\.([0-9a-f]{64})(?:;|$)/.exec(req.headers.cookie || ""); if (!m || +m[1] <= Date.now()) return false; await load(); return same(m[2], sign(m[1])); };
+  const session = (req, res, u, keep) => { const exp = Date.now() + (keep ? DAYS * 864e5 : 12 * 36e5); cookie(req, res, "lh", `${u.id}.${exp}.${sign(u, exp)}`, keep ? DAYS * 86400 : null); }; // không ghi nhớ: hết khi đóng trình duyệt, tối đa 12 giờ
+  const who = async req => {
+    const m = /^(\d+)\.(\d+)\.([0-9a-f]{64})$/.exec(readCookie(req, "lh")); if (!m || +m[2] <= Date.now()) return null;
+    await load(); const u = +m[1] ? users.get(+m[1]) : users.size ? null : MASTER; return u && same(m[3], sign(u, m[2])) ? u : null;
+  };
 
   let fails = new Map(), asks = new Map(); setInterval(() => { fails = new Map(); }, 6e5).unref(); setInterval(() => { asks = new Map(); }, 36e5).unref();
   const ipOf = req => sha(String(req.headers["x-forwarded-for"] || req.socket.remoteAddress).split(",")[0].trim());
   const add = (m, ...ks) => ks.forEach(k => m.set(k, (m.get(k) || 0) + 1)), over = (m, k, n) => (m.get(k) || 0) >= n;
+  const locked = (res, ip) => (over(fails, ip, 10) || over(fails, "all", 200)) && (send(res, { error: "Nhập sai nhiều lần. Cô đợi 10 phút rồi thử lại." }, 429), true);
+  const member = async (req, res) => { const u = await who(req); if (!u) send(res, { error: "Cô cần đăng nhập lại" }, 401); else if (!u.id) send(res, { error: "Cô kích hoạt tài khoản bằng email trước nhé." }, 409); else return u; };
 
   const mailReady = !!(env.BREVO_API_KEY && env.MAIL_FROM && pool);
   const base = (env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || "http://localhost:" + (env.PORT || 8080)).replace(/\/$/, "");
@@ -41,8 +71,7 @@ module.exports = ({ KEY, body, send }) => {
     if (!r.ok) throw new Error("Brevo trả về " + r.status + " " + (await r.text()).slice(0, 200));
   }
 
-  // Đăng nhập bằng Google (mã uỷ quyền đổi lấy id_token ngay giữa máy chủ và Google qua HTTPS).
-  // Tài khoản Google chưa kích hoạt phải nhập mã kích hoạt. Mã chỉ dùng được một lần; muốn chuyển sang tài khoản khác thì đổi TEACHER_KEY trên Render.
+  // Đăng nhập bằng Google (mã uỷ quyền đổi lấy id_token ngay giữa máy chủ và Google qua HTTPS). Google chưa có tài khoản thì phải nhập mã kích hoạt.
   const GID = env.GOOGLE_CLIENT_ID || "", GSEC = env.GOOGLE_CLIENT_SECRET || "", googleReady = !!(GID && GSEC && pool && SECRET), callback = base + "/api/google/callback";
   const seal = o => { const d = Buffer.from(JSON.stringify({ ...o, exp: Date.now() + 9e5 })).toString("base64url"); return d + "." + crypto.createHmac("sha256", SECRET + "|" + KEY).update("google:" + d).digest("hex"); };
   const unseal = v => { const [d, h] = String(v).split("."); if (!d || !h || !same(h, crypto.createHmac("sha256", SECRET + "|" + KEY).update("google:" + d).digest("hex"))) return null; const o = JSON.parse(Buffer.from(d, "base64url")); return o.exp > Date.now() ? o : null; };
@@ -61,7 +90,8 @@ module.exports = ({ KEY, body, send }) => {
       const b = Buffer.from(await r.arrayBuffer()); return b.length && b.length <= 150000 ? `data:${t};base64,${b.toString("base64")}` : null;
     } catch { return null; }
   }
-  const mine = g => !!cred.hash && (cred.sub === g.sub || (g.email === user() && (g.hd || g.email.endsWith("@gmail.com"))));
+  // Chỉ tin email khi chính Google quản lý hộp thư đó (Gmail hoặc Workspace); còn lại phải khớp mã tài khoản Google đã lưu.
+  const mine = g => [...users.values()].find(u => u.google_sub === g.sub) || (g.hd || g.email.endsWith("@gmail.com") ? byEmail(g.email) : null);
   const pages = {
     async "/api/google/start"(req, res, u, go) {
       if (!googleReady) return go("#g=chua-cai");
@@ -71,9 +101,8 @@ module.exports = ({ KEY, body, send }) => {
     async "/api/google/callback"(req, res, u, go) {
       const s = readCookie(req, "gs"), code = u.searchParams.get("code"); cookie(req, res, "gs", "", 0, "Lax");
       if (!googleReady || !code || s.length !== 49 || !same(s.slice(0, 48), u.searchParams.get("state") || "")) return go(u.searchParams.get("error") ? "" : "#g=loi");
-      await load(); const g = await claims(code), keep = s[48] === "1";
-      if (mine(g)) { const p = await photo(g.pic); await pool.query("UPDATE admin_password SET google_sub=$1, google_avatar=COALESCE($2,google_avatar) WHERE id=1", [g.sub, p]); cred.sub = g.sub; session(req, res, keep); return go(""); }
-      if (cred.hash || (FIXED && FIXED !== g.email)) return go("#g=khac");
+      await load(); const g = await claims(code), keep = s[48] === "1", x = mine(g);
+      if (x) { const p = await photo(g.pic); await pool.query("UPDATE admin_users SET google_sub=$2, google_avatar=COALESCE($3,google_avatar) WHERE id=$1", [x.id, g.sub, p]); x.google_sub = g.sub; session(req, res, x, keep); return go(""); }
       cookie(req, res, "ga", seal({ ...g, keep }), 900); go("#g=ma");
     }
   };
@@ -81,66 +110,83 @@ module.exports = ({ KEY, body, send }) => {
     async "/api/google/pending"(req, res) { const g = unseal(readCookie(req, "ga")); send(res, g ? { email: g.email } : { error: "Đã quá 15 phút. Cô bấm Đăng nhập bằng Google lại nhé." }, g ? 200 : 400); },
     async "/api/google/activate"(req, res, b) {
       const ip = ipOf(req), g = unseal(readCookie(req, "ga")); if (!googleReady || !g) return send(res, { error: "Đã quá 15 phút. Cô bấm Đăng nhập bằng Google lại nhé." }, 400);
-      if (over(fails, ip, 10) || over(fails, "all", 200)) return send(res, { error: "Nhập sai nhiều lần. Cô đợi 10 phút rồi thử lại." }, 429);
-      await load(); if (cred.hash) return send(res, { error: "Mã kích hoạt này đã được dùng rồi." }, 409);
-      if (!same(String(b.code || ""), KEY)) { add(fails, ip, "all"); return send(res, { error: "Mã kích hoạt chưa đúng" }, 401); }
-      // Chưa có mật khẩu: đặt chuỗi ngẫu nhiên. Cô muốn dùng mật khẩu thì bấm Quên mật khẩu.
-      const p = await photo(g.pic), salt = crypto.randomBytes(16).toString("hex"), hash = crypto.randomBytes(32).toString("hex");
-      const ok = (await pool.query(`INSERT INTO admin_password AS a (id,salt,hash,env_mark,email,google_sub,google_avatar) VALUES(1,$1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO UPDATE SET salt=$1,hash=$2,env_mark=$3,avatar=CASE WHEN a.email=$4 THEN a.avatar END,email=$4,google_sub=$5,google_avatar=$6,changed_at=now() WHERE a.env_mark<>$3`, [salt, hash, envMark, g.email, g.sub, p])).rowCount;
-      if (!ok) return send(res, { error: "Mã kích hoạt này đã được dùng rồi." }, 409);
-      await pool.query("DELETE FROM admin_resets"); cred = { salt, hash, ver: hash, email: g.email, sub: g.sub };
-      cookie(req, res, "ga", "", 0); session(req, res, g.keep); send(res, { ok: 1 });
+      if (locked(res, ip)) return;
+      await load(); const h = codeHash(b.code || ""); if (!await codeOk(h)) { add(fails, ip, "all"); return send(res, { error: BAD_CODE }, 401); }
+      if (byEmail(g.email) || mine(g)) return send(res, { error: "Email này đã có tài khoản. Cô đăng nhập bằng mật khẩu nhé." }, 409);
+      if (users.size >= MAX_USERS) return send(res, { error: `Đã đủ ${MAX_USERS} tài khoản. Gỡ bớt rồi thử lại.` }, 409);
+      const p = await photo(g.pic), id = await tx(async c => await useCode(c, h) && (await c.query("INSERT INTO admin_users(email,google_sub,google_avatar,ver) VALUES($1,$2,$3,$4) RETURNING id", [g.email, g.sub, p, crypto.randomBytes(16).toString("hex")])).rows[0].id);
+      if (!id) return send(res, { error: BAD_CODE }, 401);
+      await refresh(); cookie(req, res, "ga", "", 0); session(req, res, users.get(id), g.keep); send(res, { ok: 1 });
     },
     async "/api/login"(req, res, b) {
-      const ip = ipOf(req); if (over(fails, ip, 10) || over(fails, "all", 200)) return send(res, { error: "Nhập sai nhiều lần. Cô đợi 10 phút rồi thử lại." }, 429);
-      await load(); const okU = same(String(b.user || "").trim().toLowerCase(), user()), okP = await check(String(b.pass || ""));
-      if (!okU || !okP) { add(fails, ip, "all"); return send(res, { error: "Email hoặc mật khẩu chưa đúng" }, 401); }
-      session(req, res, b.remember === true); send(res, { ok: 1 }); // không ghi nhớ: hết khi đóng trình duyệt, tối đa 12 giờ
+      const ip = ipOf(req); if (locked(res, ip)) return;
+      await load(); const name = String(b.user || "").trim().toLowerCase(), pass = String(b.pass || "").slice(0, 200), first = !users.size && name === MASTER.email, u = first ? MASTER : byEmail(name);
+      if (!(first ? same(pass, KEY) : await checkPass(u, pass))) { add(fails, ip, "all"); return send(res, { error: "Email hoặc mật khẩu chưa đúng" }, 401); }
+      session(req, res, u, b.remember === true); send(res, { ok: 1 });
     },
-    async "/api/logout"(req, res) { setCookie(req, res, "", 0); send(res, { ok: 1 }); },
+    async "/api/logout"(req, res) { cookie(req, res, "lh", "", 0); send(res, { ok: 1 }); },
     async "/api/me"(req, res) {
-      if (!await teacherAuth(req)) return send(res, { error: "Cô cần đăng nhập lại" }, 401);
-      const a = (pool && (await pool.query("SELECT avatar, google_avatar FROM admin_password WHERE id=1")).rows[0]) || {};
-      send(res, { email: user(), avatar: a.avatar || a.google_avatar || "", own: !!a.avatar });
+      const u = await who(req); if (!u) return send(res, { error: "Cô cần đăng nhập lại" }, 401);
+      const a = (u.id && (await pool.query("SELECT avatar, google_avatar FROM admin_users WHERE id=$1", [u.id])).rows[0]) || {};
+      send(res, { email: u.email, avatar: a.avatar || a.google_avatar || "", own: !!a.avatar });
     },
     async "/api/avatar"(req, res, b) { // img rỗng: bỏ ảnh tự chọn, về ảnh Google hoặc chữ cái đầu
-      if (!await teacherAuth(req)) return send(res, { error: "Cô cần đăng nhập lại" }, 401);
+      const u = await member(req, res); if (!u) return;
       const img = String(b.img || ""); if (img && (img.length > 1e5 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(img))) return send(res, { error: "Ảnh chưa đúng. Cô chọn ảnh JPG hoặc PNG nhé." }, 400);
-      if (!pool || !(await pool.query("UPDATE admin_password SET avatar=$1 WHERE id=1", [img || null])).rowCount) return send(res, { error: "Cô kích hoạt tài khoản bằng email trước nhé." }, 409);
-      send(res, { ok: 1 });
+      await pool.query("UPDATE admin_users SET avatar=$2 WHERE id=$1", [u.id, img || null]); send(res, { ok: 1 });
+    },
+    async "/api/users"(req, res) {
+      const u = await member(req, res); if (!u) return;
+      send(res, { users: (await pool.query("SELECT id,email,COALESCE(avatar,google_avatar,'') avatar,created_at FROM admin_users ORDER BY id")).rows.map(r => ({ id: r.id, email: r.email, avatar: r.avatar, at: r.created_at, me: r.id === u.id })) });
+    },
+    async "/api/users/invite"(req, res) {
+      const u = await member(req, res); if (!u) return;
+      const raw = Array.from({ length: 12 }, () => ABC[crypto.randomInt(ABC.length)]).join(""), code = raw.match(/.{4}/g).join("-");
+      await pool.query("DELETE FROM admin_codes WHERE expires_at<now()-interval '30 days'");
+      if (+(await pool.query("SELECT count(*) n FROM admin_codes WHERE used_at IS NULL AND expires_at>now()")).rows[0].n >= 10) return send(res, { error: "Đang có 10 mã chưa dùng. Cô bấm Huỷ các mã chưa dùng rồi tạo lại." }, 409);
+      await pool.query("INSERT INTO admin_codes(code_hash,expires_at) VALUES($1,now()+make_interval(hours => $2))", [codeHash(code), INVITE_HOURS]); send(res, { code, hours: INVITE_HOURS });
+    },
+    async "/api/users/cancel-invites"(req, res) { const u = await member(req, res); if (!u) return; send(res, { ok: 1, n: (await pool.query("DELETE FROM admin_codes WHERE used_at IS NULL AND expires_at IS NOT NULL")).rowCount }); },
+    async "/api/users/remove"(req, res, b) {
+      const u = await member(req, res); if (!u) return; const x = users.get(+b.id);
+      if (!x) return send(res, { error: "Tài khoản này đã được gỡ" }, 404); if (x.id === u.id) return send(res, { error: "Không tự gỡ tài khoản đang dùng được" }, 400);
+      await tx(async c => { await c.query("DELETE FROM admin_users WHERE id=$1", [x.id]); await c.query("DELETE FROM admin_resets WHERE email=$1", [x.email]); }); await refresh(); onRemove(x.id); send(res, { ok: 1 });
     },
     async "/api/auth-state"(req, res) { await load(); send(res, { setup: needSetup(), mail: mailReady, google: googleReady }); },
+    // Không có mã: quên mật khẩu. Có mã kích hoạt: tạo tài khoản mới.
     async "/api/forgot"(req, res, b) {
-      await load(); const ip = ipOf(req), email = String(b.email || "").trim().toLowerCase(), setup = needSetup();
+      await load(); const ip = ipOf(req), email = String(b.email || "").trim().toLowerCase(), code = String(b.code || ""), setup = !!code || needSetup(), h = setup ? codeHash(code) : null, u = byEmail(email);
       if (setup) {
-        if (over(fails, ip, 10) || over(fails, "all", 200)) return send(res, { error: "Nhập sai nhiều lần. Cô đợi 10 phút rồi thử lại." }, 429);
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) return send(res, { error: "Email chưa đúng" }, 400);
-        if (!await check(String(b.code || ""))) { add(fails, ip, "all"); return send(res, { error: "Mã kích hoạt chưa đúng" }, 401); }
+        if (locked(res, ip)) return; if (!pool) return send(res, { error: "Chưa có database" }, 503);
+        if (!EMAIL.test(email) || email.length > 200) return send(res, { error: "Email chưa đúng" }, 400);
+        if (!await codeOk(h)) { add(fails, ip, "all"); return send(res, { error: BAD_CODE }, 401); }
+        if (u && h !== envMark) return send(res, { error: "Email này đã có tài khoản. Cô đăng nhập hoặc bấm Quên mật khẩu nhé." }, 409);
+        if (!u && users.size >= MAX_USERS) return send(res, { error: `Đã đủ ${MAX_USERS} tài khoản. Gỡ bớt rồi thử lại.` }, 409);
       } else if (!mailReady) return send(res, { error: "Phần mềm chưa cài gửi email. Cô nhắn người quản trị để được cấp mật khẩu mới nhé." }, 503);
       if (over(asks, ip, 5) || over(asks, "all", 20)) return send(res, { error: "Cô đã yêu cầu nhiều lần. Đợi 1 giờ rồi thử lại nhé." }, 429);
       add(asks, ip, "all");
-      const make = async () => { const token = crypto.randomBytes(32).toString("hex"); await pool.query("DELETE FROM admin_resets"); await pool.query("INSERT INTO admin_resets(token_hash,email,expires_at) VALUES($1,$2,now()+make_interval(mins => $3))", [sha(token), email, RESET_MIN]); return token; };
+      const make = async () => { const token = crypto.randomBytes(32).toString("hex"); await pool.query("DELETE FROM admin_resets WHERE email=$1 OR email IS NULL OR expires_at<now()", [email]); await pool.query("INSERT INTO admin_resets(token_hash,email,code_hash,expires_at) VALUES($1,$2,$3,now()+make_interval(mins => $4))", [sha(token), email, h, RESET_MIN]); return token; };
       if (setup && !mailReady) return send(res, { ok: 1, token: await make() }); // đã có mã kích hoạt: chưa cài gửi thư thì cho đặt mật khẩu ngay
-      const letter = async () => mail(email, setup ? "Tạo tài khoản Lớp học Meet" : "Đặt lại mật khẩu Lớp học Meet", `<p>Chào cô,</p><p>Cô bấm nút dưới đây để đặt mật khẩu${setup ? "" : " mới"}. Link dùng một lần và hết hạn sau ${RESET_MIN} phút.</p><p><a href="${base}/dat-lai#${await make()}" style="display:inline-block;background:#f9929c;color:#5a261c;font-weight:bold;text-decoration:none;padding:12px 24px;border-radius:10px">Đặt mật khẩu</a></p><p>Nếu cô không yêu cầu, cô bỏ qua thư này. Mật khẩu cũ vẫn dùng được.</p>`);
+      const letter = async () => mail(email, setup ? "Tạo tài khoản Lớp học Meet" : "Đặt lại mật khẩu Lớp học Meet", `<p>Chào cô,</p><p>Cô bấm nút dưới đây để đặt mật khẩu${setup ? "" : " mới"}. Link dùng một lần và hết hạn sau ${RESET_MIN} phút.</p><p><a href="${base}/dat-lai#${await make()}" style="display:inline-block;background:#f9929c;color:#5a261c;font-weight:bold;text-decoration:none;padding:12px 24px;border-radius:10px">Đặt mật khẩu</a></p><p>Nếu cô không yêu cầu, cô bỏ qua thư này.${setup ? "" : " Mật khẩu cũ vẫn dùng được."}</p>`);
       if (setup) { try { await letter(); } catch (e) { console.error("Không gửi được email tạo tài khoản:", e.message); return send(res, { error: "Chưa gửi được thư. Người quản trị kiểm tra lại dịch vụ gửi email nhé." }, 502); } }
-      // Đã có tài khoản: luôn trả lời giống nhau để người lạ không dò được email của cô.
-      else if (same(email, user())) letter().catch(e => console.error("Không gửi được email đặt lại mật khẩu:", e.message));
+      // Luôn trả lời giống nhau để người lạ không dò được email nào có tài khoản.
+      else if (u) letter().catch(e => console.error("Không gửi được email đặt lại mật khẩu:", e.message));
       send(res, { ok: 1 });
     },
     async "/api/reset"(req, res, b) {
       const ip = ipOf(req); if (over(fails, ip, 10)) return send(res, { error: "Thử nhiều lần quá. Cô đợi 10 phút nhé." }, 429);
       const pass = String(b.pass || ""); if (pass.length < MIN_LEN || pass.length > 200) return send(res, { error: `Mật khẩu cần từ ${MIN_LEN} ký tự` }, 400);
       if (!pool) return send(res, { error: "Chưa có database" }, 503);
-      await load(); const salt = crypto.randomBytes(16).toString("hex"), hash = (await scrypt(pass, salt, 32)).toString("hex"), c = await pool.connect();
-      try {
-        await c.query("BEGIN");
-        const row = (await c.query("UPDATE admin_resets SET used_at=now() WHERE token_hash=$1 AND used_at IS NULL AND expires_at>now() RETURNING email", [sha(b.token || "")])).rows[0];
-        if (!row) { await c.query("ROLLBACK"); add(fails, ip); return send(res, { error: "Link đã hết hạn hoặc đã dùng. Cô bấm Quên mật khẩu để nhận link mới." }, 400); }
-        await c.query("INSERT INTO admin_password(id,salt,hash,env_mark,email) VALUES(1,$1,$2,$3,$4) ON CONFLICT (id) DO UPDATE SET salt=$1,hash=$2,env_mark=$3,email=COALESCE($4,admin_password.email),changed_at=now()", [salt, hash, envMark, row.email]);
-        await c.query("COMMIT"); cred = { salt, hash, ver: hash, email: row.email || cred.email, sub: cred.sub };
-      } catch (e) { await c.query("ROLLBACK").catch(() => {}); throw e; } finally { c.release(); }
-      send(res, { ok: 1, email: user() });
-      if (mailReady) mail(user(), "Mật khẩu Lớp học Meet vừa được đổi", "<p>Chào cô,</p><p>Mật khẩu vừa được đổi và mọi máy đang đăng nhập đã bị đăng xuất. Nếu không phải cô đổi, cô báo ngay cho người quản trị.</p>").catch(e => console.error("Không gửi được email báo đổi mật khẩu:", e.message));
+      await load(); const salt = crypto.randomBytes(16).toString("hex"), hash = (await scrypt(pass, salt, 32)).toString("hex");
+      const r = await tx(async c => {
+        const row = (await c.query("UPDATE admin_resets SET used_at=now() WHERE token_hash=$1 AND used_at IS NULL AND expires_at>now() RETURNING email, code_hash", [sha(b.token || "")])).rows[0]; if (!row) return null;
+        if (!row.code_hash) return (await c.query("UPDATE admin_users SET salt=$2,hash=$3,ver=$3 WHERE email=$1 RETURNING email", [row.email, salt, hash])).rows[0];
+        if (!await useCode(c, row.code_hash)) return null;
+        return (await c.query("INSERT INTO admin_users(email,salt,hash,ver) VALUES($1,$2,$3,$3) ON CONFLICT (email) DO UPDATE SET salt=$2,hash=$3,ver=$3 RETURNING email, true AS moi", [row.email, salt, hash])).rows[0];
+      });
+      if (!r) { add(fails, ip); return send(res, { error: "Link đã hết hạn hoặc đã dùng. Cô xin link mới nhé." }, 400); }
+      await refresh(); send(res, { ok: 1, email: r.email });
+      if (mailReady && !r.moi) mail(r.email, "Mật khẩu Lớp học Meet vừa được đổi", "<p>Chào cô,</p><p>Mật khẩu vừa được đổi và mọi máy đang đăng nhập đã bị đăng xuất. Nếu không phải cô đổi, cô báo ngay cho người quản trị.</p>").catch(e => console.error("Không gửi được email báo đổi mật khẩu:", e.message));
     }
   };
   async function handle(req, res, u) {
@@ -152,5 +198,5 @@ module.exports = ({ KEY, body, send }) => {
     try { await r(req, res, (await body(req)) || {}); } catch (e) { console.error(u.pathname, e.message); if (!res.headersSent) send(res, { error: "Máy chủ chưa kết nối được dữ liệu. Cô thử lại sau ít phút." }, 503); }
     return true;
   }
-  return { teacherAuth, handle };
+  return { who, handle };
 };

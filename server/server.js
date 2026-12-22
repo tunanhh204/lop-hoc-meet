@@ -26,7 +26,8 @@ const normCode = s => { const m = /[a-z]{3}-[a-z]{4}-[a-z]{3}/i.exec(String(s ||
 const clean = s => String(s || "").slice(0, 200);
 const esc = s => String(s).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
 const html = (res, f) => { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache" }); res.end(fs.readFileSync(path.join(__dirname, f))); };
-const auth = require("./auth")({ KEY, body, send }), teacherAuth = req => auth.teacherAuth(req).catch(() => false);
+const auth = require("./auth")({ KEY, body, send,
+  onRemove: id => Object.values(classes).forEach(c => c.sse.forEach(r => { if (r.uid === id) r.end(); })) }), teacherAuth = req => auth.who(req).catch(() => null); // gỡ tài khoản: cắt luôn trang đang mở
 const consent = require("./consent")({ teacherAuth, normCode, cls, push, ev, esc, body, send, html });
 
 http.createServer(async (req, res) => {
@@ -47,9 +48,9 @@ http.createServer(async (req, res) => {
   if (u.pathname === "/api/frame" || u.pathname === "/api/shot") return send(res, { error: "Không nhận ảnh qua đường này" }, 410);
   // --- phía giáo viên ---
   if (u.pathname.startsWith("/api/t/")) {
-    if (!await teacherAuth(req)) return send(res, { error: "Cô cần đăng nhập lại" }, 401);
+    const me = await teacherAuth(req); if (!me) return send(res, { error: "Cô cần đăng nhập lại" }, 401);
     const c = cls(normCode(u.searchParams.get("code")));
-    if (u.pathname === "/api/t/stream") { res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" }); c.sse.add(res); req.on("close", () => c.sse.delete(res)); return res.write("data: " + JSON.stringify(pub(c)) + "\n\n"); }
+    if (u.pathname === "/api/t/stream") { res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" }); res.uid = me.id; c.sse.add(res); req.on("close", () => c.sse.delete(res)); return res.write("data: " + JSON.stringify(pub(c)) + "\n\n"); }
     const b = await body(req);
     if (u.pathname === "/api/t/remind") { Object.values(c.students).forEach(s => { if (b.id === "all" ? s.st === "off" : s.id === b.id) s.reminder = clean(b.msg) || "Em tập trung vào bài học nhé!"; }); ev(c, "Giáo viên đã gửi nhắc nhở"); push(c); return send(res, { ok: 1 }); }
     if (u.pathname === "/api/t/rules") { c.allow = (b.allow || []).map(x => String(x).toLowerCase()); c.block = (b.block || []).map(x => String(x).toLowerCase()); Object.values(c.students).forEach(s => { if (s.title || s.host) s.st = classify(c, s); }); ev(c, "Đã cập nhật quy tắc"); push(c); return send(res, { ok: 1 }); }

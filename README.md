@@ -6,8 +6,7 @@
 
 | Biến | Ý nghĩa |
 | --- | --- |
-| `TEACHER_USER` | Không bắt buộc. Đặt thì email đăng nhập cố định là giá trị này |
-| `TEACHER_KEY` | Mật khẩu của cô, nên dài. Đổi thì mọi máy phải đăng nhập lại |
+| `TEACHER_KEY` | Mã kích hoạt cho tài khoản đầu tiên, nên dài. Đổi thì mọi máy phải đăng nhập lại |
 | `BREVO_API_KEY`, `MAIL_FROM` | Để "Quên mật khẩu" gửi được email. `MAIL_FROM` là địa chỉ gửi đã xác minh trên Brevo. |
 | `DATABASE_URL` | Chuỗi kết nối PostgreSQL |
 | `CONSENT_SECRET` | Khoá bảo vệ bằng chứng, từ 16 ký tự. **Giữ cố định**: đổi khoá thì kiểm tra toàn vẹn báo không đạt và link lớp cũ hết tác dụng |
@@ -35,7 +34,11 @@ Bản sao lưu do nhà cung cấp database giữ. Ảnh đã xoá có thể còn
 ## Kiểm thử
 `TEST_DATABASE_URL=postgres://... npm test` – chỉ dùng database trống để thử.
 
-## Tài khoản của cô
-- **Lần đầu:** ở trang đăng nhập bấm "Kích hoạt tài khoản", nhập email và mã kích hoạt (giá trị `TEACHER_KEY`), rồi đặt mật khẩu. Chưa cài gửi email thì được đặt mật khẩu ngay. Trước khi tạo, vẫn đăng nhập được bằng `cogiao` và `TEACHER_KEY`.
-- **Đăng nhập bằng Google:** cần `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` (Google Cloud → OAuth client loại Web, redirect URI `<địa chỉ trang>/api/google/callback`). Email Google trùng email đã kích hoạt thì vào thẳng. Chưa có tài khoản nào thì sau khi chọn Google phải nhập mã kích hoạt. Mã chỉ dùng một lần; chuyển sang Google khác thì đổi `TEACHER_KEY`.
-- **Quên mật khẩu:** cần `BREVO_API_KEY` và `MAIL_FROM`. Mất cả email: đổi `TEACHER_KEY` trên Render, đăng nhập bằng email cũ và giá trị mới.
+## Tài khoản vào trang quản lý
+Học sinh không cần tài khoản. Mỗi người quản lý có một tài khoản riêng và thấy chung lớp, học sinh, ảnh.
+- **Người đầu tiên:** bấm "Kích hoạt tài khoản", nhập email và mã kích hoạt là giá trị `TEACHER_KEY`. Hoặc bấm "Đăng nhập bằng Google" rồi nhập mã đó.
+- **Người tiếp theo:** người đang có tài khoản bấm ảnh đại diện → "Quản lý tài khoản" → "Tạo mã kích hoạt". Mã dùng một lần, hết hạn sau 24 giờ.
+- **Gỡ người không dùng nữa:** cũng ở "Quản lý tài khoản". Người bị gỡ bị đăng xuất ngay. Mọi tài khoản có quyền như nhau.
+- **Quên mật khẩu:** cần `BREVO_API_KEY` và `MAIL_FROM`.
+- **Mất hết lối vào:** đổi `TEACHER_KEY` trên Render. Giá trị mới thành một mã kích hoạt dùng một lần; mọi máy phải đăng nhập lại.
+- **Google:** cần `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` (Google Cloud → OAuth client loại Web, redirect URI `<địa chỉ trang>/api/google/callback`).

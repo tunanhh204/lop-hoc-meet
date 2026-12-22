@@ -6,8 +6,6 @@ services:
     buildCommand: npm install --omit=dev
     startCommand: node server/server.js
     envVars:
-      - key: TEACHER_USER
-        sync: false
       - key: TEACHER_KEY
         sync: false
       # Hệ thống đồng ý điện tử. Thiếu một biến bất kỳ thì không chụp ảnh học sinh nào.
