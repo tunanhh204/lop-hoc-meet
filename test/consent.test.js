@@ -17,7 +17,7 @@ before(async () => {
   const u = new URL(DB); port = await free();
   proxy = net.createServer(c => { if (!up) return c.destroy(); const o = net.connect(u.port || 5432, u.hostname); for (const s of [c, o]) { socks.add(s); s.on("error", () => {}); s.on("close", () => { socks.delete(s); c.destroy(); o.destroy(); }); } c.pipe(o).pipe(c); });
   await new Promise(r => proxy.listen(0, r)); proxyPort = proxy.address().port;
-  db = new Pool({ connectionString: DB }); await startServer();
+  db = new Pool({ connectionString: DB }); await startServer(); await db.query("UPDATE students SET name='cu '||id||' '||name"); // chạy lại trên cùng database thì tên không trùng lần trước
   assert.equal((await teacher("session", { code: CODE, action: "start", away: 30 })).s, 200);
 });
 after(async () => { srv.kill(); socks.forEach(s => s.destroy()); proxy.close(); await db.end(); });
