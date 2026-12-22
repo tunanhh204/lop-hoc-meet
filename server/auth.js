@@ -24,7 +24,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
       await c.query(`CREATE TABLE IF NOT EXISTS admin_users (id serial PRIMARY KEY, email text NOT NULL UNIQUE, salt text, hash text, google_sub text UNIQUE, avatar text, google_avatar text, ver text NOT NULL, name text, created_at timestamptz NOT NULL DEFAULT now());
         CREATE TABLE IF NOT EXISTS admin_codes (code_hash text PRIMARY KEY, expires_at timestamptz, used_at timestamptz);
         CREATE TABLE IF NOT EXISTS admin_resets (token_hash text PRIMARY KEY, expires_at timestamptz NOT NULL, used_at timestamptz);
-        ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS name text;
+        ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS name text, ADD COLUMN IF NOT EXISTS full_name text;
         ALTER TABLE admin_resets ADD COLUMN IF NOT EXISTS email text, ADD COLUMN IF NOT EXISTS code_hash text`);
       // Bản cũ chỉ có một tài khoản trong bảng admin_password: chép sang một lần, giữ mật khẩu, Google và ảnh.
       if ((await c.query("SELECT to_regclass('admin_password') t")).rows[0].t) {
@@ -72,6 +72,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
     if (!r.ok) throw new Error("Brevo trả về " + r.status + " " + (await r.text()).slice(0, 200));
   }
 
+  const changed = to => { if (mailReady) mail(to, "Mật khẩu Lớp học Meet vừa được đổi", "<p>Chào cô,</p><p>Mật khẩu vừa được đổi và mọi máy đang đăng nhập đã bị đăng xuất. Nếu không phải cô đổi, cô báo ngay cho người quản trị.</p>").catch(e => console.error("Không gửi được email báo đổi mật khẩu:", e.message)); };
   // Đăng nhập bằng Google (mã uỷ quyền đổi lấy id_token ngay giữa máy chủ và Google qua HTTPS). Google chưa có tài khoản thì phải nhập mã kích hoạt.
   const GID = env.GOOGLE_CLIENT_ID || "", GSEC = env.GOOGLE_CLIENT_SECRET || "", googleReady = !!(GID && GSEC && pool && SECRET), callback = base + "/api/google/callback";
   const seal = o => { const d = Buffer.from(JSON.stringify({ ...o, exp: Date.now() + 9e5 })).toString("base64url"); return d + "." + crypto.createHmac("sha256", SECRET + "|" + KEY).update("google:" + d).digest("hex"); };
@@ -129,10 +130,20 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
     async "/api/logout"(req, res) { cookie(req, res, "lh", "", 0); send(res, { ok: 1 }); },
     async "/api/me"(req, res) {
       const u = await who(req); if (!u) return send(res, { error: "Cô cần đăng nhập lại" }, 401);
-      const a = (u.id && (await pool.query("SELECT name, avatar, google_avatar FROM admin_users WHERE id=$1", [u.id])).rows[0]) || {};
-      send(res, { email: u.email, name: a.name || "", avatar: a.avatar || a.google_avatar || "", own: !!a.avatar });
+      const a = (u.id && (await pool.query("SELECT name, full_name, avatar, google_avatar FROM admin_users WHERE id=$1", [u.id])).rows[0]) || {};
+      send(res, { email: u.email, name: a.name || "", full: a.full_name || "", hasPass: !!u.hash, avatar: a.avatar || a.google_avatar || "", own: !!a.avatar });
     },
-    async "/api/profile"(req, res, b) { const u = await member(req, res); if (!u) return; const name = nick(b.name); await pool.query("UPDATE admin_users SET name=$2 WHERE id=$1", [u.id, name || null]); send(res, { ok: 1, name }); },
+    async "/api/profile"(req, res, b) { const u = await member(req, res); if (!u) return; const name = nick(b.name), full = nick(b.full); await pool.query("UPDATE admin_users SET name=$2, full_name=$3 WHERE id=$1", [u.id, name || null, full || null]); send(res, { ok: 1, name, full }); },
+    // Đổi mật khẩu khi đang đăng nhập: phải biết mật khẩu cũ. Máy khác bị đăng xuất, máy này giữ nguyên.
+    async "/api/password"(req, res, b) {
+      const u = await member(req, res); if (!u) return; const ip = ipOf(req), pass = String(b.pass || ""); if (locked(res, ip)) return;
+      if (!u.hash) return send(res, { error: "Tài khoản này chưa có mật khẩu. Cô bấm Gửi liên kết đặt mật khẩu nhé." }, 409);
+      if (!await checkPass(u, String(b.current || "").slice(0, 200))) { add(fails, ip, "all"); return send(res, { error: "Mật khẩu hiện tại chưa đúng" }, 400); }
+      if (pass.length < MIN_LEN || pass.length > 200) return send(res, { error: `Mật khẩu mới cần từ ${MIN_LEN} ký tự` }, 400);
+      const left = +readCookie(req, "lh").split(".")[1] - Date.now(), salt = crypto.randomBytes(16).toString("hex"), hash = (await scrypt(pass, salt, 32)).toString("hex");
+      await pool.query("UPDATE admin_users SET salt=$2,hash=$3,ver=$3 WHERE id=$1", [u.id, salt, hash]); await pool.query("DELETE FROM admin_resets WHERE email=$1", [u.email]); await refresh(); onRemove(u.id);
+      session(req, res, users.get(u.id), left > 12 * 36e5); send(res, { ok: 1 }); changed(u.email);
+    },
     async "/api/avatar"(req, res, b) { // img rỗng: bỏ ảnh tự chọn, về ảnh Google hoặc chữ cái đầu
       const u = await member(req, res); if (!u) return;
       const img = String(b.img || ""); if (img && (img.length > 1e5 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(img))) return send(res, { error: "Ảnh chưa đúng. Cô chọn ảnh JPG hoặc PNG nhé." }, 400);
@@ -140,7 +151,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
     },
     async "/api/users"(req, res) {
       const u = await member(req, res); if (!u) return;
-      send(res, { users: (await pool.query("SELECT id,email,COALESCE(avatar,google_avatar,'') avatar,created_at FROM admin_users ORDER BY id")).rows.map(r => ({ id: r.id, email: r.email, avatar: r.avatar, at: r.created_at, me: r.id === u.id })) });
+      send(res, { users: (await pool.query("SELECT id,email,name,COALESCE(avatar,google_avatar,'') avatar,created_at FROM admin_users ORDER BY id")).rows.map(r => ({ id: r.id, email: r.email, name: r.name || "", avatar: r.avatar, at: r.created_at, me: r.id === u.id })) });
     },
     async "/api/users/invite"(req, res) {
       const u = await member(req, res); if (!u) return;
@@ -189,7 +200,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
       });
       if (!r) { add(fails, ip); return send(res, { error: "Link đã hết hạn hoặc đã dùng. Cô xin link mới nhé." }, 400); }
       await refresh(); send(res, { ok: 1, email: r.email });
-      if (mailReady && !r.moi) mail(r.email, "Mật khẩu Lớp học Meet vừa được đổi", "<p>Chào cô,</p><p>Mật khẩu vừa được đổi và mọi máy đang đăng nhập đã bị đăng xuất. Nếu không phải cô đổi, cô báo ngay cho người quản trị.</p>").catch(e => console.error("Không gửi được email báo đổi mật khẩu:", e.message));
+      if (!r.moi) changed(r.email);
     }
   };
   async function handle(req, res, u) {

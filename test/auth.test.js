@@ -49,6 +49,12 @@ test("Gỡ tài khoản: mất quyền ngay, trang đang mở bị cắt, không
   assert.equal((await as(a, "/api/users/remove", { id: me.id })).s, 400); assert.equal((await as(a, "/api/users/remove", { id: dd.id })).s, 200); assert.equal((await rd.read()).done, true); assert.equal(await list(d), 401); assert.equal((await enter("d@b.vn")).s, 401); assert.equal(await list(a), 200);
   assert.equal((await as(a, "/api/users/remove", { id: dd.id })).s, 404);
 });
+test("Đổi mật khẩu khi đang đăng nhập: phải đúng mật khẩu cũ, máy khác bị đăng xuất, máy này giữ nguyên", async () => {
+  const a = await enter(EMAIL), b = await enter(EMAIL), other = (await enter("b@b.vn")).c || (await enter("c@b.vn")).c, P = (c, current, pass) => as(c, "/api/password", { current, pass });
+  assert.equal((await post("/api/password", { current: PASS, pass: "mat khau khac 1" })).s, 401); assert.equal((await P(a.c, "sai", "mat khau khac 1")).s, 400); assert.equal((await P(a.c, PASS, "ngan")).s, 400);
+  const r = await P(a.c, PASS, "mat khau khac 1"); assert.equal(r.s, 200); assert.equal(await list(r.c), 200); assert.equal(await list(b.c), 401); assert.equal(await list(a.c), 401); assert.equal(await list(other), 200); assert.equal((await enter(EMAIL)).s, 401);
+  assert.equal((await P(r.c, "mat khau khac 1", PASS)).s, 200); assert.equal((await enter(EMAIL)).s, 200);
+});
 test("Đổi TEACHER_KEY: thành mã kích hoạt mới, mọi máy phải đăng nhập lại", async () => {
   const a = (await enter(EMAIL)).c; await stop(); await start("khoa-goc-3", { BREVO_API_KEY: "" }); assert.equal(await list(a), 401); assert.equal((await enter(EMAIL)).s, 200); assert.equal((await enter("cogiao", "khoa-goc-3")).s, 401);
   await make(EMAIL, "khoa-goc-3", "mat khau khoi phuc"); assert.equal((await enter(EMAIL)).s, 401); assert.equal((await act("x@b.vn", "khoa-goc-3")).s, 401); assert.equal((await post("/api/forgot", { email: EMAIL }, ip())).s, 503);
@@ -65,7 +71,7 @@ test("Nhập sai hoặc xin nhiều lần bị chặn; dịch vụ thư lỗi th
   assert.equal((await act("y@b.vn", await invite(a))).s, 502); mailCode = 201; for (let i = 0; i < 10; i++) await post("/api/forgot", { email: "y@b.vn", code: "sai" + i }, { "x-forwarded-for": "2.0.0.5" }); assert.equal((await post("/api/forgot", { email: "y@b.vn", code: await invite(a) }, { "x-forwarded-for": "2.0.0.5" })).s, 429); assert.equal(await list(a), 200);
 });
 test("Ảnh đại diện: phải đăng nhập, chỉ nhận ảnh JPEG nhỏ, của ai người nấy", async () => {
-  const J = "data:image/jpeg;base64,/9j/4AAQ", a = (await enter(EMAIL)).c, b = await make("b@b.vn", await invite(a)), A = (c, img) => as(c, "/api/avatar", { img }); assert.equal((await A("", J)).s, 401); assert.deepEqual((await as(a, "/api/me")).d, { email: EMAIL, name: "", avatar: "", own: false });
+  const J = "data:image/jpeg;base64,/9j/4AAQ", a = (await enter(EMAIL)).c, b = await make("b@b.vn", await invite(a)), A = (c, img) => as(c, "/api/avatar", { img }); assert.equal((await A("", J)).s, 401); assert.deepEqual((await as(a, "/api/me")).d, { email: EMAIL, name: "", full: "", hasPass: true, avatar: "", own: false });
   for (const x of ["data:image/svg+xml;base64,PHN2Zz4=", 'data:image/jpeg;base64,/9j/"onerror=x', "https://example.com/a.jpg", J + "A".repeat(1e5)]) assert.equal((await A(a, x)).s, 400);
   assert.equal((await as(a, "/api/profile", { name: "  Cô   Lan " })).d.name, "Cô Lan"); assert.equal((await as(a, "/api/me")).d.name, "Cô Lan"); assert.equal((await as(b, "/api/me")).d.name, ""); assert.equal((await post("/api/profile", { name: "x" })).s, 401); assert.equal((await A(a, J)).s, 200); assert.equal((await as(a, "/api/me")).d.avatar, J); assert.equal((await as(b, "/api/me")).d.avatar, ""); assert.equal((await A(a, "")).s, 200); assert.equal((await as(a, "/api/me")).d.avatar, "");
 });

@@ -4,12 +4,12 @@
 @font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(/fonts/latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
 @font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(/fonts/latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
 @font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(/fonts/latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
-:root{--bg:#fef8f7;--card:#fff;--ink:#3d0c18;--mut:#7a5560;--line:#f3cdd7;--pk:#e0245e;--pk-soft:#feebf1;--ok:#12805c;--ok-soft:#dcf5ea;--warn:#9a5b00;--warn-soft:#fff0d1;--bad:#c2202f;--bad-soft:#ffe1e3}
+:root{--bg:#fff8f8;--card:#fff;--ink:#422833;--mut:#7c6670;--line:#f3d3dc;--pk:#d92c65;--pk-soft:#feebf1;--ok:#12805c;--ok-soft:#dcf5ea;--warn:#9a5b00;--warn-soft:#fff0d1;--bad:#c2202f;--bad-soft:#ffe1e3}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Be Vietnam Pro","Segoe UI",system-ui,-apple-system,sans-serif}
 h1,h2,h3,p{margin:0}h1{font-size:22px;line-height:1.3}h2{font-size:17px}a{color:var(--pk)}[hidden]{display:none!important}
 button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;font-weight:600;font-size:14px;line-height:1.2;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap}
 button:hover,.btn:hover{background:#fff7fa}button:disabled{opacity:.45;cursor:default}
-.pri{background:var(--pk);border-color:var(--pk);color:#fff}.pri:hover{background:#c41b50}.dan{color:var(--bad)}.sm{padding:6px 11px;font-size:13px;border-radius:8px}
+.pri{background:var(--pk);border-color:var(--pk);color:#fff}.pri:hover{background:#bf2055}.dan{color:var(--bad)}.sm{padding:6px 11px;font-size:13px;border-radius:8px}
 input[type=text],input[type=password],input[type=number],input[type=search]{font:inherit;color:inherit;padding:9px 12px;border:1px solid #dfc3ce;border-radius:10px;background:#fff;min-width:0}
 :is(button,input,a,summary):focus-visible{outline:3px solid #7aa7ff;outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px #6b1f3a12}
