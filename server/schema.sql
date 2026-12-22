@@ -57,3 +57,11 @@ ALTER TABLE consent_records DROP CONSTRAINT IF EXISTS consent_records_actor_chec
 ALTER TABLE consent_records ADD CONSTRAINT consent_records_actor_check CHECK (actor IN ('guardian','student','teacher_for_guardian','teacher_attest'));
 CREATE TABLE IF NOT EXISTS class_names (code text PRIMARY KEY, name text NOT NULL);
 ALTER TABLE students ADD COLUMN IF NOT EXISTS avatar text;
+
+-- 2.6: nhiều lớp học. Mỗi lớp một mã phòng Meet cố định; học sinh gắn vào lớp qua cột code.
+CREATE TABLE IF NOT EXISTS classes (
+  id text PRIMARY KEY, name text NOT NULL, grade text NOT NULL DEFAULT '', subject text NOT NULL DEFAULT '',
+  room text NOT NULL DEFAULT '', meet_code text UNIQUE, color text NOT NULL DEFAULT 'pink',
+  created_at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE students ADD COLUMN IF NOT EXISTS code text;
+CREATE INDEX IF NOT EXISTS students_code ON students(code) WHERE hidden_at IS NULL;

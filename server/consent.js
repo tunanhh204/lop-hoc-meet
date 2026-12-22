@@ -195,6 +195,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
         await record(t, rq, "student", "class_link", [["study", study ? "granted" : "refused"], ["capture", cap ? "granted" : "refused"]]);
         await t("UPDATE student_devices SET revoked_at=now() WHERE student_id=$1 AND revoked_at IS NULL", [sid]);
         await t("INSERT INTO student_devices(token_hash,request_id,student_id) VALUES($1,$2,$3)", [sha(token), rq.id, sid]);
+        await t("UPDATE students SET code=$2 WHERE id=$1", [sid, code]);
       });
       forget(sid); return { token };
     },
@@ -270,13 +271,45 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
     },
 
     // ===== Cô giáo =====
-    "GET /api/c/list": async () => {
-      const out = [];
-      for (const s of await q("SELECT s.id,s.name,s.created_at,left(md5(s.avatar),10) ava,(SELECT count(*)::int FROM evidence_images i WHERE i.student_id=s.id AND i.expires_at>now()) images FROM students s WHERE hidden_at IS NULL AND EXISTS (SELECT 1 FROM consent_requests r WHERE r.student_id=s.id) ORDER BY s.name, s.created_at")) {
+    "GET /api/c/list": async ({ u }) => {
+      const out = [], code = u.searchParams.get("code") ? normCode(u.searchParams.get("code")) : null;
+      for (const s of await q("SELECT s.id,s.name,s.created_at,left(md5(s.avatar),10) ava,(SELECT count(*)::int FROM evidence_images i WHERE i.student_id=s.id AND i.expires_at>now()) images FROM students s WHERE hidden_at IS NULL AND ($1::text IS NULL OR s.code=$1) AND EXISTS (SELECT 1 FROM consent_requests r WHERE r.student_id=s.id) ORDER BY s.name, s.created_at", [code])) {
         const rq = await current(q, s.id), recs = await recsOf(q, rq.id), e = evaluate(rq, recs);
         out.push({ ...s, status: status(rq, e), by: recs.some(r => r.actor === "guardian") ? "guardian" : recs.some(r => r.actor === "teacher_attest") ? "teacher" : "", student: e.student, allowed: e.allowed, studentAt: rq.student_at, validUntil: rq.valid_until });
       }
       return { students: out };
+    },
+    // ===== Nhiều lớp học =====
+    "GET /api/c/classes": async () => ({ classes: await q(
+      "SELECT c.id,c.name,c.grade,c.subject,c.room,c.meet_code,c.color,c.created_at, (SELECT count(*)::int FROM students s WHERE s.code=c.meet_code AND s.hidden_at IS NULL AND EXISTS (SELECT 1 FROM consent_requests r WHERE r.student_id=s.id)) students FROM classes c ORDER BY c.created_at") }),
+    "GET /api/c/class": async ({ u }) => {
+      const [c] = await q("SELECT id,name,grade,subject,room,meet_code,color FROM classes WHERE id=$1", [u.searchParams.get("id")]);
+      if (!c) throw new Stop(404, "Không thấy lớp này"); return { class: c };
+    },
+    "POST /api/c/class": async ({ b }) => {
+      const name = txt(b.name, 60); if (name.length < 1) throw new Stop(400, "Cô đặt tên lớp nhé");
+      const grade = txt(b.grade, 20), subject = txt(b.subject, 30), room = txt(b.room, 30);
+      const color = ["pink", "mint", "lilac", "cream", "sky"].includes(b.color) ? b.color : "pink";
+      let code = null;
+      if (b.meet_code != null && String(b.meet_code).trim()) { code = normCode(b.meet_code); if (!/^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(code)) throw new Stop(400, "Mã phòng Meet chưa đúng (dạng abc-defg-hij)"); }
+      const id = txt(b.id, 20) || rnd(6);
+      if (code) { const [dup] = await q("SELECT id FROM classes WHERE meet_code=$1 AND id<>$2", [code, id]); if (dup) throw new Stop(409, "Mã phòng Meet này đã dùng cho lớp khác"); }
+      await tx(async t => {
+        const [ex] = b.id ? await t("SELECT id FROM classes WHERE id=$1", [id]) : [];
+        if (ex) await t("UPDATE classes SET name=$2,grade=$3,subject=$4,room=$5,meet_code=$6,color=$7 WHERE id=$1", [id, name, grade, subject, room, code, color]);
+        else await t("INSERT INTO classes(id,name,grade,subject,room,meet_code,color) VALUES($1,$2,$3,$4,$5,$6,$7)", [id, name, grade, subject, room, code, color]);
+        if (code) await t("INSERT INTO class_names(code,name) VALUES($1,$2) ON CONFLICT (code) DO UPDATE SET name=$2", [code, name]);
+      });
+      return { id };
+    },
+    "POST /api/c/class-remove": async ({ b }) => {
+      const id = txt(b.id, 20);
+      await tx(async t => {
+        const [c] = await t("SELECT meet_code FROM classes WHERE id=$1", [id]); if (!c) return;
+        if (c.meet_code) { await t("UPDATE class_sessions SET ended_at=now() WHERE code=$1 AND ended_at IS NULL", [c.meet_code]); await t("DELETE FROM class_names WHERE code=$1", [c.meet_code]); }
+        await t("DELETE FROM classes WHERE id=$1", [id]);
+      });
+      return { ok: 1 };
     },
     "POST /api/c/class-link": async ({ b, req }) => {
       const code = normCode(b.code); if (!/^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(code)) throw new Stop(400, "Mã phòng Meet chưa đúng");
