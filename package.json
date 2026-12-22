@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node server/server.js",
-    "test": "node --test test/consent.test.js"
+    "test": "node --test --test-concurrency=1 test/auth.test.js test/consent.test.js"
   },
   "engines": {
     "node": ">=18"

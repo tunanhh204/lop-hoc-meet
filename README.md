@@ -8,6 +8,7 @@
 | --- | --- |
 | `TEACHER_USER` | Email đăng nhập của cô. Không đặt thì là `cogiao` |
 | `TEACHER_KEY` | Mật khẩu của cô, nên dài. Đổi thì mọi máy phải đăng nhập lại |
+| `BREVO_API_KEY`, `MAIL_FROM` | Để "Quên mật khẩu" gửi được email. `MAIL_FROM` là địa chỉ gửi đã xác minh trên Brevo. `TEACHER_USER` phải là email |
 | `DATABASE_URL` | Chuỗi kết nối PostgreSQL |
 | `CONSENT_SECRET` | Khoá bảo vệ bằng chứng, từ 16 ký tự. **Giữ cố định**: đổi khoá thì kiểm tra toàn vẹn báo không đạt và link lớp cũ hết tác dụng |
 | `TEACHER_NAME`, `TEACHER_CONTACT` | Điền vào chỗ [tên cô, số liên hệ] trong điều khoản |
@@ -33,3 +34,6 @@ Bản sao lưu do nhà cung cấp database giữ. Ảnh đã xoá có thể còn
 
 ## Kiểm thử
 `TEST_DATABASE_URL=postgres://... npm test` – chỉ dùng database trống để thử.
+
+## Mật khẩu của cô
+Đặt lại qua email thì mật khẩu mới lưu dạng băm trong database và `TEACHER_KEY` cũ hết dùng. Mất cả email: đổi `TEACHER_KEY` sang giá trị mới trên Render, giá trị mới dùng được ngay.

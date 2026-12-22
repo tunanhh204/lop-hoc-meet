@@ -350,7 +350,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
     if (!r) { send(res, { error: "not found" }, 404); return true; }
     try {
       const teacher = u.pathname.startsWith("/api/c/");
-      if (teacher && !teacherAuth(req)) throw new Stop(401, "Cô cần đăng nhập lại");
+      if (teacher && !await teacherAuth(req)) throw new Stop(401, "Cô cần đăng nhập lại");
       if (!pool) throw new Stop(503, teacher ? "Chưa cấu hình: " + missing.join(", ") : "Hệ thống xác nhận chưa sẵn sàng");
       const b = req.method === "POST" ? (await body(req)) || {} : {};
       await init();
