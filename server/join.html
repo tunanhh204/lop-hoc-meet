@@ -31,7 +31,7 @@ video{display:none}a.btn{display:inline-block;text-decoration:none}
 <video id="v" muted playsinline></video><canvas id="cv" style="display:none"></canvas>
 <script>
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search);
-const code=(q.get("c")||"").toLowerCase().trim();$("codeShow").textContent=code||"(thiếu mã – xin cô gửi lại link)";
+const norm=x=>{const m=/[a-z]{3}-[a-z]{4}-[a-z]{3}/i.exec(x||"");return (m?m[0]:(x||"").trim()).toLowerCase()};const code=norm(q.get("c"));$("codeShow").textContent=code||"(thiếu mã – xin cô gửi lại link)";
 $("name").value=localStorage.getItem("hk_name")||"";
 let id,stream,timer,surface="",sharing=false,beep;
 const post=(p,b)=>fetch(p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json());
