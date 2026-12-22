@@ -112,7 +112,7 @@ async function api(p,b){const r=await fetch("/api/c/"+p,{method:b?"POST":"GET",h
 const json=async(p,b)=>(await api(p,b)).json(),run=f=>async e=>{const b=e&&e.currentTarget,go=async()=>{try{await f(e)}catch(x){toast(x.message,6000)}};return b&&b.tagName==="BUTTON"?busy(b,go):go()};
 const btn=(t,c,f)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.className="sm "+c;b.onclick=run(f);return b};
 // ---- Đăng nhập ----
-async function enter(){K=true;$("login").hidden=true;$("appv").hidden=false;loadMe().catch(()=>{});await home()}
+async function enter(){K=true;loadMe().catch(()=>{});await home();$("login").hidden=true;$("appv").hidden=false}
 async function home(){if(es){es.close();es=null}C="";CLS=null;$("v-home").hidden=false;for(const x of["lop","hs","tk"])$("v-"+x).hidden=true;$("hnav").hidden=true;$("back").hidden=true;store.set("hk_view","");CLASSES=(await json("classes")).classes;renderClasses();scrollTo(0,0)}
 const COLORS=["pink","mint","lilac","cream","sky"],SWC={pink:"#f7b9ce",mint:"#9fe0bf",lilac:"#c9b6ef",cream:"#f6d79a",sky:"#add0f3"};
 function renderClasses(){const f=($("clsQ").value||"").trim().toLowerCase(),l=CLASSES.filter(c=>(c.name+" "+(c.subject||"")+" "+(c.grade||"")+" "+(c.room||"")).toLowerCase().includes(f));$("clsCount").textContent=CLASSES.length+" lớp học";$("clsEmpty").hidden=!!CLASSES.length;$("clsGrid").replaceChildren();
