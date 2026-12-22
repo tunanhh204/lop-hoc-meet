@@ -49,6 +49,8 @@ http.createServer(async (req, res) => {
   const ico = /^\/(favicon\.ico|favicon\.svg|icon-(?:180|192|512)\.png)$/.exec(u.pathname);
   if (ico) { res.writeHead(200, { "Content-Type": { ico: "image/x-icon", svg: "image/svg+xml", png: "image/png" }[ico[1].split(".")[1]], "Cache-Control": "public, max-age=86400" }); return res.end(fs.readFileSync(path.join(__dirname, ico[1]))); }
   if (u.pathname === "/nen.webp" || u.pathname === "/tho.webp") { const f = path.join(__dirname, u.pathname); if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); } res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "public, max-age=86400" }); return res.end(fs.readFileSync(f)); }
+  if (u.pathname === "/cai-dat") return html(res, "guide.html");
+  if (u.pathname === "/tai-tien-ich") { res.writeHead(200, { "Content-Type": "application/zip", "Content-Disposition": "attachment; filename=\"tien-ich-lop-hoc-meet.zip\"", "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(path.join(__dirname, "tien-ich.zip"))); }
   if (u.pathname === "/teacher" || u.pathname === "/dat-lai") return html(res, "dashboard.html");
   // Cách vào lớp cũ (ghi tên trên trang web, tiện ích 1.0) đã bỏ: mỗi lần vào lại sinh thêm một học sinh.
   if (u.pathname === "/api/join" || u.pathname === "/api/hb") return send(res, { error: "Cách vào lớp này đã bỏ. Em mở link mới cô gửi nhé." }, 410);

@@ -15,7 +15,7 @@ async function start(){
  if(r.ready)return go();
  terms();
 }
-function noExt(){show(`<h1>Cài tiện ích lớp học</h1><p>Máy này chưa có tiện ích. Em chỉ cần cài một lần trên Chrome máy tính.</p><p class="mut">Nếu chưa có tiện ích, em nhờ cô gửi link cài. Cài xong bấm nút dưới đây.</p><button class="pri" onclick="busy(this,()=>{location.reload();return new Promise(()=>{})})">Em đã cài xong</button>`)}
+function noExt(){show(`<h1>Cài tiện ích lớp học</h1><p>Máy này chưa có tiện ích. Em cài một lần trên Chrome máy tính (Windows hoặc Mac), lần sau không phải cài lại.</p><button class="pri" onclick="window.open('/cai-dat','_blank')">Tải tiện ích và xem hướng dẫn</button><button onclick="busy(this,()=>{location.reload();return new Promise(()=>{})})">Em đã cài xong</button>`)}
 async function terms(){
  let t;try{const r=await fetch("/api/s/terms",{method:"POST",body:"{}"});t=await r.json();if(!r.ok)throw Error(t.error)}catch(e){return show(`<h1>Chưa mở được</h1><p>${esc(e.message)}</p><button onclick="location.reload()">Thử lại</button>`)}
  show(`<h1>Trước khi vào lớp</h1>${t.paragraphs.map(p=>`<p>${esc(p)}</p>`).join("")}${t.choices.map(x=>`<label class="ck"><input type="checkbox" data-id="${x.id}" autocomplete="off"><span>${esc(x.text)}</span></label>`).join("")}<button class="pri" id="ok" disabled>Đồng ý và vào lớp</button><p class="err" id="err" role="alert"></p><small class="mut">Em cần tích đủ các ô để vào lớp. Chỉ làm một lần, lần sau bấm link là vào thẳng Meet.<br>Nếu em không đồng ý, <a href="#" id="no">bấm vào đây để báo cô</a>.</small>`);
