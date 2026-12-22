@@ -6,7 +6,7 @@
 
 | Biến | Ý nghĩa |
 | --- | --- |
-| `TEACHER_USER` | Tên đăng nhập của cô. Không đặt thì là `cogiao` |
+| `TEACHER_USER` | Email đăng nhập của cô. Không đặt thì là `cogiao` |
 | `TEACHER_KEY` | Mật khẩu của cô, nên dài. Đổi thì mọi máy phải đăng nhập lại |
 | `DATABASE_URL` | Chuỗi kết nối PostgreSQL |
 | `CONSENT_SECRET` | Khoá bảo vệ bằng chứng, từ 16 ký tự. **Giữ cố định**: đổi khoá thì kiểm tra toàn vẹn báo không đạt và link lớp cũ hết tác dụng |

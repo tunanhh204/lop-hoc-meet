@@ -26,8 +26,8 @@ const normCode = s => { const m = /[a-z]{3}-[a-z]{4}-[a-z]{3}/i.exec(String(s ||
 const clean = s => String(s || "").slice(0, 200);
 const esc = s => String(s).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
 const same = (a, b) => crypto.timingSafeEqual(crypto.createHash("sha256").update(String(a)).digest(), crypto.createHash("sha256").update(String(b)).digest());
-// Tài khoản quản lý: tên đăng nhập + mật khẩu. Phiên là cookie có chữ ký, 7 ngày; đổi mật khẩu thì mọi phiên cũ hết hiệu lực.
-const USER = (process.env.TEACHER_USER || "cogiao").trim().toLowerCase(), DAYS = 7;
+// Tài khoản quản lý: email (TEACHER_USER) + mật khẩu (TEACHER_KEY). Phiên là cookie có chữ ký, 30 ngày nếu chọn Ghi nhớ; đổi mật khẩu thì mọi phiên cũ hết hiệu lực.
+const USER = (process.env.TEACHER_USER || "cogiao").trim().toLowerCase(), DAYS = 30;
 const sign = exp => crypto.createHmac("sha256", KEY + "|" + USER + "|" + (process.env.CONSENT_SECRET || "")).update("phien:" + exp).digest("hex");
 const teacherAuth = req => { const m = /(?:^|;\s*)lh=(\d+)\.([0-9a-f]{64})(?:;|$)/.exec(req.headers.cookie || ""); return !!m && +m[1] > Date.now() && same(m[2], sign(m[1])); };
 let fails = new Map(); setInterval(() => { fails = new Map(); }, 6e5).unref();
@@ -35,10 +35,10 @@ async function login(req, res) {
   const ip = crypto.createHash("sha256").update(String(req.headers["x-forwarded-for"] || req.socket.remoteAddress).split(",")[0].trim()).digest("hex");
   if ((fails.get(ip) || 0) >= 10 || (fails.get("all") || 0) >= 200) return send(res, { error: "Nhập sai nhiều lần. Cô đợi 10 phút rồi thử lại." }, 429);
   const b = await body(req), okU = same(String(b.user || "").trim().toLowerCase(), USER), okP = same(String(b.pass || ""), KEY);
-  if (!okU || !okP) { for (const k of [ip, "all"]) fails.set(k, (fails.get(k) || 0) + 1); return send(res, { error: "Tài khoản hoặc mật khẩu chưa đúng" }, 401); }
-  const exp = Date.now() + DAYS * 864e5; setCookie(req, res, `${exp}.${sign(exp)}`, DAYS * 86400); send(res, { ok: 1 });
+  if (!okU || !okP) { for (const k of [ip, "all"]) fails.set(k, (fails.get(k) || 0) + 1); return send(res, { error: "Email hoặc mật khẩu chưa đúng" }, 401); }
+  const keep = b.remember === true, exp = Date.now() + (keep ? DAYS * 864e5 : 12 * 36e5); setCookie(req, res, `${exp}.${sign(exp)}`, keep ? DAYS * 86400 : null); send(res, { ok: 1 }); // không ghi nhớ: hết khi đóng trình duyệt, tối đa 12 giờ
 }
-const setCookie = (req, res, v, age) => res.setHeader("Set-Cookie", `lh=${v}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${req.headers["x-forwarded-proto"] === "https" ? "; Secure" : ""}`);
+const setCookie = (req, res, v, age) => res.setHeader("Set-Cookie", `lh=${v}; Path=/; HttpOnly; SameSite=Strict${age === null ? "" : "; Max-Age=" + age}${req.headers["x-forwarded-proto"] === "https" ? "; Secure" : ""}`);
 const html = (res, f) => { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache" }); res.end(fs.readFileSync(path.join(__dirname, f))); };
 const consent = require("./consent")({ teacherAuth, normCode, cls, push, ev, esc, body, send, html });
 
@@ -50,7 +50,7 @@ http.createServer(async (req, res) => {
   if (await consent(req, res, u)) return;
   if (u.pathname === "/") { res.writeHead(302, { Location: "/teacher" }); return res.end(); }
   if (u.pathname === "/ui.css") { res.writeHead(200, { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(path.join(__dirname, "ui.css"))); }
-  const font = /^\/fonts\/((?:latin|vietnamese)-(?:400|600|700)\.woff2)$/.exec(u.pathname);
+  const font = /^\/fonts\/((?:nunito-latin|nunito-vietnamese|(?:latin|vietnamese)-(?:400|600|700))\.woff2)$/.exec(u.pathname);
   if (font) { res.writeHead(200, { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=31536000, immutable" }); return res.end(fs.readFileSync(path.join(__dirname, "fonts", font[1]))); }
   if (u.pathname === "/nen.webp") { const f = path.join(__dirname, "nen.webp"); if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); } res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "public, max-age=86400" }); return res.end(fs.readFileSync(f)); }
   if (u.pathname === "/teacher") return html(res, "dashboard.html");

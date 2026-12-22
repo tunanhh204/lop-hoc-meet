@@ -11,7 +11,7 @@ const stu = (p, b, tok) => call("/api/s/" + p, b || {}, { Authorization: "Bearer
 const free = () => new Promise(r => { const s = net.createServer().listen(0, () => { const p = s.address().port; s.close(() => r(p)); }); });
 async function startServer() {
   srv = spawn(process.execPath, [path.join(__dirname, "../server/server.js")], { env: { ...process.env, PORT: port, TEACHER_KEY: KEY, DATABASE_URL: DB.replace(/@([^/:]+)(:\d+)?\//, `@127.0.0.1:${proxyPort}/`), CONSENT_SECRET: "bi-mat-chi-de-thu-nghiem", TEACHER_NAME: "Cô Thử", TEACHER_CONTACT: "0900000000" }, stdio: "ignore" });
-  for (let i = 0; i < 60; i++) { try { const r = await fetch(base() + "/api/login", { method: "POST", body: JSON.stringify({ user: "CoGiao", pass: KEY }) }); cookie = r.headers.get("set-cookie").split(";")[0]; if ((await teacher("list")).s === 200) return; } catch {} await new Promise(r => setTimeout(r, 100)); } throw new Error("server không chạy");
+  for (let i = 0; i < 60; i++) { try { const r = await fetch(base() + "/api/login", { method: "POST", body: JSON.stringify({ user: "CoGiao", pass: KEY, remember: true }) }); cookie = r.headers.get("set-cookie").split(";")[0]; if ((await teacher("list")).s === 200) return; } catch {} await new Promise(r => setTimeout(r, 100)); } throw new Error("server không chạy");
 }
 before(async () => {
   const u = new URL(DB); port = await free();
@@ -78,6 +78,7 @@ test("Không có mật khẩu cô thì không vào được; không có đườn
 test("Đăng nhập: sai tài khoản, sai mật khẩu, cookie giả, sai nhiều lần", async () => {
   const L = (user, pass, ip) => call("/api/login", { user, pass }, { "x-forwarded-for": ip });
   assert.equal((await L("aiđó", KEY, "7.0.0.1")).s, 401); assert.equal((await L("cogiao", "sai", "7.0.0.1")).s, 401); assert.equal((await L("cogiao", KEY, "7.0.0.1")).s, 200);
+  const ck = async remember => (await fetch(base() + "/api/login", { method: "POST", body: JSON.stringify({ user: "cogiao", pass: KEY, remember }) })).headers.get("set-cookie"); assert.match(await ck(true), /Max-Age=2592000/); assert.doesNotMatch(await ck(false), /Max-Age/); assert.match(await ck(false), /HttpOnly; SameSite=Strict/);
   const [n, sig] = cookie.slice(3).split("."); for (const c of [`lh=${+n + 1000}.${sig}`, `lh=${n}.${"0".repeat(64)}`, "lh=1." + sig]) assert.equal((await call("/api/c/list", null, { cookie: c })).s, 401);
   assert.equal((await call("/api/t/remind?code=" + CODE, { id: "all" })).s, 401);
   for (let i = 0; i < 10; i++) await L("cogiao", "sai", "7.0.0.2"); assert.equal((await L("cogiao", KEY, "7.0.0.2")).s, 429);
