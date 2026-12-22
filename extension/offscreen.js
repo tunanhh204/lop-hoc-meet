@@ -19,6 +19,11 @@ function beep(kind) {
     }
   } catch {}
 }
+// Rời Meet: kêu liên tục (mỗi 1.2s) cho tới khi em quay lại. Nhắc nhở: reo một hồi 3 tiếng.
+let alarmTimer = null;
+function startAlarm() { if (alarmTimer) return; beep("away"); alarmTimer = setInterval(() => beep("away"), 1200); }
+function stopAlarm() { clearInterval(alarmTimer); alarmTimer = null; }
+function remindSound() { let n = 0; const ring = () => { if (done) return; beep("remind"); if (++n < 3) setTimeout(ring, 600); }; ring(); }
 const awaySec = () => awayFrom ? Math.floor((Date.now() - awayFrom) / 1000) : 0;
 const limit = () => 0; // chụp ngay khi rời Meet
 const canShoot = () => !done && cfg && cfg.capture && !cfg.paused && sharing() && Date.now() - lastOk < 30000;
@@ -30,7 +35,7 @@ function draw() {
   show({ phase: !cfg.capture ? "on" : cfg.paused ? "paused" : sharing() ? "rec" : "share", err, name,
     title: "Đang được giám sát", info: !cfg.capture ? "Cô biết khi em rời Meet. Màn hình của em không bị chụp." : cfg.paused ? "Cô đang tạm ngưng chụp." : sharing() ? "Màn hình của em sẽ được chụp ngay khi em rời Meet." : "Em chia sẻ toàn màn hình để bắt đầu buổi học nhé." });
 }
-async function finish(title, info, again) { if (done) return; done = true; dropStream(); clock.terminate(); badge("", title); show({ phase: "done", final: true, title, info, again }); setTimeout(() => ask("close"), 500); }
+async function finish(title, info, again) { if (done) return; done = true; dropStream(); stopAlarm(); clock.terminate(); badge("", title); show({ phase: "done", final: true, title, info, again }); setTimeout(() => ask("close"), 500); }
 
 async function beat(stopped) {
   if (hbBusy && !stopped) return; hbBusy = true; lastHb = Date.now();
@@ -44,7 +49,7 @@ async function beat(stopped) {
     name = d.name;
     if (d.pending) { wait = { phase: "wait", title: "Đang chờ cô duyệt", info: "Chưa ghi nhận gì. Em cứ học bình thường.", needName: !name }; return; }
     cfg = d; if (!d.capture) dropStream();              // quyền chụp mất thì ngắt luồng ngay
-    if (d.reminder) { note("Cô nhắc em 💌", d.reminder); beep("remind"); err = "Cô nhắc: " + d.reminder; setTimeout(() => { if (err.startsWith("Cô nhắc")) { err = ""; draw(); } }, 20000); }
+    if (d.reminder) { note("Cô nhắc em 💌", d.reminder); remindSound(); err = "Cô nhắc: " + d.reminder; setTimeout(() => { if (err.startsWith("Cô nhắc")) { err = ""; draw(); } }, 20000); }
   } catch (e) {
     if (done) return;
     if (e.stop || e.status === 401 || e.status === 403) return finish("Đã dừng giám sát", e.message);
@@ -75,8 +80,8 @@ async function tick() {
   const now = (await ask("look", { code }).catch(() => ({}))).meet || meet;
   if (now === "hidden" || now === "unfocused") { if (!awayFrom) { awayFrom = Date.now(); nextShot = 0; } } else awayFrom = 0;
   meet = now;
-  const nowAway = meet === "hidden" || meet === "unfocused"; // chuyển tab hoặc mở cửa sổ khác
-  if (nowAway && !wasAway && cfg && !cfg.paused && !done) beep("away");
+  const nowAway = (meet === "hidden" || meet === "unfocused") && cfg && !cfg.paused && !done; // chuyển tab hoặc mở cửa sổ khác
+  if (nowAway && !wasAway) startAlarm(); else if (!nowAway && wasAway) stopAlarm();
   wasAway = nowAway;
   if (Date.now() - lastHb > 5000) beat();
   if (!cfg) return;
