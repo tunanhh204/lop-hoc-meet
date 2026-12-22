@@ -61,5 +61,8 @@
   }
   chrome.storage.local.get("barPos").then(d => { pos = d.barPos || null; });
   chrome.runtime.onMessage.addListener(m => { if (m?.ui && m.ui.code === room) draw(m.ui); });
+  // Chuyển tab hoặc đổi cửa sổ: báo cho phần giám sát kiểm tra lại ngay, không đợi nhịp 1 giây.
+  const ping = () => chrome.runtime.sendMessage({ to: "control", do: "recheck" }).catch(() => {});
+  document.addEventListener("visibilitychange", ping); addEventListener("blur", ping); addEventListener("focus", ping);
   send("ui").then(r => { if (r?.ui) draw(r.ui); });
 })();

@@ -8,7 +8,7 @@ const again = 300; // vẫn chưa quay lại thì 5 phút sau mới chụp thêm
 const sharing = () => !!stream && stream.getVideoTracks()[0]?.readyState === "live";
 function dropStream() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; v.srcObject = null; }
 const awaySec = () => awayFrom ? Math.floor((Date.now() - awayFrom) / 1000) : 0;
-const limit = () => cfg.away * (meet === "unfocused" ? 2 : 1);
+const limit = () => 0; // chụp ngay khi rời Meet
 const canShoot = () => !done && cfg && cfg.capture && !cfg.paused && sharing() && Date.now() - lastOk < 30000;
 
 function show(ui) { const k = JSON.stringify(ui); if (k !== lastUi) { lastUi = k; ask("ui", { ui: { code, name, err, ...ui } }); } }
@@ -16,7 +16,7 @@ function draw() {
   if (done) return;
   if (!cfg) return show(wait || { phase: "wait", title: "Đang kết nối…", err });
   show({ phase: !cfg.capture ? "on" : cfg.paused ? "paused" : sharing() ? "rec" : "share", err, name,
-    title: "Đang được giám sát", info: !cfg.capture ? "Cô biết khi em rời Meet. Màn hình của em không bị chụp." : cfg.paused ? "Cô đang tạm ngưng chụp." : sharing() ? `Rời Meet quá ${cfg.away} giây thì màn hình sẽ được chụp gửi cô.` : "Em chia sẻ toàn màn hình để bắt đầu buổi học nhé." });
+    title: "Đang được giám sát", info: !cfg.capture ? "Cô biết khi em rời Meet. Màn hình của em không bị chụp." : cfg.paused ? "Cô đang tạm ngưng chụp." : sharing() ? "Màn hình của em sẽ được chụp ngay khi em rời Meet." : "Em chia sẻ toàn màn hình để bắt đầu buổi học nhé." });
 }
 async function finish(title, info, again) { if (done) return; done = true; dropStream(); clock.terminate(); badge("", title); show({ phase: "done", final: true, title, info, again }); setTimeout(() => ask("close"), 500); }
 
@@ -53,7 +53,7 @@ async function shoot() {
     c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
     const img = c.toDataURL("image/jpeg", .6);
     await api("shot", { permit, img, away });            // máy chủ kiểm tra lại lần nữa khi nhận
-    const msg = `Màn hình của em đã được chụp lúc ${new Date().toLocaleTimeString("vi-VN")} vì em rời Meet ${away} giây.`;
+    const msg = `Màn hình của em đã được chụp lúc ${new Date().toLocaleTimeString("vi-VN")} ${away > 1 ? "vì em rời Meet " + away + " giây" : "vì em rời khỏi Meet"}.`;
     note("Đã chụp màn hình", msg);
   } catch {} finally { shooting = false; }
 }
@@ -83,7 +83,7 @@ async function stop() {
   if (done) return; dropStream(); if (cfg?.session) await ask("stopped", { session: cfg.session });
   const p = beat(true); finish("Em đã dừng", "Cô thấy em đã dừng. Không ghi nhận thêm gì.", true); await p;
 }
-const commands = { share, stop, name: async m => { try { name = (await api("name", { name: m.name })).name; err = ""; if (wait) wait.needName = false; } catch (e) { err = e.message; } draw(); } };
+const commands = { share, stop, name: async m => { try { name = (await api("name", { name: m.name })).name; err = ""; if (wait) wait.needName = false; } catch (e) { err = e.message; } draw(); }, recheck: async () => { await tick(); } };
 chrome.runtime.onMessage.addListener((m, sender, reply) => { if (m?.to !== "monitor" || !commands[m.cmd]) return; commands[m.cmd](m).then(() => reply({ ok: true }), e => reply({ error: e.message })); return true; });
 // Đồng hồ chạy trong Worker để không bị Chrome làm chậm.
 const clock = new Worker("clock.js"); clock.onmessage = tick; tick();

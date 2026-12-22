@@ -237,8 +237,8 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
       if (s && s.st === "wait") { delete c.students[d.student_id]; s = null; }
       if (!s) { s = c.students[d.student_id] = { id: d.student_id, name: d.name, title: "", host: "", windows: 1, meetOpen: true, st: "learn", viol: 0, seen: Date.now(), at: Date.now(), shot: null, reminder: null, capture: false, mode: "ext" }; ev(c, `<b>${esc(label(d.name))}</b> vào lớp`); }
       const prev = s.st, prevNote = s.note || "";
-      const limit = meet === "unfocused" ? ses.away_seconds * 2 : ses.away_seconds;
-      s.note = b.stopped ? "Đã bấm Dừng ngay" : meet === "closed" ? "Không mở phòng Meet" : meet !== "visible" && away >= limit ? "Rời Meet " + away + " giây" : a.capture && !sharing ? "Chưa chia sẻ toàn màn hình" : "";
+      // Báo ngay khi em rời Meet, không chờ đủ số giây.
+      s.note = b.stopped ? "Đã bấm Dừng ngay" : meet === "closed" ? "Không mở phòng Meet" : meet === "hidden" ? "Đã chuyển sang tab khác" : meet === "unfocused" ? "Đã mở cửa sổ khác" : a.capture && !sharing ? "Chưa chia sẻ toàn màn hình" : "";
       s.st = s.note ? "off" : "learn"; s.seen = Date.now(); s.ava = d.ava; s.meetOpen = meet !== "closed"; s.noCapture = !a.capture;
       if (s.st === "off" && (prev !== "off" || s.note.slice(0, 4) !== prevNote.slice(0, 4))) { s.viol++; ev(c, `<b>${esc(label(d.name))}</b>: ${s.note}`, true); }
       live.set(d.student_id, { s, c, code, meet, sharing });

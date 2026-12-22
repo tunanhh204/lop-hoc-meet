@@ -61,6 +61,7 @@ const control = {
   share: async () => toMonitor({ cmd: "share" }),
   stop: async () => toMonitor({ cmd: "stop" }),
   name: async m => toMonitor({ cmd: "name", name: m.name }),
+  recheck: async () => toMonitor({ cmd: "recheck" }),
   start: async (m, code) => { code ||= (await meetTabs()).map(t => MEET.exec(t.url)[1])[0]; if (!code) throw Error("Em vào phòng Meet của lớp trước nhé."); await chrome.storage.session.remove("stopped"); await startMonitor(code); return { ok: true }; }
 };
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
