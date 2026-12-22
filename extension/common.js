@@ -18,6 +18,6 @@ async function meetTabs() { return (await chrome.tabs.query({ url: "https://meet
 const runningCode = async () => { const [d] = await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] }); return d ? new URL(d.documentUrl).searchParams.get("c") : ""; };
 async function startMonitor(code) {
   const now = await runningCode(); if (now === code) return; if (now) await chrome.offscreen.closeDocument();
-  await chrome.offscreen.createDocument({ url: "offscreen.html?c=" + code, reasons: ["DISPLAY_MEDIA"], justification: "Giữ luồng chia sẻ màn hình trong giờ học và đếm thời gian rời Meet." });
+  await chrome.offscreen.createDocument({ url: "offscreen.html?c=" + code, reasons: ["DISPLAY_MEDIA", "AUDIO_PLAYBACK"], justification: "Giữ luồng chia sẻ, đếm thời gian rời Meet và phát tiếng nhắc cho em." });
 }
 const toMonitor = cmd => chrome.runtime.sendMessage({ to: "monitor", ...cmd });

@@ -3,10 +3,22 @@ const v = document.getElementById("v"), code = new URLSearchParams(location.sear
 const ask = (what, x = {}) => chrome.runtime.sendMessage({ to: "helper", do: what, ...x });
 async function api(path, body = {}) { const r = await ask("api", { path, body }); if (r.error) throw Object.assign(Error(r.error), { status: r.status, stop: r.stop }); return r.d; }
 const badge = (text, title) => { if (badge.last !== text + title) { badge.last = text + title; ask("badge", { text, title }); } }, note = (title, message) => ask("note", { title, message });
-let cfg = null, stream = null, meet = "visible", awayFrom = 0, nextShot = 0, lastHb = 0, lastOk = Date.now(), hbBusy = false, shooting = false, done = false, name = "", err = "", wait = null, lastUi = "";
+let cfg = null, stream = null, meet = "visible", awayFrom = 0, nextShot = 0, lastHb = 0, lastOk = Date.now(), hbBusy = false, shooting = false, done = false, name = "", err = "", wait = null, lastUi = "", ac = null, wasAway = false;
 const again = 300; // vẫn chưa quay lại thì 5 phút sau mới chụp thêm
 const sharing = () => !!stream && stream.getVideoTracks()[0]?.readyState === "live";
 function dropStream() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; v.srcObject = null; }
+// Tiếng bíp tự tạo (không dùng file nhạc). "remind": hai nốt đi lên nhẹ; "away": hai nốt đi xuống như cảnh báo.
+function beep(kind) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
+    const t0 = ac.currentTime, seq = kind === "remind" ? [[784, 0], [1047, 0.15]] : [[660, 0], [494, 0.14]], vol = kind === "remind" ? 0.16 : 0.22;
+    for (const [f, dt] of seq) {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(vol, t0 + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.25);
+      o.connect(g).connect(ac.destination); o.start(t0 + dt); o.stop(t0 + dt + 0.27);
+    }
+  } catch {}
+}
 const awaySec = () => awayFrom ? Math.floor((Date.now() - awayFrom) / 1000) : 0;
 const limit = () => 0; // chụp ngay khi rời Meet
 const canShoot = () => !done && cfg && cfg.capture && !cfg.paused && sharing() && Date.now() - lastOk < 30000;
@@ -32,7 +44,7 @@ async function beat(stopped) {
     name = d.name;
     if (d.pending) { wait = { phase: "wait", title: "Đang chờ cô duyệt", info: "Chưa ghi nhận gì. Em cứ học bình thường.", needName: !name }; return; }
     cfg = d; if (!d.capture) dropStream();              // quyền chụp mất thì ngắt luồng ngay
-    if (d.reminder) { note("Cô nhắc em 💌", d.reminder); err = "Cô nhắc: " + d.reminder; setTimeout(() => { if (err.startsWith("Cô nhắc")) { err = ""; draw(); } }, 20000); }
+    if (d.reminder) { note("Cô nhắc em 💌", d.reminder); beep("remind"); err = "Cô nhắc: " + d.reminder; setTimeout(() => { if (err.startsWith("Cô nhắc")) { err = ""; draw(); } }, 20000); }
   } catch (e) {
     if (done) return;
     if (e.stop || e.status === 401 || e.status === 403) return finish("Đã dừng giám sát", e.message);
@@ -63,6 +75,9 @@ async function tick() {
   const now = (await ask("look", { code }).catch(() => ({}))).meet || meet;
   if (now === "hidden" || now === "unfocused") { if (!awayFrom) { awayFrom = Date.now(); nextShot = 0; } } else awayFrom = 0;
   meet = now;
+  const nowAway = meet === "hidden" || meet === "unfocused"; // chuyển tab hoặc mở cửa sổ khác
+  if (nowAway && !wasAway && cfg && !cfg.paused && !done) beep("away");
+  wasAway = nowAway;
   if (Date.now() - lastHb > 5000) beat();
   if (!cfg) return;
   const a = awaySec(), left = (nextShot || limit()) - a;
