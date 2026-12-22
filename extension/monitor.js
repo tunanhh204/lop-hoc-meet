@@ -29,7 +29,11 @@ async function beat(stopped) {
   try {
     const d = await api("hb", { code, meet, away: awaySec(), sharing: sharing(), stopped: !!stopped });
     if (done) return; lastOk = Date.now(); $("err").textContent = "";
-    if (!d.session) return finish("Buổi học đã kết thúc", "Tiện ích đã dừng.");
+    if (!d.session) {
+      if (cfg) return finish("Buổi học đã kết thúc", "Tiện ích đã dừng.");
+      $("title").textContent = "Đang chờ cô bắt đầu buổi học"; // chưa ghi nhận gì, tự chạy khi cô bấm Bắt đầu buổi
+      $("info").textContent = `Phòng ${code}. Chưa ghi nhận gì. Em cứ để cửa sổ này mở, khi cô bắt đầu thì bảng tự chuyển.`; return;
+    }
     cfg = d; if (!d.capture) dropStream();              // quyền chụp mất thì ngắt luồng ngay
     if (d.reminder) { note("Cô nhắc em 💌", d.reminder); $("err").textContent = "Cô nhắc: " + d.reminder; }
   } catch (e) {
