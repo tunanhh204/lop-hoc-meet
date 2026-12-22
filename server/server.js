@@ -36,6 +36,8 @@ http.createServer(async (req, res) => {
   if (await consent(req, res, u)) return;
   if (u.pathname === "/") { res.writeHead(302, { Location: "/teacher" }); return res.end(); }
   if (u.pathname === "/ui.css") { res.writeHead(200, { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(path.join(__dirname, "ui.css"))); }
+  const font = /^\/fonts\/((?:latin|vietnamese)-(?:400|600|700)\.woff2)$/.exec(u.pathname);
+  if (font) { res.writeHead(200, { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=31536000, immutable" }); return res.end(fs.readFileSync(path.join(__dirname, "fonts", font[1]))); }
   if (u.pathname === "/teacher") return html(res, "dashboard.html");
   // Cách vào lớp cũ (ghi tên trên trang web, tiện ích 1.0) đã bỏ: mỗi lần vào lại sinh thêm một học sinh.
   if (u.pathname === "/api/join" || u.pathname === "/api/hb") return send(res, { error: "Cách vào lớp này đã bỏ. Em mở link mới cô gửi nhé." }, 410);
