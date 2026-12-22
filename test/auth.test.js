@@ -6,7 +6,7 @@ const list = c => fetch(`http://127.0.0.1:${PORT}/api/c/list`, { headers: { cook
 const login = (pass, ip = "1.1.1.1") => post("/api/login", { user: EMAIL, pass }, { "x-forwarded-for": ip });
 const forgot = async (email, ip) => { const n = inbox.length, r = await post("/api/forgot", { email }, { "x-forwarded-for": ip, host: "ke-gian.example" }); for (let i = 0; i < 20 && inbox.length === n; i++) await wait(50); return r; };
 const tok = () => /dat-lai#([0-9a-f]{64})/.exec(inbox.at(-1).htmlContent)[1];
-async function start(key) { srv = spawn(process.execPath, [path.join(__dirname, "../server/server.js")], { stdio: "ignore", env: { PATH: process.env.PATH, PORT, TEACHER_USER: EMAIL, TEACHER_KEY: key, DATABASE_URL: DB, CONSENT_SECRET: "bi-mat-chi-de-thu-nghiem", TEACHER_NAME: "A", TEACHER_CONTACT: "B", BREVO_API_KEY: "khoa-thu", MAIL_FROM: "gui@example.com", MAIL_API: `http://127.0.0.1:${MP}`, PUBLIC_URL: "https://lop.example" } }); for (let i = 0; i < 60; i++) { try { await fetch(`http://127.0.0.1:${PORT}/`, { redirect: "manual" }); return; } catch { await wait(100); } } }
+async function start(key, extra = { TEACHER_USER: EMAIL }) { srv = spawn(process.execPath, [path.join(__dirname, "../server/server.js")], { stdio: "ignore", env: { PATH: process.env.PATH, PORT, TEACHER_KEY: key, DATABASE_URL: DB, CONSENT_SECRET: "bi-mat-chi-de-thu-nghiem", TEACHER_NAME: "A", TEACHER_CONTACT: "B", BREVO_API_KEY: "khoa-thu", MAIL_FROM: "gui@example.com", MAIL_API: `http://127.0.0.1:${MP}`, PUBLIC_URL: "https://lop.example", ...extra } }); for (let i = 0; i < 60; i++) { try { await fetch(`http://127.0.0.1:${PORT}/`, { redirect: "manual" }); return; } catch { await wait(100); } } }
 const stop = () => new Promise(r => { srv.on("exit", r); srv.kill(); });
 before(async () => { db = new Pool({ connectionString: DB }); await db.query("DROP TABLE IF EXISTS admin_password, admin_resets"); await new Promise(r => box.listen(MP, r)); await start("khoa-goc-1"); });
 after(async () => { await stop(); box.close(); await db.end(); });
@@ -24,3 +24,21 @@ test("Đặt lại qua email: mật khẩu mới dùng được, cũ hết, phi�
 test("Link quá 30 phút và link cũ khi đã xin link mới đều hết dùng", async () => { await forgot(EMAIL, "2.0.0.3"); const a = tok(); await forgot(EMAIL, "2.0.0.3"); assert.equal((await post("/api/reset", { token: a, pass: "mat khau khac" })).s, 400); await db.query("UPDATE admin_resets SET expires_at=now()-interval '1 second'"); assert.equal((await post("/api/reset", { token: tok(), pass: "mat khau khac" })).s, 400); });
 test("Xin nhiều lần bị chặn; dịch vụ thư lỗi thì máy chủ không sập", async () => { mailCode = 500; for (let i = 0; i < 5; i++) await post("/api/forgot", { email: "x" }, { "x-forwarded-for": "2.0.0.4" }); assert.equal((await post("/api/forgot", { email: "x" }, { "x-forwarded-for": "2.0.0.4" })).s, 429); assert.equal((await forgot(EMAIL, "2.0.0.5")).s, 200); await wait(200); assert.equal((await login("sai", "3.3.3.3")).s, 401); });
 test("Đổi TEACHER_KEY trên Render là lối vào dự phòng", async () => { await stop(); await start("khoa-goc-2"); assert.equal((await login("khoa-goc-2")).s, 200); });
+
+test("Lần đầu chưa có tài khoản: phải có mã thiết lập, email lấy từ thư, sau đó người khác không chiếm được", async () => {
+  await stop(); await db.query("DROP TABLE admin_password, admin_resets"); mailCode = 201; await start("khoa-goc-3", {}); const F = (b, ip) => post("/api/forgot", b, { "x-forwarded-for": ip }), M = "co.moi@example.com";
+  assert.equal((await post("/api/auth-state", {})).d.setup, true); const n = inbox.length;
+  assert.equal((await F({ email: "ke-gian@example.com" }, "4.0.0.1")).s, 401); assert.equal((await F({ email: "ke-gian@example.com", code: "doan mo" }, "4.0.0.1")).s, 401); assert.equal((await F({ email: "khong-phai-email", code: "khoa-goc-3" }, "4.0.0.1")).s, 400); assert.equal(inbox.length, n);
+  assert.equal((await F({ email: M, code: "khoa-goc-3" }, "4.0.0.2")).s, 200); assert.equal(inbox.at(-1).to[0].email, M);
+  assert.equal((await post("/api/reset", { token: tok(), pass: "mat khau dau tien" })).d.email, M); assert.equal((await post("/api/auth-state", {})).d.setup, false);
+  const L = (user, pass) => post("/api/login", { user, pass }, { "x-forwarded-for": "4.0.0.9" }); assert.equal((await L(M, "mat khau dau tien")).s, 200); assert.equal((await L("cogiao", "khoa-goc-3")).s, 401);
+  await wait(200); const k = inbox.length; assert.equal((await F({ email: "ke-gian@example.com", code: "khoa-goc-3" }, "4.0.0.3")).s, 200); await wait(200); assert.equal(inbox.length, k);
+  await F({ email: M }, "4.0.0.4"); await wait(200); assert.equal(inbox.at(-1).to[0].email, M); assert.equal(inbox.length, k + 1);
+  await stop(); await start("khoa-goc-4", {}); assert.equal((await L(M, "khoa-goc-4")).s, 200);
+});
+test("Lần đầu khi chưa cài gửi thư: có mã thiết lập thì đặt mật khẩu ngay", async () => {
+  await stop(); await db.query("DROP TABLE admin_password, admin_resets"); await start("khoa-goc-5", { BREVO_API_KEY: "" });
+  assert.equal((await post("/api/forgot", { email: "a@b.vn", code: "sai" })).s, 401); const r = await post("/api/forgot", { email: "a@b.vn", code: "khoa-goc-5" }); assert.match(r.d.token, /^[0-9a-f]{64}$/);
+  assert.equal((await post("/api/reset", { token: r.d.token, pass: "mat khau dau tien" })).s, 200); assert.equal((await post("/api/login", { user: "a@b.vn", pass: "mat khau dau tien" })).s, 200); assert.equal((await post("/api/forgot", { email: "a@b.vn" })).s, 503);
+  await db.query("DROP TABLE admin_password, admin_resets");
+});
