@@ -21,7 +21,7 @@ async function terms(){
  show(`<h1>Trước khi vào lớp</h1>${t.paragraphs.map(p=>`<p>${esc(p)}</p>`).join("")}${t.choices.map(x=>`<label class="ck"><input type="checkbox" data-id="${x.id}" autocomplete="off"><span>${esc(x.text)}</span></label>`).join("")}<button class="pri" id="ok" disabled>Đồng ý và vào lớp</button><p class="err" id="err" role="alert"></p><small class="mut">Em cần tích đủ các ô để vào lớp. Chỉ làm một lần, lần sau bấm link là vào thẳng Meet.<br>Nếu em không đồng ý, <a href="#" id="no">bấm vào đây để báo cô</a>.</small>`);
  const boxes=[...app.querySelectorAll("input")],ok=document.getElementById("ok"),err=document.getElementById("err");boxes.forEach(b=>{b.checked=false;b.onchange=()=>ok.disabled=!boxes.every(x=>x.checked)});
  const send=async yes=>{err.textContent="";const choices={};boxes.forEach(b=>choices[b.dataset.id]=yes);const r=await ask("enroll",{c,k,choices,contentId:t.contentId},20000);if(r&&r.ok)return true;err.textContent=r?r.error:"Tiện ích chưa trả lời. Em tải lại trang nhé."};
- ok.onclick=()=>busy(ok,async()=>{if(await send(true)){go();await new Promise(r=>setTimeout(r,15000))}},"Đang vào lớp…");
+ ok.onclick=()=>busy(ok,async()=>{if(await send(true)){go();await new Promise(r=>setTimeout(r,15000))}});
  document.getElementById("no").onclick=async e=>{e.preventDefault();if(ok.getAttribute("aria-busy"))return;if(await send(false))show("<h1>Đã báo cô</h1><p>Cô sẽ thấy em không đồng ý. Tiện ích không ghi nhận và không chụp gì. Em nhắn cô để được hướng dẫn nhé.</p>")};
 }
 start();

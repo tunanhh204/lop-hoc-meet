@@ -17,8 +17,9 @@ input[type=text],input[type=password],input[type=number],input[type=search]{font
 .err{color:var(--bad);font-weight:600}.mut{color:var(--mut)}small{font-size:13px}
 .ck{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}.ck:hover{background:#fff7fa}.ck input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--pk)}
 .one{max-width:520px;margin:32px auto;padding:26px;display:grid;gap:14px}@media(max-width:560px){.one{margin:12px;padding:20px}}
-/* Trạng thái đang xử lý */
-.spin{width:1.1em;height:1.1em;flex:none;border:.16em solid currentColor;border-right-color:transparent;border-radius:50%;animation:xoay .75s linear infinite}@keyframes xoay{to{transform:rotate(1turn)}}
-button[aria-busy]{display:inline-flex;align-items:center;justify-content:center;gap:.55em;opacity:1!important;cursor:progress;filter:saturate(.75)}
-[data-fade]{opacity:.38!important;filter:blur(1.5px);transition:opacity .18s,filter .18s;pointer-events:none}[data-busy]{cursor:progress}
-@media(prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}[data-fade]{transition:none}}
+/* Đang xử lý: ô nhập xám lại, nút nhạt đi và có vòng xoay; chữ và hình xung quanh giữ nguyên */
+.spin{width:1.45em;height:1.45em;flex:none;border:.19em solid #b8475c;border-right-color:transparent;border-radius:50%;animation:xoay .8s linear infinite}@keyframes xoay{to{transform:rotate(1turn)}}
+button[aria-busy=true],button[aria-busy=true]:hover{display:inline-flex!important;align-items:center;justify-content:center;gap:.7em;opacity:1!important;cursor:progress;background:#fcd0d7!important;border-color:#fcd0d7!important;color:#87493a!important;text-decoration:none!important}
+.sm[aria-busy=true] .spin,.rs [aria-busy=true] .spin{width:1.1em;height:1.1em;border-width:.16em}
+[data-busy] input{background-color:#f1e8e5!important;border-color:#d9c8c2!important;color:#a08a83!important;opacity:1}[data-busy] .fd svg{opacity:.55}[data-busy] button:not([aria-busy]){opacity:.55}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
