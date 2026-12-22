@@ -17,7 +17,7 @@ const limit = () => cfg.away * (meet === "unfocused" ? 2 : 1);
 const canShoot = () => !done && cfg && cfg.capture && !cfg.paused && sharing() && Date.now() - lastOk < 30000;
 
 function draw() {
-  $("title").textContent = done || !cfg ? $("title").textContent : `Đang được giám sát · ${name}`;
+  $("title").textContent = done || !cfg ? $("title").textContent : "Đang được giám sát" + (name ? " · " + name : "");
   if (!cfg || done) return;
   $("info").textContent = !cfg.capture ? "Cô biết khi em rời Meet. Màn hình của em không bị chụp." : cfg.paused ? "Cô đang tạm ngưng chụp." : sharing() ? `Rời Meet quá ${cfg.away} giây thì màn hình sẽ được chụp gửi cô.` : "Em hãy chia sẻ toàn màn hình để bắt đầu buổi học nhé.";
   $("share").hidden = !cfg.capture || sharing();
@@ -34,6 +34,8 @@ async function beat(stopped) {
       $("title").textContent = "Đang chờ cô bắt đầu buổi học"; // chưa ghi nhận gì, tự chạy khi cô bấm Bắt đầu buổi
       $("info").textContent = `Phòng ${code}. Chưa ghi nhận gì. Em cứ để cửa sổ này mở, khi cô bắt đầu thì bảng tự chuyển.`; return;
     }
+    name = d.name; $("nameF").hidden = !!name;
+    if (d.pending) { $("title").textContent = "Đang chờ cô duyệt"; $("info").textContent = "Chưa ghi nhận gì. Em cứ học bình thường và để cửa sổ này mở."; return; }
     cfg = d; if (!d.capture) dropStream();              // quyền chụp mất thì ngắt luồng ngay
     if (d.reminder) { note("Cô nhắc em 💌", d.reminder); $("err").textContent = "Cô nhắc: " + d.reminder; }
   } catch (e) {
@@ -82,6 +84,7 @@ $("share").onclick = async () => {
   if (done || !cfg?.capture) return t.stop();
   stream = s; t.onended = () => { dropStream(); draw(); beat(); }; $("v").srcObject = s; await $("v").play(); draw(); beat();
 };
+$("nameF").onsubmit = async e => { e.preventDefault(); try { name = (await api("name", { name: $("name").value })).name; $("nameF").hidden = true; $("err").textContent = ""; draw(); } catch (x) { $("err").textContent = x.message; } };
 $("stop").onclick = async () => {
   dropStream(); const ses = cfg?.session; if (ses) await chrome.storage.session.set({ stopped: ses });
   const p = beat(true); finish("Em đã dừng", "Cô thấy em đã dừng. Không ghi nhận thêm gì."); await p;

@@ -48,3 +48,10 @@ CREATE INDEX IF NOT EXISTS evidence_images_student ON evidence_images(student_id
 CREATE TABLE IF NOT EXISTS capture_log (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, student_id text NOT NULL REFERENCES students(id),
   at timestamptz NOT NULL DEFAULT now(), result text NOT NULL, reason text NOT NULL);
+
+-- 2.1: học sinh tự đăng ký qua link lớp, cô xác nhận thay cho bước nhập liên hệ phụ huynh.
+ALTER TABLE students ADD COLUMN IF NOT EXISTS hidden_at timestamptz;
+ALTER TABLE consent_requests ALTER COLUMN guardian_id DROP NOT NULL;
+ALTER TABLE consent_records ALTER COLUMN guardian_id DROP NOT NULL;
+ALTER TABLE consent_records DROP CONSTRAINT IF EXISTS consent_records_actor_check;
+ALTER TABLE consent_records ADD CONSTRAINT consent_records_actor_check CHECK (actor IN ('guardian','student','teacher_for_guardian','teacher_attest'));

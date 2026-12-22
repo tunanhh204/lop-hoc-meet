@@ -16,7 +16,7 @@ function pub(c) {
   const now = Date.now();
   return { allow: c.allow, block: c.block, events: c.events.slice(0, 80),
     students: Object.values(c.students).map(s => ({ id: s.id, name: s.name, title: s.title, host: s.host, windows: s.windows, meetOpen: s.meetOpen,
-      st: now - s.seen > 20000 ? "idle" : s.st, viol: s.viol, hasShot: !!s.shot, mode: s.mode || "ext", frameAt: 0, shots: s.shots || 0, noCapture: !!s.noCapture, note: s.note || "" })) };
+      st: now - s.seen > 20000 ? "idle" : s.st, viol: s.viol, mode: s.mode || "ext", frameAt: 0, shots: s.shots || 0, noCapture: !!s.noCapture, note: s.note || "" })) };
 }
 function push(c) { const d = "data: " + JSON.stringify(pub(c)) + "\n\n"; c.sse.forEach(r => r.write(d)); }
 function ev(c, text, bad) { c.events.unshift({ at: Date.now(), text, bad: !!bad }); c.events.length = Math.min(c.events.length, 300); }
@@ -35,26 +35,10 @@ http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") return send(res, {});
   if (await consent(req, res, u)) return;
   if (u.pathname === "/") { res.writeHead(302, { Location: "/teacher" }); return res.end(); }
+  if (u.pathname === "/ui.css") { res.writeHead(200, { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(path.join(__dirname, "ui.css"))); }
   if (u.pathname === "/teacher") return html(res, "dashboard.html");
-  if (u.pathname === "/api/join" && req.method === "POST") {
-    const b = await body(req); const code = normCode(b.code); if (!code || !b.name) return send(res, { error: "thiếu dữ liệu" }, 400);
-    const c = cls(code); const id = crypto.randomBytes(5).toString("hex");
-    c.students[id] = { id, name: clean(b.name), title: "", host: "", windows: 1, meetOpen: false, st: "learn", viol: 0, seen: Date.now(), shot: null, reminder: null, capture: false };
-    ev(c, `<b>${esc(clean(b.name))}</b> vào lớp bằng trang web (không chụp ảnh)`); push(c); return send(res, { id });
-  }
-  if (u.pathname === "/api/hb" && req.method === "POST") {
-    const b = await body(req); const c = classes[normCode(b.code)]; const s = c && c.students[b.id]; if (!s) return send(res, { error: "unknown" }, 404);
-    const prev = s.st;
-    if (b.mode === "screen") {
-      s.mode = "screen"; s.seen = Date.now(); s.meetOpen = true;
-      const ok = !!b.sharing && b.surface === "monitor";
-      s.st = ok ? "learn" : "off"; s.note = ok ? "" : (b.sharing ? "Chưa chia sẻ toàn màn hình" : "Đã dừng chia sẻ màn hình");
-      if (s.st === "off" && prev !== "off") { s.viol++; ev(c, `<b>${esc(s.name)}</b>: ${s.note}`, true); }
-      const o = { reminder: s.reminder }; s.reminder = null; push(c); return send(res, o);
-    }
-    // Tiện ích bản cũ gửi tên tab và chụp không qua xác nhận: không nhận nữa.
-    return send(res, { error: "Tiện ích bản cũ. Hãy cập nhật tiện ích." }, 410);
-  }
+  // Cách vào lớp cũ (ghi tên trên trang web, tiện ích 1.0) đã bỏ: mỗi lần vào lại sinh thêm một học sinh.
+  if (u.pathname === "/api/join" || u.pathname === "/api/hb") return send(res, { error: "Cách vào lớp này đã bỏ. Em mở link mới cô gửi nhé." }, 410);
   if (u.pathname === "/join") return html(res, "join.html");
   // Hai đường gửi ảnh cũ không kiểm tra đồng ý nên đã khoá. Ảnh chỉ vào qua /api/s/permit rồi /api/s/shot.
   if (u.pathname === "/api/frame" || u.pathname === "/api/shot") return send(res, { error: "Không nhận ảnh qua đường này" }, 410);

@@ -1,20 +1,6 @@
 <!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Xác nhận của phụ huynh</title>
-<style>
-:root{--pink:#ffd6e5;--pink2:#ffb3cf;--red:#e8002d;--ink:#4a2c3a;--line:#ffc2d8}
-*{box-sizing:border-box}
-body{margin:0;font:15px/1.5 "Quicksand","Nunito","Segoe UI",system-ui,sans-serif;color:var(--ink);background:#fff0f6 radial-gradient(circle,#ffc9de 2px,transparent 2.5px) 0 0/26px 26px}
-button{font:inherit;cursor:pointer;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:7px 16px;font-weight:700;box-shadow:0 3px 0 var(--ink)}
-button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-.red{background:var(--red);color:#fff}.pk{background:var(--pink2)}
-input,textarea{font:inherit;border:2px solid var(--ink);border-radius:14px;padding:9px 12px;background:#fff;color:var(--ink);width:100%}
-.box{background:#fff;border:3px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--pink2)}
-main{max-width:600px;margin:20px auto;padding:0 14px}.box{padding:22px}h1{margin:6px 0 10px;font-size:23px;line-height:1.3;color:var(--red)}h2{font-size:17px;margin:18px 0 6px}
-.who{background:#fff5f9;border-radius:16px;padding:10px 16px;margin:12px 0}.ck{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;cursor:pointer}
-.ck input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--red)}.big{font-size:18px;padding:12px 24px;width:100%;margin-top:8px}.bad{color:var(--red);font-weight:700}
-.code{font:800 34px/1.2 ui-monospace,Consolas,monospace;letter-spacing:3px;text-align:center;background:#fff5f9;border:2px dashed var(--ink);border-radius:16px;padding:16px;margin:10px 0}
-.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}button:disabled{opacity:.5;cursor:default}small{color:#7d5a69}button:focus-visible,input:focus-visible{outline:3px solid #1b6ef3;outline-offset:2px}
-</style>
-<main><div class="box" id="app" aria-live="polite">Đang mở…</div></main>
+<link rel="stylesheet" href="/ui.css"><style>.who{background:var(--pk-soft);border-radius:12px;padding:10px 14px}.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}#act{display:grid;gap:10px}.big{width:100%;padding:12px}</style>
+<main class="card one" id="app" aria-live="polite">Đang mở…</main>
 <script>
 const app=document.getElementById("app"),token=location.hash.slice(1);let D;
 const esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
@@ -25,27 +11,25 @@ const info=()=>`<div class="who">Học sinh: <b>${esc(D.student)}</b><br>Giáo v
 const termsHtml=()=>`<h1>${esc(D.terms.title)}</h1>${info()}${D.terms.paragraphs.map(p=>`<p>${rich(p)}</p>`).join("")}`;
 function form(){
  app.innerHTML=termsHtml()+D.terms.choices.map(c=>`<label class="ck"><input type="checkbox" id="c_${c.id}" autocomplete="off"><span>${esc(c.text)}</span></label>`).join("")
- +`<button class="red big" id="ok">Xác nhận và gửi</button><p id="err" class="bad" role="alert"></p><small>Ô nào không tích được ghi là không đồng ý. Điều khoản phiên bản ${esc(D.terms.version)}.</small>`;
+ +`<button class="pri big" id="ok">Xác nhận và gửi</button><p id="err" class="bad" role="alert"></p><small>Ô nào không tích được ghi là không đồng ý. Điều khoản phiên bản ${esc(D.terms.version)}.</small>`;
  const el=id=>document.getElementById("c_"+id);D.terms.choices.forEach(c=>el(c.id).checked=false);
  document.getElementById("ok").onclick=async e=>{const btn=e.target;btn.disabled=true;document.getElementById("err").textContent="";
   const choices={};D.terms.choices.forEach(c=>choices[c.id]=el(c.id).checked);
-  try{D=await api("confirm",{choices,contentId:D.terms.contentId});manage(D.issued)}catch(x){document.getElementById("err").textContent=x.message;btn.disabled=false}};
+  try{D=await api("confirm",{choices,contentId:D.terms.contentId});manage()}catch(x){document.getElementById("err").textContent=x.message;btn.disabled=false}};
 }
 const word=(d,w)=>w?"Đã rút lại":d==="granted"?"Đồng ý":d==="refused"?"Không đồng ý":"Chưa xác nhận";
-function codeHtml(i){return !i?"":i.code?`<h2>Mã cho con</h2><div class="code">${esc(i.code)}</div><p>Phụ huynh đưa mã này cho con nhập vào tiện ích. Mã dùng một lần, hết hạn sau ${i.hours} giờ.</p>`:i.sent?`<h2>Mã cho con</h2><p>Mã đã gửi tới email của phụ huynh, hết hạn sau ${i.hours} giờ.</p>`:`<p class="bad">Chưa gửi được email chứa mã. Phụ huynh bấm "Lấy mã mới" để thử lại.</p>`}
-function manage(issued){
+function manage(){
  const g=D.choices,w=D.withdrawn,s=D.studentChoices,active=p=>g[p]==="granted"&&!w[p];
- app.innerHTML=`<h1>${D.replaced?"Yêu cầu này đã được thay":w.study?"Đã rút lại đồng ý":"Đã ghi nhận xác nhận"}</h1>${info()}${codeHtml(issued)}
+ app.innerHTML=`<h1>${D.replaced?"Yêu cầu này đã được thay":w.study?"Đã rút lại đồng ý":"Đã ghi nhận xác nhận"}</h1>${info()}
  <h2>Lựa chọn hiện tại</h2>${D.terms.choices.filter(c=>c.id!=="relationship").map(c=>`<div class="row"><span>${esc(c.text)}</span><b style="white-space:nowrap">${word(g[c.id],w[c.id])}</b></div>`).join("")}
- <p><small>Phụ huynh xác nhận: ${when(D.guardianAt)}<br>Học sinh: ${D.studentAt?when(D.studentAt)+(s.capture==="granted"?"":" (không đồng ý chụp màn hình)"):"chưa xác nhận"}<br>Hiệu lực đến: ${when(D.validUntil)}<br>Xin giữ lại link này để xem hoặc rút lại khi cần.</small></p>
+ <p><small>${D.byTeacher?"Cô xác nhận thay phụ huynh":"Phụ huynh xác nhận"}: ${when(D.guardianAt)}<br>Học sinh: ${D.studentAt?when(D.studentAt)+(s.capture==="granted"?"":" (không đồng ý chụp màn hình)"):"chưa xác nhận"}<br>Hiệu lực đến: ${when(D.validUntil)}<br>Xin giữ lại link này để xem hoặc rút lại khi cần.</small></p>
  <div id="act"></div><p id="err" class="bad" role="alert"></p>`;
  const act=document.getElementById("act");if(D.replaced||D.stale)return;
  const add=(t,cls,fn)=>{const b=document.createElement("button");b.className="big "+cls;b.textContent=t;b.onclick=()=>fn(b);act.append(b);return b};
  const run=async(b,f)=>{b.disabled=true;try{await f()}catch(x){document.getElementById("err").textContent=x.message;b.disabled=false}};
- if(active("study"))add(D.studentAt?"Lấy mã mới (khi con đổi máy)":"Lấy mã mới","",b=>run(b,async()=>{const r=await api("code",{});manage(r.issued)}));
- if(active("study"))add("RÚT LẠI ĐỒNG Ý","red",()=>{
+ if(active("study"))add("RÚT LẠI ĐỒNG Ý","dan",()=>{
   act.innerHTML=`<h2>Rút lại mục nào?</h2>${active("capture")?'<label class="ck"><input type="radio" name="w" value="capture"><span>Chỉ mục chụp màn hình. Ngừng chụp và xoá ảnh ngay, con vẫn học bình thường.</span></label>':""}<label class="ck"><input type="radio" name="w" value="study"><span>Tất cả. Ngừng ghi nhận, ngừng chụp và xoá ảnh ngay.</span></label>`;
-  add("Xác nhận rút lại","red",b=>{const v=act.querySelector("input:checked");if(!v)return document.getElementById("err").textContent="Phụ huynh chọn một mục";run(b,async()=>{const r=await api("withdraw",{purposes:[v.value]});D=await api("open",{});manage();document.getElementById("err").textContent=`Đã rút lại. Đã xoá ${r.deletedImages} ảnh khỏi hệ thống.`})});
+  add("Xác nhận rút lại","pri",b=>{const v=act.querySelector("input:checked");if(!v)return document.getElementById("err").textContent="Phụ huynh chọn một mục";run(b,async()=>{const r=await api("withdraw",{purposes:[v.value]});D=await api("open",{});manage();document.getElementById("err").textContent=`Đã rút lại. Đã xoá ${r.deletedImages} ảnh khỏi hệ thống.`})});
   add("Quay lại","",()=>manage())});
 }
 (async()=>{try{D=await api("open",{});D.confirmed?manage():D.stale||D.replaced?(app.innerHTML="<h1>Link không còn dùng được</h1><p>Phụ huynh nhờ cô gửi lại link mới.</p>"):form()}catch(x){app.innerHTML=`<h1>Chưa mở được</h1><p>${esc(x.message)}</p>`}})();

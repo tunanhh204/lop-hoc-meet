@@ -1,12 +1,45 @@
 {
   "manifest_version": 3,
   "name": "Lớp học Meet – Giám sát có đồng ý",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "minimum_chrome_version": "116",
   "description": "Ghi nhận trạng thái học trong giờ Meet và chụp màn hình khi rời Meet, chỉ khi phụ huynh và học sinh đã đồng ý.",
-  "permissions": ["storage", "alarms", "notifications"],
-  "host_permissions": ["https://meet.google.com/*"],
-  "background": { "service_worker": "background.js" },
-  "action": { "default_popup": "popup.html", "default_icon": "icon.png" },
-  "icons": { "48": "icon.png" }
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://meet.google.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "icon.png"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://lop-hoc-meet.onrender.com/join*"
+      ],
+      "js": [
+        "link.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://meet.google.com/*"
+      ],
+      "js": [
+        "name.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }
