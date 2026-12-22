@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vào lớp học</title><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="stylesheet" href="/ui.css">
-<main class="card one" id="app" aria-live="polite"><img class="logo" src="/favicon.svg" width="40" height="40" alt=""><h1>Đang mở lớp…</h1></main><p style="text-align:center;color:#b07f8e;font-size:12.5px;margin:14px">Phát triển bởi Tuấn Anh · Founder &amp; Developer</p>
+<main class="card one" id="app" aria-live="polite"><img class="logo" src="/favicon.svg" width="40" height="40" alt=""><h1>Đang mở lớp…</h1></main>
 <script src="/ui.js"></script><script>
 const app=document.getElementById("app"),logo=app.querySelector(".logo").outerHTML,Q=new URLSearchParams(location.search),c=(/[a-z]{3}-[a-z]{4}-[a-z]{3}/i.exec(Q.get("c")||"")||[""])[0].toLowerCase(),k=Q.get("k")||"";
 const esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
