@@ -46,8 +46,29 @@ test("Lần đầu khi chưa cài gửi thư: có mã kích hoạt thì đặt m
 test("Ảnh đại diện: phải đăng nhập, chỉ nhận ảnh JPEG nhỏ, đổi mật khẩu vẫn giữ", async () => {
   await stop(); await db.query("DROP TABLE IF EXISTS admin_password, admin_resets"); await start("khoa-goc-6", { BREVO_API_KEY: "" }); const J = "data:image/jpeg;base64,/9j/4AAQ", A = (img, cookie) => post("/api/avatar", { img }, { cookie });
   const make = async () => { const t = (await post("/api/forgot", { email: "a@b.vn", code: "khoa-goc-6" })).d.token; await post("/api/reset", { token: t, pass: "mat khau dau tien" }); return (await post("/api/login", { user: "a@b.vn", pass: "mat khau dau tien" })).c; }, c = await make();
-  assert.equal((await post("/api/me", {})).s, 401); assert.equal((await A(J, "")).s, 401); assert.deepEqual((await post("/api/me", {}, { cookie: c })).d, { email: "a@b.vn", avatar: "" });
+  assert.equal((await post("/api/me", {})).s, 401); assert.equal((await A(J, "")).s, 401); assert.deepEqual((await post("/api/me", {}, { cookie: c })).d, { email: "a@b.vn", avatar: "", own: false });
   for (const x of ["data:image/svg+xml;base64,PHN2Zz4=", 'data:image/jpeg;base64,/9j/"onerror=x', "https://example.com/a.jpg", J + "A".repeat(1e5)]) assert.equal((await A(x, c)).s, 400);
   assert.equal((await A(J, c)).s, 200); assert.equal((await post("/api/me", {}, { cookie: c })).d.avatar, J); assert.equal((await A("", c)).s, 200); assert.equal((await post("/api/me", {}, { cookie: c })).d.avatar, "");
+  await db.query("DROP TABLE admin_password, admin_resets");
+});
+
+const GG = { BREVO_API_KEY: "", GOOGLE_CLIENT_ID: "gid", GOOGLE_CLIENT_SECRET: "bi-mat-gg", NODE_OPTIONS: "-r " + path.join(__dirname, "google-gia.js") };
+const get = async (p, cookie = "") => { const r = await fetch(`http://127.0.0.1:${PORT}${p}`, { redirect: "manual", headers: { cookie } }); return { to: r.headers.get("location"), c: r.headers.getSetCookie().map(x => x.split(";")[0]) }; };
+const google = async (who, over = {}) => { const a = await get("/api/google/start?nho=0"), st = new URL(a.to).searchParams.get("state"), code = typeof who === "string" ? who : Buffer.from(JSON.stringify(who)).toString("base64url"); const r = await get(`/api/google/callback?code=${code}&state=${over.state || st}`, over.cookie ?? a.c[0]); return { ...r, lh: r.c.find(x => /^lh=\d/.test(x)) || "", ga: r.c.find(x => /^ga=./.test(x)) || "" }; };
+test("Google: lần đầu phải có mã kích hoạt, mã dùng một lần, tài khoản khác không vào được", async () => {
+  await stop(); await db.query("DROP TABLE IF EXISTS admin_password, admin_resets"); await start("khoa-goc-7", GG); const A = { sub: "1", email: "co@gmail.com", picture: "https://lh3.googleusercontent.com/a/x=s96-c" }, B = { sub: "2", email: "la@gmail.com" }, act = (ga, code) => post("/api/google/activate", { code }, { cookie: ga });
+  assert.equal((await post("/api/auth-state", {})).d.google, true); assert.equal(new URL((await get("/api/google/start")).to).searchParams.get("redirect_uri"), "https://lop.example/api/google/callback");
+  assert.equal((await google(A, { state: "f".repeat(48) })).to, "/teacher#g=loi"); assert.equal((await google(A, { cookie: "" })).to, "/teacher#g=loi"); assert.equal((await google("hong")).to, "/teacher#g=loi");
+  for (const x of [{ aud: "khac" }, { iss: "https://x" }, { exp: 1 }, { email_verified: false }]) assert.equal((await google({ ...A, ...x })).to, "/teacher#g=loi");
+  const a = await google(A), b = await google(B); assert.equal(a.to, "/teacher#g=ma"); assert.equal(a.lh, ""); assert.equal((await post("/api/google/pending", {}, { cookie: a.ga })).d.email, "co@gmail.com"); assert.equal((await post("/api/me", {}, { cookie: a.ga })).s, 401);
+  assert.equal((await act("", "khoa-goc-7")).s, 400); assert.equal((await act("ga=" + Buffer.from('{"email":"x@gmail.com","exp":9e15}').toString("base64url") + "." + "0".repeat(64), "khoa-goc-7")).s, 400); assert.equal((await act(a.ga, "sai")).s, 401); assert.equal((await act(a.ga, "")).s, 401);
+  const ok = await fetch(`http://127.0.0.1:${PORT}/api/google/activate`, { method: "POST", headers: { cookie: a.ga }, body: '{"code":"khoa-goc-7"}' }), lh = ok.headers.getSetCookie().map(x => x.split(";")[0]).find(x => /^lh=\d/.test(x)); assert.equal(ok.status, 200); assert.equal(await list(lh), 200);
+  const me = (await post("/api/me", {}, { cookie: lh })).d; assert.equal(me.email, "co@gmail.com"); assert.match(me.avatar, /^data:image\/webp;base64,/); assert.equal(me.own, false);
+  assert.equal((await act(b.ga, "khoa-goc-7")).s, 409); assert.equal((await google(B)).to, "/teacher#g=khac"); assert.equal((await login("khoa-goc-7", "9.1.1.1")).s, 401);
+  const again = await google({ ...A, picture: "https://kho-anh-la.example/x.jpg" }); assert.equal(again.to, "/teacher"); assert.equal(await list(again.lh), 200); await stop(); await start("khoa-goc-7", GG); assert.equal(await list(again.lh), 200);
+  await stop(); await start("khoa-goc-8", GG); assert.equal((await google(A)).to, "/teacher#g=ma"); const n = await google(B); assert.equal((await act(n.ga, "khoa-goc-7")).s, 401); assert.equal((await act(n.ga, "khoa-goc-8")).s, 200); assert.equal((await google(A)).to, "/teacher#g=khac");
+});
+test("Google: email đã kích hoạt bằng mật khẩu thì vào thẳng; email ngoài Gmail không được suy ra", async () => {
+  for (const [email, to] of [["co2@gmail.com", "/teacher"], ["co2@yahoo.com", "/teacher#g=khac"]]) { await stop(); await db.query("DROP TABLE admin_password, admin_resets"); await start("khoa-goc-9", GG); const t = (await post("/api/forgot", { email, code: "khoa-goc-9" })).d.token; await post("/api/reset", { token: t, pass: "mat khau dau tien" }); assert.equal((await google({ sub: "5", email })).to, to); }
   await db.query("DROP TABLE admin_password, admin_resets");
 });

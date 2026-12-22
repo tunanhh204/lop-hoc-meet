@@ -14,16 +14,19 @@ module.exports = ({ KEY, body, send }) => {
   const load = () => cred ? Promise.resolve() : loading ||= (async () => {
     await pool.query(`CREATE TABLE IF NOT EXISTS admin_password (id int PRIMARY KEY CHECK (id=1), salt text NOT NULL, hash text NOT NULL, env_mark text NOT NULL, changed_at timestamptz NOT NULL DEFAULT now());
       CREATE TABLE IF NOT EXISTS admin_resets (token_hash text PRIMARY KEY, expires_at timestamptz NOT NULL, used_at timestamptz);
-      ALTER TABLE admin_password ADD COLUMN IF NOT EXISTS email text, ADD COLUMN IF NOT EXISTS avatar text; ALTER TABLE admin_resets ADD COLUMN IF NOT EXISTS email text`);
+      ALTER TABLE admin_password ADD COLUMN IF NOT EXISTS email text, ADD COLUMN IF NOT EXISTS avatar text, ADD COLUMN IF NOT EXISTS google_sub text, ADD COLUMN IF NOT EXISTS google_avatar text; ALTER TABLE admin_resets ADD COLUMN IF NOT EXISTS email text`);
     // Quản trị đổi TEACHER_KEY trên Render thì TEACHER_KEY mới được ưu tiên: lối vào dự phòng khi mất email.
     const r = (await pool.query("SELECT * FROM admin_password WHERE id=1")).rows[0], ok = r && r.env_mark === envMark, email = (r && r.email) || "";
-    cred = ok ? { salt: r.salt, hash: r.hash, ver: r.hash, email } : { hash: null, ver: "", email };
+    cred = ok ? { salt: r.salt, hash: r.hash, ver: r.hash, email, sub: r.google_sub } : { hash: null, ver: "", email };
   })().finally(() => { loading = null; });
   const check = async pass => cred.hash ? same((await scrypt(pass, cred.salt, 32)).toString("hex"), cred.hash) : same(pass, KEY);
 
   // Phiên: cookie có chữ ký. Đổi mật khẩu thì mọi phiên cũ hết hiệu lực.
   const sign = exp => crypto.createHmac("sha256", [KEY, user(), SECRET, cred.ver].join("|")).update("phien:" + exp).digest("hex");
-  const setCookie = (req, res, v, age) => res.setHeader("Set-Cookie", `lh=${v}; Path=/; HttpOnly; SameSite=Strict${age === null ? "" : "; Max-Age=" + age}${req.headers["x-forwarded-proto"] === "https" ? "; Secure" : ""}`);
+  const cookie = (req, res, name, v, age, site = "Strict") => res.appendHeader("Set-Cookie", `${name}=${v}; Path=/; HttpOnly; SameSite=${site}${age === null ? "" : "; Max-Age=" + age}${req.headers["x-forwarded-proto"] === "https" ? "; Secure" : ""}`);
+  const setCookie = (req, res, v, age) => cookie(req, res, "lh", v, age);
+  const readCookie = (req, name) => (new RegExp("(?:^|;\\s*)" + name + "=([^;]*)").exec(req.headers.cookie || "") || [])[1] || "";
+  const session = (req, res, keep) => { const exp = Date.now() + (keep ? DAYS * 864e5 : 12 * 36e5); setCookie(req, res, `${exp}.${sign(exp)}`, keep ? DAYS * 86400 : null); };
   const teacherAuth = async req => { const m = /(?:^|;\s*)lh=(\d+)\.([0-9a-f]{64})(?:;|$)/.exec(req.headers.cookie || ""); if (!m || +m[1] <= Date.now()) return false; await load(); return same(m[2], sign(m[1])); };
 
   let fails = new Map(), asks = new Map(); setInterval(() => { fails = new Map(); }, 6e5).unref(); setInterval(() => { asks = new Map(); }, 36e5).unref();
@@ -38,26 +41,75 @@ module.exports = ({ KEY, body, send }) => {
     if (!r.ok) throw new Error("Brevo trả về " + r.status + " " + (await r.text()).slice(0, 200));
   }
 
+  // Đăng nhập bằng Google (mã uỷ quyền đổi lấy id_token ngay giữa máy chủ và Google qua HTTPS).
+  // Tài khoản Google chưa kích hoạt phải nhập mã kích hoạt. Mã chỉ dùng được một lần; muốn chuyển sang tài khoản khác thì đổi TEACHER_KEY trên Render.
+  const GID = env.GOOGLE_CLIENT_ID || "", GSEC = env.GOOGLE_CLIENT_SECRET || "", googleReady = !!(GID && GSEC && pool && SECRET), callback = base + "/api/google/callback";
+  const seal = o => { const d = Buffer.from(JSON.stringify({ ...o, exp: Date.now() + 9e5 })).toString("base64url"); return d + "." + crypto.createHmac("sha256", SECRET + "|" + KEY).update("google:" + d).digest("hex"); };
+  const unseal = v => { const [d, h] = String(v).split("."); if (!d || !h || !same(h, crypto.createHmac("sha256", SECRET + "|" + KEY).update("google:" + d).digest("hex"))) return null; const o = JSON.parse(Buffer.from(d, "base64url")); return o.exp > Date.now() ? o : null; };
+  async function claims(code) {
+    const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code, client_id: GID, client_secret: GSEC, redirect_uri: callback, grant_type: "authorization_code" }).toString() });
+    if (!r.ok) throw new Error("Google trả về " + r.status + " " + (await r.text()).slice(0, 200));
+    const c = JSON.parse(Buffer.from(String((await r.json()).id_token).split(".")[1], "base64url"));
+    if (!["https://accounts.google.com", "accounts.google.com"].includes(c.iss) || c.aud !== GID || !(c.exp * 1000 > Date.now()) || !c.sub || !c.email || String(c.email_verified) !== "true") throw new Error("Thông tin Google trả về không hợp lệ");
+    return { sub: String(c.sub), email: String(c.email).toLowerCase(), hd: !!c.hd, pic: String(c.picture || "") };
+  }
+  // Chép ảnh về máy chủ (chỉ từ kho ảnh của Google) để trang của cô không phải tải từ nơi khác.
+  async function photo(pic) {
+    try {
+      const u = new URL(pic.replace(/=s\d+-c$/, "=s192-c")); if (u.protocol !== "https:" || !u.hostname.endsWith(".googleusercontent.com")) return null;
+      const r = await fetch(u, { signal: AbortSignal.timeout(4000), redirect: "error" }), t = (r.headers.get("content-type") || "").split(";")[0]; if (!r.ok || !/^image\/(jpeg|png|webp)$/.test(t)) return null;
+      const b = Buffer.from(await r.arrayBuffer()); return b.length && b.length <= 150000 ? `data:${t};base64,${b.toString("base64")}` : null;
+    } catch { return null; }
+  }
+  const mine = g => !!cred.hash && (cred.sub === g.sub || (g.email === user() && (g.hd || g.email.endsWith("@gmail.com"))));
+  const pages = {
+    async "/api/google/start"(req, res, u, go) {
+      if (!googleReady) return go("#g=chua-cai");
+      const state = crypto.randomBytes(24).toString("hex"); cookie(req, res, "gs", state + (u.searchParams.get("nho") === "1" ? "1" : "0"), 600, "Lax");
+      go("https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: GID, redirect_uri: callback, response_type: "code", scope: "openid email profile", state, prompt: "select_account" }), true);
+    },
+    async "/api/google/callback"(req, res, u, go) {
+      const s = readCookie(req, "gs"), code = u.searchParams.get("code"); cookie(req, res, "gs", "", 0, "Lax");
+      if (!googleReady || !code || s.length !== 49 || !same(s.slice(0, 48), u.searchParams.get("state") || "")) return go(u.searchParams.get("error") ? "" : "#g=loi");
+      await load(); const g = await claims(code), keep = s[48] === "1";
+      if (mine(g)) { const p = await photo(g.pic); await pool.query("UPDATE admin_password SET google_sub=$1, google_avatar=COALESCE($2,google_avatar) WHERE id=1", [g.sub, p]); cred.sub = g.sub; session(req, res, keep); return go(""); }
+      if (cred.hash || (FIXED && FIXED !== g.email)) return go("#g=khac");
+      cookie(req, res, "ga", seal({ ...g, keep }), 900); go("#g=ma");
+    }
+  };
   const routes = {
+    async "/api/google/pending"(req, res) { const g = unseal(readCookie(req, "ga")); send(res, g ? { email: g.email } : { error: "Đã quá 15 phút. Cô bấm Đăng nhập bằng Google lại nhé." }, g ? 200 : 400); },
+    async "/api/google/activate"(req, res, b) {
+      const ip = ipOf(req), g = unseal(readCookie(req, "ga")); if (!googleReady || !g) return send(res, { error: "Đã quá 15 phút. Cô bấm Đăng nhập bằng Google lại nhé." }, 400);
+      if (over(fails, ip, 10) || over(fails, "all", 200)) return send(res, { error: "Nhập sai nhiều lần. Cô đợi 10 phút rồi thử lại." }, 429);
+      await load(); if (cred.hash) return send(res, { error: "Mã kích hoạt này đã được dùng rồi." }, 409);
+      if (!same(String(b.code || ""), KEY)) { add(fails, ip, "all"); return send(res, { error: "Mã kích hoạt chưa đúng" }, 401); }
+      // Chưa có mật khẩu: đặt chuỗi ngẫu nhiên. Cô muốn dùng mật khẩu thì bấm Quên mật khẩu.
+      const p = await photo(g.pic), salt = crypto.randomBytes(16).toString("hex"), hash = crypto.randomBytes(32).toString("hex");
+      const ok = (await pool.query(`INSERT INTO admin_password AS a (id,salt,hash,env_mark,email,google_sub,google_avatar) VALUES(1,$1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO UPDATE SET salt=$1,hash=$2,env_mark=$3,avatar=CASE WHEN a.email=$4 THEN a.avatar END,email=$4,google_sub=$5,google_avatar=$6,changed_at=now() WHERE a.env_mark<>$3`, [salt, hash, envMark, g.email, g.sub, p])).rowCount;
+      if (!ok) return send(res, { error: "Mã kích hoạt này đã được dùng rồi." }, 409);
+      await pool.query("DELETE FROM admin_resets"); cred = { salt, hash, ver: hash, email: g.email, sub: g.sub };
+      cookie(req, res, "ga", "", 0); session(req, res, g.keep); send(res, { ok: 1 });
+    },
     async "/api/login"(req, res, b) {
       const ip = ipOf(req); if (over(fails, ip, 10) || over(fails, "all", 200)) return send(res, { error: "Nhập sai nhiều lần. Cô đợi 10 phút rồi thử lại." }, 429);
       await load(); const okU = same(String(b.user || "").trim().toLowerCase(), user()), okP = await check(String(b.pass || ""));
       if (!okU || !okP) { add(fails, ip, "all"); return send(res, { error: "Email hoặc mật khẩu chưa đúng" }, 401); }
-      const keep = b.remember === true, exp = Date.now() + (keep ? DAYS * 864e5 : 12 * 36e5); // không ghi nhớ: hết khi đóng trình duyệt, tối đa 12 giờ
-      setCookie(req, res, `${exp}.${sign(exp)}`, keep ? DAYS * 86400 : null); send(res, { ok: 1 });
+      session(req, res, b.remember === true); send(res, { ok: 1 }); // không ghi nhớ: hết khi đóng trình duyệt, tối đa 12 giờ
     },
     async "/api/logout"(req, res) { setCookie(req, res, "", 0); send(res, { ok: 1 }); },
     async "/api/me"(req, res) {
       if (!await teacherAuth(req)) return send(res, { error: "Cô cần đăng nhập lại" }, 401);
-      send(res, { email: user(), avatar: pool ? ((await pool.query("SELECT avatar FROM admin_password WHERE id=1")).rows[0] || {}).avatar || "" : "" });
+      const a = (pool && (await pool.query("SELECT avatar, google_avatar FROM admin_password WHERE id=1")).rows[0]) || {};
+      send(res, { email: user(), avatar: a.avatar || a.google_avatar || "", own: !!a.avatar });
     },
-    async "/api/avatar"(req, res, b) { // img rỗng: bỏ ảnh, hiện lại chữ cái đầu
+    async "/api/avatar"(req, res, b) { // img rỗng: bỏ ảnh tự chọn, về ảnh Google hoặc chữ cái đầu
       if (!await teacherAuth(req)) return send(res, { error: "Cô cần đăng nhập lại" }, 401);
       const img = String(b.img || ""); if (img && (img.length > 1e5 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(img))) return send(res, { error: "Ảnh chưa đúng. Cô chọn ảnh JPG hoặc PNG nhé." }, 400);
       if (!pool || !(await pool.query("UPDATE admin_password SET avatar=$1 WHERE id=1", [img || null])).rowCount) return send(res, { error: "Cô kích hoạt tài khoản bằng email trước nhé." }, 409);
       send(res, { ok: 1 });
     },
-    async "/api/auth-state"(req, res) { await load(); send(res, { setup: needSetup(), mail: mailReady }); },
+    async "/api/auth-state"(req, res) { await load(); send(res, { setup: needSetup(), mail: mailReady, google: googleReady }); },
     async "/api/forgot"(req, res, b) {
       await load(); const ip = ipOf(req), email = String(b.email || "").trim().toLowerCase(), setup = needSetup();
       if (setup) {
@@ -85,13 +137,17 @@ module.exports = ({ KEY, body, send }) => {
         const row = (await c.query("UPDATE admin_resets SET used_at=now() WHERE token_hash=$1 AND used_at IS NULL AND expires_at>now() RETURNING email", [sha(b.token || "")])).rows[0];
         if (!row) { await c.query("ROLLBACK"); add(fails, ip); return send(res, { error: "Link đã hết hạn hoặc đã dùng. Cô bấm Quên mật khẩu để nhận link mới." }, 400); }
         await c.query("INSERT INTO admin_password(id,salt,hash,env_mark,email) VALUES(1,$1,$2,$3,$4) ON CONFLICT (id) DO UPDATE SET salt=$1,hash=$2,env_mark=$3,email=COALESCE($4,admin_password.email),changed_at=now()", [salt, hash, envMark, row.email]);
-        await c.query("COMMIT"); cred = { salt, hash, ver: hash, email: row.email || cred.email };
+        await c.query("COMMIT"); cred = { salt, hash, ver: hash, email: row.email || cred.email, sub: cred.sub };
       } catch (e) { await c.query("ROLLBACK").catch(() => {}); throw e; } finally { c.release(); }
       send(res, { ok: 1, email: user() });
       if (mailReady) mail(user(), "Mật khẩu Lớp học Meet vừa được đổi", "<p>Chào cô,</p><p>Mật khẩu vừa được đổi và mọi máy đang đăng nhập đã bị đăng xuất. Nếu không phải cô đổi, cô báo ngay cho người quản trị.</p>").catch(e => console.error("Không gửi được email báo đổi mật khẩu:", e.message));
     }
   };
   async function handle(req, res, u) {
+    if (req.method === "GET" && Object.hasOwn(pages, u.pathname)) {
+      const go = (to, ext) => { res.writeHead(302, { Location: ext ? to : "/teacher" + to, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }); res.end(); };
+      try { await pages[u.pathname](req, res, u, go); } catch (e) { console.error(u.pathname, e.message); if (!res.headersSent) go("#g=loi"); } return true;
+    }
     const r = Object.hasOwn(routes, u.pathname) && routes[u.pathname]; if (!r || req.method !== "POST") return false;
     try { await r(req, res, (await body(req)) || {}); } catch (e) { console.error(u.pathname, e.message); if (!res.headersSent) send(res, { error: "Máy chủ chưa kết nối được dữ liệu. Cô thử lại sau ít phút." }, 503); }
     return true;

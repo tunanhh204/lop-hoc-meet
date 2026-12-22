@@ -37,4 +37,5 @@ Bản sao lưu do nhà cung cấp database giữ. Ảnh đã xoá có thể còn
 
 ## Tài khoản của cô
 - **Lần đầu:** ở trang đăng nhập bấm "Kích hoạt tài khoản", nhập email và mã kích hoạt (giá trị `TEACHER_KEY`), rồi đặt mật khẩu. Chưa cài gửi email thì được đặt mật khẩu ngay. Trước khi tạo, vẫn đăng nhập được bằng `cogiao` và `TEACHER_KEY`.
+- **Đăng nhập bằng Google:** cần `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` (Google Cloud → OAuth client loại Web, redirect URI `<địa chỉ trang>/api/google/callback`). Email Google trùng email đã kích hoạt thì vào thẳng. Chưa có tài khoản nào thì sau khi chọn Google phải nhập mã kích hoạt. Mã chỉ dùng một lần; chuyển sang Google khác thì đổi `TEACHER_KEY`.
 - **Quên mật khẩu:** cần `BREVO_API_KEY` và `MAIL_FROM`. Mất cả email: đổi `TEACHER_KEY` trên Render, đăng nhập bằng email cũ và giá trị mới.
