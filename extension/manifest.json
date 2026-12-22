@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Lớp học Meet – Giám sát có đồng ý",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "minimum_chrome_version": "116",
   "description": "Ghi nhận trạng thái học trong giờ Meet và chụp màn hình khi rời Meet, chỉ khi phụ huynh và học sinh đã đồng ý.",
   "permissions": [
     "storage",
     "alarms",
-    "notifications"
+    "notifications",
+    "offscreen"
   ],
   "host_permissions": [
     "https://meet.google.com/*"
@@ -17,9 +18,15 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_icon": "icon.png"
+    "default_icon": {
+      "16": "icon-16.png",
+      "32": "icon-32.png"
+    }
   },
   "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
     "128": "icon.png"
   },
   "content_scripts": [
@@ -37,7 +44,8 @@
         "https://meet.google.com/*"
       ],
       "js": [
-        "name.js"
+        "name.js",
+        "bar.js"
       ],
       "run_at": "document_idle"
     }

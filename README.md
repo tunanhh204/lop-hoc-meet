@@ -18,7 +18,7 @@ Bảng dữ liệu tự tạo khi máy chủ khởi động.
 
 ## Dùng hằng ngày
 - **Cô:** nhập mã phòng Meet, bấm "Chép link gửi lớp", gửi vào nhóm, bấm "Bắt đầu buổi". Hết giờ bấm "Kết thúc buổi" (quên thì tự đóng sau 4 giờ).
-- **Học sinh:** bấm link là vào Meet. Lần đầu phải có tiện ích và tích đủ điều khoản. Tên lấy từ màn chuẩn bị vào phòng của Meet; không đọc được thì cửa sổ giám sát hỏi tên. Mỗi buổi em bấm "Chia sẻ toàn màn hình" một lần.
+- **Học sinh:** bấm link là vào Meet. Lần đầu phải có tiện ích và tích đủ điều khoản. Tên lấy từ màn chuẩn bị vào phòng của Meet; không đọc được thì thanh nhỏ trên Meet hỏi tên. Mỗi buổi em bấm "Chia sẻ màn hình" một lần trên thanh đó. Thanh luôn hiện khi đang giám sát và có nút "Dừng ngay"; không còn cửa sổ riêng.
 - **Duyệt một lần cho mỗi em:** cô xác nhận phụ huynh đã đồng ý. Chưa duyệt thì chưa ghi nhận, chưa chụp. Bằng chứng ghi là "cô xác nhận", nên cô giữ lại tin nhắn đồng ý của phụ huynh.
 - Phụ huynh muốn tự xem, tự xác nhận hoặc rút lại: Học sinh > Chi tiết > Chép link cho phụ huynh.
 

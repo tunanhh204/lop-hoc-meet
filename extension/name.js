@@ -21,7 +21,7 @@
       if (e.closest("button,[role=button],a,i,[role=tooltip],[role=heading],h1,h2,[aria-live],[role=status],[role=dialog],header")) continue;
       found.add(t);
     }
-    return found.size === 1 ? [...found][0] : null; // không chắc thì thôi, bảng giám sát sẽ hỏi em
+    return found.size === 1 ? [...found][0] : null; // không chắc thì thôi, thanh trên Meet sẽ hỏi em
   };
   let last = "", lastPic = "", named = false, pictured = false, n = 0;
   const send = m => chrome.runtime.sendMessage(m).catch(() => {});

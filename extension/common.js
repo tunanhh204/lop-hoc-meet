@@ -1,4 +1,4 @@
-// Dùng chung cho nền, bảng nhỏ và cửa sổ giám sát.
+// Dùng chung cho nền và bảng nhỏ ở biểu tượng tiện ích.
 const MEET = /^https:\/\/meet\.google\.com\/([a-z]{3}-[a-z]{4}-[a-z]{3})/;
 const getToken = async () => (await chrome.storage.local.get("token")).token;
 class ApiError extends Error { constructor(m, status, stop) { super(m); this.status = status; this.stop = stop; } }
@@ -14,8 +14,10 @@ async function api(path, body = {}) {
 const badge = (text, title, color = "#d63b3b") => { chrome.action.setBadgeText({ text }); chrome.action.setBadgeBackgroundColor({ color }); chrome.action.setTitle({ title }); };
 // Không xin quyền "tabs": Chrome chỉ cho thấy địa chỉ của tab Meet, địa chỉ trang khác bị ẩn.
 async function meetTabs() { return (await chrome.tabs.query({ url: "https://meet.google.com/*" })).filter(t => MEET.test(t.url || "")); }
-async function openMonitor(code) {
-  const url = chrome.runtime.getURL("monitor.html"), [old] = await chrome.runtime.getContexts({ contextTypes: ["TAB"], documentUrls: [url + "?c=" + code] });
-  if (old) return chrome.windows.update(old.windowId, { focused: true });
-  return chrome.windows.create({ url: url + "?c=" + code, type: "popup", width: 420, height: 520 });
+// Phần giám sát chạy ẩn trong trang nền (offscreen), không mở cửa sổ. Em luôn thấy thanh báo trên trang Meet và chữ REC ở biểu tượng.
+const runningCode = async () => { const [d] = await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] }); return d ? new URL(d.documentUrl).searchParams.get("c") : ""; };
+async function startMonitor(code) {
+  const now = await runningCode(); if (now === code) return; if (now) await chrome.offscreen.closeDocument();
+  await chrome.offscreen.createDocument({ url: "offscreen.html?c=" + code, reasons: ["DISPLAY_MEDIA"], justification: "Giữ luồng chia sẻ màn hình trong giờ học và đếm thời gian rời Meet." });
 }
+const toMonitor = cmd => chrome.runtime.sendMessage({ to: "monitor", ...cmd });
