@@ -3,7 +3,7 @@ services:
     name: lop-hoc-meet
     runtime: node
     plan: free
-    buildCommand: npm ci --omit=dev
+    buildCommand: npm install --omit=dev
     startCommand: node server/server.js
     envVars:
       - key: TEACHER_KEY
