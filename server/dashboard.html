@@ -21,13 +21,25 @@ header h1{margin:0;font-size:20px}header input{width:auto;padding:6px 12px}
 .card button{padding:3px 11px;font-size:12px;box-shadow:0 2px 0 var(--ink);margin-top:6px}
 .p{padding:12px;margin-bottom:12px}#log{max-height:340px;overflow:auto;font-size:13px}#log div{padding:4px 0;border-bottom:1px dashed var(--line)}.bd{color:var(--red)}
 #m{position:fixed;inset:0;background:#4a2c3acc;display:none;align-items:center;justify-content:center;z-index:9}#m img{max-width:92vw;max-height:88vh;border:4px solid #fff;border-radius:14px}
+button:disabled{opacity:.45;cursor:default}
+.tb{width:100%;border-collapse:collapse;font-size:14px}.tb th,.tb td{text-align:left;padding:8px 10px;border-bottom:1px dashed var(--line);vertical-align:top}.tb button,.sm{padding:3px 11px;font-size:12px;box-shadow:0 2px 0 var(--ink);margin:2px}
+.s{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;background:#eee}.s.done{background:#d8f7e6}.s.no_capture,.s.waiting_guardian,.s.waiting_student,.s.guardian_done{background:#fff0c2}.s.withdrawn,.s.declined,.s.expired{background:#ffd0d8}
+#cBox{margin-bottom:14px;padding:14px 16px}#cBox summary{font-weight:800;cursor:pointer}#cForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0}#cForm select{font:inherit;border:2px solid var(--ink);border-radius:14px;padding:9px;background:#fff;color:var(--ink)}
+#dlg{border:3px solid var(--ink);border-radius:24px;padding:18px;max-width:760px;width:calc(100% - 24px);max-height:86vh;overflow:auto;color:var(--ink)}#dlg::backdrop{background:#4a2c3acc}.im{display:inline-block;width:220px;margin:6px;font-size:12px;vertical-align:top}.im img{width:100%;border:2px solid var(--ink);border-radius:10px;cursor:zoom-in}#cMsg{color:var(--red);font-weight:700}
 </style>
 <header><svg viewBox="0 0 120 110" width="46"><path d="M22 40 L18 8 L48 24Z M98 40 L102 8 L72 24Z" fill="#fff" stroke="#3a2a30" stroke-width="3" stroke-linejoin="round"/><ellipse cx="60" cy="64" rx="48" ry="38" fill="#fff" stroke="#3a2a30" stroke-width="3"/><ellipse cx="40" cy="62" rx="4.5" ry="6" fill="#3a2a30"/><ellipse cx="80" cy="62" rx="4.5" ry="6" fill="#3a2a30"/><ellipse cx="60" cy="74" rx="6" ry="4" fill="#ffc83d" stroke="#3a2a30" stroke-width="2"/><path d="M8 58 L28 64 M7 72 L28 70 M112 58 L92 64 M113 72 L92 70" stroke="#3a2a30" stroke-width="3" stroke-linecap="round"/><g transform="translate(84 22)"><path d="M0 0 L-22 -14 L-22 14Z M0 0 L22 -14 L22 14Z" fill="#e8002d" stroke="#3a2a30" stroke-width="2.5" stroke-linejoin="round" transform="scale(.9)"/><circle r="6" fill="#ff4d6d" stroke="#3a2a30" stroke-width="2.5"/></g></svg><h1>Lớp học của cô 🎀</h1><div style="flex:1"></div><input id="key" type="password" placeholder="Mật khẩu của cô" size="12"><button id="login">Vào</button></header>
 <div class="wrap">
 <div class="box setup"><b>Lớp học hôm nay:</b><input id="code" style="width:230px" placeholder="Mã phòng Meet (vd abc-defg-hij)"><button class="pk" id="make">🎀 Tạo link cho học sinh</button>
 <div id="linkBox" style="display:none;flex:1;min-width:260px;gap:8px;align-items:center;flex-wrap:wrap"><input id="link" readonly onclick="this.select()"> <button id="copy" class="red" style="white-space:nowrap;flex:none">Sao chép link</button> <small>Gửi link này vào nhóm Zalo/Messenger của lớp</small></div></div>
+<div class="box setup"><b>Buổi học:</b> <span id="sesTxt">chưa mở</span>
+<label>Rời Meet quá <input id="away" type="number" min="15" max="600" value="30" style="width:84px"> giây thì chụp</label>
+<button class="pk" id="sesStart">Bắt đầu buổi</button><button id="sesPause">Tạm ngưng chụp</button><button class="red" id="sesEnd">Kết thúc buổi học</button></div>
+<details class="box" id="cBox" open><summary>📝 Đồng ý của phụ huynh và học sinh</summary>
+<div id="cForm"><input id="sName" placeholder="Tên học sinh"><input id="gName" placeholder="Tên phụ huynh"><select id="gCh" aria-label="Kênh liên hệ"><option value="zalo">Zalo</option><option value="sms">SMS</option><option value="email">Email</option></select><input id="gCt" placeholder="Số hoặc email phụ huynh"><label style="font-size:13px"><input type="checkbox" id="gOk" style="width:auto"> Cô đã kiểm tra đây đúng là liên hệ của phụ huynh</label><button id="sAdd" class="pk">Thêm học sinh</button></div>
+<p id="cMsg" role="alert"></p><div style="overflow:auto"><table class="tb"><thead><tr><th>Học sinh</th><th>Trạng thái</th><th>Quyền đã cấp</th><th>Hiệu lực đến</th><th></th></tr></thead><tbody id="cRows"></tbody></table></div><button id="cExp" class="sm">Xuất lịch sử xác nhận (CSV)</button></details>
+<dialog id="dlg"><div id="dBody"></div><button onclick="this.closest('dialog').close()">Đóng</button></dialog>
 <div class="cnt"><span class="pill">🌸 <b id="a">0</b> đang học</span><span class="pill">⚠️ <b id="b">0</b> cần chú ý</span><span class="pill">💤 <b id="c">0</b> ngoại tuyến</span><button id="all">🔔 Nhắc cả lớp</button></div>
-<div class="grid"><section><div class="cards" id="cards"><div class="box" style="padding:18px">Cô nhập mã phòng Meet, bấm "Tạo link", rồi gửi link cho học sinh. Học sinh vào link và bấm chia sẻ, màn hình các em sẽ hiện ở đây nhé 🎀</div></div></section>
+<div class="grid"><section><div class="cards" id="cards"><div class="box" style="padding:18px">Cô nhập mã phòng Meet, bấm "Tạo link", rồi gửi link cho học sinh. Học sinh vào link và bấm chia sẻ, trạng thái các em sẽ hiện ở đây nhé 🎀</div></div></section>
 <aside><div class="box p"><b>📒 Nhật ký lớp</b><div id="log"></div></div></aside></div></div>
 <div id="m" onclick="this.style.display='none'"><img id="big"></div>
 <script>
@@ -35,9 +47,9 @@ const $=i=>document.getElementById(i);let es,K,C;const norm=x=>{const m=/[a-z]{3
 $("key").value=localStorage.getItem("hk_key")||"";$("code").value=localStorage.getItem("hk_code")||"";
 const q=()=>`key=${encodeURIComponent(K)}&code=${encodeURIComponent(C)}`;
 const post=(p,b)=>fetch(`/api/t/${p}?${q()}`,{method:"POST",body:JSON.stringify(b)});
-const esc=s=>String(s).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+const esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
 function start(){K=$("key").value.trim();C=norm($("code").value);$("code").value=C;if(!K||!C)return;localStorage.setItem("hk_key",K);localStorage.setItem("hk_code",C);
- if(es)es.close();es=new EventSource(`/api/t/stream?${q()}`);es.onmessage=e=>draw(JSON.parse(e.data));}
+ if(es)es.close();es=new EventSource(`/api/t/stream?${q()}`);es.onmessage=e=>draw(JSON.parse(e.data));sesLoad();cLoad();}
 $("login").onclick=start;
 $("make").onclick=()=>{start();const c=norm($("code").value);if(!c)return;$("link").value=location.origin+"/join?c="+encodeURIComponent(c);$("linkBox").style.display="flex"};
 $("copy").onclick=()=>{$("link").select();navigator.clipboard&&navigator.clipboard.writeText($("link").value);$("copy").textContent="Đã chép ✔"};
@@ -46,12 +58,42 @@ function draw(d){let a=0,b=0,c=0;const box=$("cards");box.innerHTML="";
  d.students.forEach(s=>{s.st==="learn"?a++:s.st==="off"?b++:c++;
   const el=document.createElement("div");el.className="card "+(s.st==="off"?"off":s.st==="idle"?"idle":"");
   const lab=s.st==="learn"?"Đang học":s.st==="off"?(s.note||"Cần chú ý"):"Ngoại tuyến";
-  const src=s.frameAt?`/api/t/frame?${q()}&id=${s.id}&t=${s.frameAt}`:"";
-  el.innerHTML=`<div class="th">${src?`<img src="${src}">`:esc(s.title||"Chưa có hình")}</div><div class="in"><span class="nm">${esc(s.name)}</span><span class="tg">${esc(lab)}</span><div style="font-size:12px;color:#8a6">${s.mode==="ext"?esc(s.title||s.host||""):""}</div><small>Nhắc/vi phạm: ${s.viol}</small><br></div>`;
+  const src="";
+  el.innerHTML=`<div class="th">${src?`<img src="${src}">`:s.mode==="screen"?"Vào bằng trang web, không chụp":s.noCapture?"Không chụp em này":s.shots?"Đã chụp "+s.shots+" ảnh":"Chưa có ảnh"}</div><div class="in"><span class="nm">${esc(s.name)}</span><span class="tg">${esc(lab)}</span><div style="font-size:12px;color:#8a6">${s.mode==="ext"?esc(s.title||s.host||""):""}</div><small>Nhắc/vi phạm: ${s.viol}</small><br></div>`;
   const th=el.querySelector(".th");if(src)th.onclick=()=>{$("big").src=src;$("m").style.display="flex"};
   const bn=document.createElement("button");bn.className="pk";bn.textContent="💌 Nhắc em";bn.onclick=()=>post("remind",{id:s.id,msg:"Cô nhắc "+s.name+" tập trung vào bài học nhé!"});el.querySelector(".in").append(bn);
   box.append(el)});
  $("a").textContent=a;$("b").textContent=b;$("c").textContent=c;
  $("log").innerHTML=d.events.map(e=>`<div class="${e.bad?"bd":""}">${new Date(e.at).toLocaleTimeString("vi-VN")} ${e.text}</div>`).join("");}
+// ---- Đồng ý và chụp ảnh ----
+const api=async(p,b)=>{const r=await fetch("/api/c/"+p,{method:b?"POST":"GET",headers:{"X-Teacher-Key":encodeURIComponent(K||$("key").value.trim()),"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});if(!r.ok)throw Error((await r.json()).error);return r};
+const guard=f=>async()=>{$("cMsg").textContent="";try{await f()}catch(e){$("cMsg").textContent=e.message}};
+const ST={not_sent:"Chưa gửi yêu cầu",waiting_guardian:"Đang chờ phụ huynh",guardian_done:"Đã có xác nhận của phụ huynh",waiting_student:"Đang chờ học sinh",done:"Đã hoàn tất xác nhận",no_capture:"Không đồng ý chụp ảnh",declined:"Không đồng ý giám sát",withdrawn:"Đã rút lại đồng ý",expired:"Hết hiệu lực, cần xác nhận lại"};
+const DC={granted:"đồng ý",refused:"không đồng ý",withdrawn:"đã rút lại"},PU={relationship:"Là cha, mẹ hoặc người giám hộ",study:"Ghi nhận trạng thái học",capture:"Chụp màn hình"},AC={guardian:"Phụ huynh",student:"Học sinh",teacher_for_guardian:"Cô ghi nhận thay phụ huynh"};
+const tm=t=>new Date(t).toLocaleString("vi-VN");let ses=null;
+const sesShow=()=>{$("sesTxt").textContent=!ses?"chưa mở, chưa ghi nhận gì":ses.paused?"đang mở, tạm ngưng chụp":"đang mở";$("sesPause").textContent=ses&&ses.paused?"Cho chụp lại":"Tạm ngưng chụp";$("sesPause").disabled=$("sesEnd").disabled=!ses;$("sesStart").disabled=!!ses};
+async function sesLoad(){try{ses=(await(await api("session?code="+encodeURIComponent(C))).json()).session;if(ses)$("away").value=ses.away_seconds}catch(e){ses=null}sesShow()}
+const sesDo=(action,paused)=>guard(async()=>{C=norm($("code").value);ses=(await(await api("session",{code:C,action,away:+$("away").value,paused:paused?!ses.paused:!!(ses&&ses.paused)})).json()).session;sesShow()});
+$("sesStart").onclick=()=>{start();sesDo("start")()};$("sesPause").onclick=sesDo("update",1);$("sesEnd").onclick=sesDo("end");$("away").onchange=()=>{if(ses)sesDo("update")()};sesShow();
+async function cLoad(){try{const d=await(await api("list")).json();$("cRows").innerHTML="";d.students.forEach(row)}catch(e){$("cMsg").textContent=e.message}}
+function row(s){const tr=document.createElement("tr"),f=(o,w)=>o[w]?DC[o[w]]:"chưa có";
+ tr.innerHTML=`<td><b>${esc(s.name)}</b><br><small>${esc(s.guardian)} · ${esc(s.channel)} ${esc(s.contact)}</small></td><td><span class="s ${s.status}">${ST[s.status]}</span></td><td><small>Trạng thái học: PH ${f(s.guardianScope,"study")}, HS ${f(s.studentScope,"study")}<br>Chụp ảnh: PH ${f(s.guardianScope,"capture")}, HS ${f(s.studentScope,"capture")}<br></small><b>${s.allowed.capture?"Được chụp":"Không chụp"}</b></td><td><small>${s.validUntil?tm(s.validUntil):""}</small></td><td></td>`;
+ const td=tr.lastChild,add=(t,fn,c)=>{const b=document.createElement("button");b.textContent=t;b.className=c||"";b.onclick=guard(fn);td.append(b)};
+ const again=["withdrawn","expired","declined","no_capture"].includes(s.status);
+ const send=mode=>async()=>{const r=await(await api("link",{id:s.id,mode})).json();show(`<h3>Link cho phụ huynh của ${esc(s.name)}</h3><p>${r.sent?"Đã gửi email cho phụ huynh.":"Cô gửi link này riêng cho phụ huynh qua "+esc(s.channel)+" "+esc(s.contact)+". Đừng gửi vào nhóm lớp hoặc cho học sinh."}</p><input readonly onclick="this.select()" value="${esc(r.url)}"><p><small>Link cũ không dùng được nữa.</small></p>`);cLoad()};
+ add(s.status==="not_sent"?"Tạo link":"Gửi lại link",send("resend"),"pk");
+ if(again)add("Xin xác nhận lại",async()=>{if(confirm("Xin xác nhận lại từ đầu? Từ lúc này tới khi cả hai bên xác nhận xong, em không được ghi nhận và không bị chụp."))await send("new")()});
+ add("Lịch sử",async()=>{const h=await(await api("history?id="+s.id)).json();show(`<h3>Lịch sử của ${esc(s.name)}</h3><table class="tb">${h.records.map(r=>`<tr><td>${tm(r.at)}</td><td>${AC[r.actor]}</td><td>${PU[r.purpose]}</td><td><b>${DC[r.decision]}</b></td><td><small>${esc(r.terms_version)}</small></td></tr>`).join("")||"<tr><td>Chưa có</td></tr>"}</table><h3>Nhật ký chụp (7 ngày)</h3><table class="tb">${h.captures.map(r=>`<tr><td>${tm(r.at)}</td><td>${r.result==="captured"?"Đã chụp":"Không chụp"}</td><td>${esc(r.reason)}</td></tr>`).join("")||"<tr><td>Chưa có</td></tr>"}</table>`)});
+ if(s.images)add("Ảnh ("+s.images+")",()=>imgs(s));
+ if(s.guardianScope.study==="granted"&&s.status!=="withdrawn")add("Phụ huynh nhắn rút",async()=>{if(confirm("Ghi nhận phụ huynh của "+s.name+" rút lại TẤT CẢ đồng ý? Ảnh sẽ bị xoá và không khôi phục được.")){await api("withdraw",{id:s.id,purposes:["study"]});cLoad()}});
+ $("cRows").append(tr)}
+function show(h){$("dBody").innerHTML=h;if(!$("dlg").open)$("dlg").showModal()}
+async function imgs(s){const l=(await(await api("images?id="+s.id)).json()).images;show(`<h3>Ảnh bằng chứng của ${esc(s.name)}</h3><p>Cô xem kỹ trước khi gửi. Chỉ gửi cho phụ huynh của chính em này. Xoá ảnh có tin nhắn hoặc thông tin riêng tư.</p>`);
+ for(const i of l){const url=URL.createObjectURL(await(await api("image?id="+i.id)).blob()),e=document.createElement("div");e.className="im";e.innerHTML=`<img alt="Ảnh lúc ${tm(i.at)}" src="${url}"><br>${tm(i.at)}, rời Meet ${i.away_seconds} giây<br>Tự xoá: ${tm(i.expires_at)}<br>`;e.querySelector("img").onclick=()=>window.open(url);
+  const a=document.createElement("button");a.className="sm";a.textContent="Tải về";a.onclick=()=>{const x=document.createElement("a");x.href=url;x.download="bang-chung-"+i.id+".jpg";x.click()};
+  const b=document.createElement("button");b.className="sm red";b.textContent="Xoá";b.onclick=guard(async()=>{await api("image-delete",{id:i.id});e.remove();cLoad()});e.append(a,b);$("dBody").append(e)}}
+$("sAdd").onclick=guard(async()=>{K=$("key").value.trim();await api("student",{name:$("sName").value,guardian:$("gName").value,channel:$("gCh").value,contact:$("gCt").value,verified:$("gOk").checked});["sName","gName","gCt"].forEach(i=>$(i).value="");$("gOk").checked=false;await cLoad()});
+$("cExp").onclick=guard(async()=>{const x=document.createElement("a");x.href=URL.createObjectURL(await(await api("export")).blob());x.download="lich-su-dong-y.csv";x.click()});
+setInterval(()=>{if(K&&!document.hidden)cLoad()},20000);
 if($("key").value&&$("code").value)start();
 </script></html>

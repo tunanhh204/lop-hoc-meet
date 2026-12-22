@@ -3,8 +3,17 @@ services:
     name: lop-hoc-meet
     runtime: node
     plan: free
-    buildCommand: "true"
+    buildCommand: npm ci --omit=dev
     startCommand: node server/server.js
     envVars:
       - key: TEACHER_KEY
+        sync: false
+      # Hệ thống đồng ý điện tử. Thiếu một biến bất kỳ thì không chụp ảnh học sinh nào.
+      - key: DATABASE_URL
+        sync: false
+      - key: CONSENT_SECRET
+        generateValue: true
+      - key: TEACHER_NAME
+        sync: false
+      - key: TEACHER_CONTACT
         sync: false

@@ -1,39 +1,24 @@
-// Tự động tham gia lớp khi học sinh vào phòng Meet; tự dừng khi rời Meet.
-importScripts("config.js");
-const MEET = /^https:\/\/meet\.google\.com\/([a-z]{3}-[a-z]{4}-[a-z]{3})/;
-const ICON = "icon.png";
-const post = (srv, path, body) => fetch(srv + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(r => r.json());
-function badge(on) { chrome.action.setBadgeText({ text: on ? "REC" : "" }); chrome.action.setBadgeBackgroundColor({ color: "#d63b3b" }); chrome.action.setTitle({ title: on ? "Đang được giám sát trong giờ học Meet" : "Lớp học Meet (không trong phòng Meet)" }); }
-const note = (title, message) => chrome.notifications.create({ type: "basic", iconUrl: ICON, title, message });
-
+// Khi em vào phòng Meet của buổi học đang mở thì mở cửa sổ giám sát. Ngoài giờ học không gửi gì.
+importScripts("config.js", "common.js");
+let busy = false;
 async function tick() {
-  const { cfg: c0, joined = {} } = await chrome.storage.local.get(["cfg", "joined"]);
-  const cfg = c0 && { ...c0, srv: DEFAULT_SERVER };
-  if (!cfg || !cfg.consent) return badge(false);
-  const wins = await chrome.windows.getAll({ populate: true });
-  let code = null;
-  for (const w of wins) for (const t of w.tabs) { const m = MEET.exec(t.url || ""); if (m) code = m[1]; }
-  if (!code) return badge(false);          // không ở trong Meet → không gửi gì
-  badge(true);
-  let id = joined[code];
-  if (!id) {
-    try { id = (await post(cfg.srv, "/api/join", { code, name: cfg.name })).id; joined[code] = id; await chrome.storage.local.set({ joined }); note("Đã vào lớp " + code, "Giáo viên sẽ thấy tên tab bạn xem trong giờ học này."); } catch { return; }
-  }
-  let title = "", host = "";
-  const normal = wins.filter(w => w.type === "normal" && w.state !== "minimized");
-  try { const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true }); if (t) { title = t.title || ""; host = new URL(t.url).hostname; } } catch {}
+  if (busy) return; busy = true;
   try {
-    const d = await post(cfg.srv, "/api/hb", { code, id, title, host, windows: normal.length, meetOpen: true });
-    if (d.error) { delete joined[code]; await chrome.storage.local.set({ joined }); return; }
-    if (d.reminder) note("Nhắc nhở từ giáo viên", d.reminder);
-    if (d.capture) {
-      note("Giám sát lớp học", "Trang này không thuộc bài học. Một ảnh trình duyệt đã được gửi cho giáo viên.");
-      try { const img = await chrome.tabs.captureVisibleTab(undefined, { format: "jpeg", quality: 50 }); await post(cfg.srv, "/api/shot", { code, id, img }); } catch {}
-    }
-  } catch {}
+    if ((await chrome.runtime.getContexts({ contextTypes: ["TAB"] })).some(c => c.documentUrl.includes("/monitor.html"))) return;
+    if (!await getToken()) { const n = (await meetTabs()).length; return badge(n ? "!" : "", n ? "Bấm vào đây để nhập mã của phụ huynh" : "Lớp học Meet"); }
+    const [t] = await meetTabs(); if (!t) return badge("", "Lớp học Meet (không trong phòng Meet)");
+    const code = MEET.exec(t.url)[1], s = await api("state", { code });
+    if (!s.confirmed) return badge("!", "Em cần đọc và xác nhận trong tiện ích");
+    if (!s.allowed.study || !s.session) return badge("", "Lớp học Meet (không ghi nhận)");
+    const { stopped, opened } = await chrome.storage.session.get(["stopped", "opened"]);
+    if (stopped === s.session) return badge("", "Em đã bấm Dừng ngay");
+    if (opened === s.session) return badge("!", "Em bấm vào đây để mở lại bảng giám sát");
+    await chrome.storage.session.set({ opened: s.session }); await openMonitor(code);
+  } catch { badge("", "Lớp học Meet (chưa kết nối, không ghi nhận)"); } finally { busy = false; }
 }
-chrome.alarms.create("hb", { periodInMinutes: 0.1 });
-chrome.alarms.onAlarm.addListener(a => { if (a.name === "hb") tick(); });
-chrome.runtime.onMessage.addListener(m => { if (m.type === "start") tick(); });
+chrome.alarms.create("check", { periodInMinutes: 0.5 });
+chrome.alarms.onAlarm.addListener(tick);
 chrome.runtime.onStartup.addListener(tick);
-chrome.tabs.onUpdated.addListener((_, c) => { if (c.url) tick(); });
+chrome.runtime.onInstalled.addListener(() => { chrome.storage.local.remove(["cfg", "joined"]); tick(); }); // bỏ đồng ý kiểu cũ
+chrome.tabs.onUpdated.addListener((_, c, t) => { if (c.status === "complete" && MEET.test(t.url || "")) tick(); });
+chrome.runtime.onMessage.addListener(m => { if (m === "check") tick(); });

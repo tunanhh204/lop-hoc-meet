@@ -1,0 +1,7 @@
+:root{--ink:#4a2c3a;--red:#c9002a;--pk:#ffb3cf}*{box-sizing:border-box}
+body{margin:0;padding:16px;font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#fff7fa}
+h1{font-size:18px;margin:0 0 8px;color:var(--red)}button{font:inherit;font-weight:700;cursor:pointer;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:8px 16px;width:100%;margin-top:8px}
+button.red{background:var(--red);color:#fff}button.pk{background:var(--pk)}button:disabled{opacity:.5}
+input[type=text]{font:700 20px ui-monospace,Consolas,monospace;letter-spacing:2px;text-transform:uppercase;text-align:center;width:100%;padding:10px;border:2px solid var(--ink);border-radius:12px}
+.ck{display:flex;gap:10px;border:2px solid #ffc2d8;border-radius:12px;padding:10px;margin:8px 0;background:#fff;cursor:pointer}.ck input{width:20px;height:20px;flex:none;accent-color:var(--red)}
+.err{color:var(--red);font-weight:700;margin:8px 0 0}.card{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px;margin:10px 0}button:focus-visible,input:focus-visible{outline:3px solid #1b6ef3;outline-offset:2px}

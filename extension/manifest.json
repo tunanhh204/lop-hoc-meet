@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Lớp học Meet – Giám sát có đồng ý",
-  "version": "1.0",
-  "description": "Gửi tên tab đang xem cho giáo viên trong giờ học Meet. Học sinh phải đồng ý và luôn thấy biểu tượng đang giám sát.",
-  "permissions": ["tabs", "storage", "alarms", "notifications", "activeTab"],
-  "host_permissions": ["<all_urls>"],
+  "version": "2.0",
+  "minimum_chrome_version": "116",
+  "description": "Ghi nhận trạng thái học trong giờ Meet và chụp màn hình khi rời Meet, chỉ khi phụ huynh và học sinh đã đồng ý.",
+  "permissions": ["storage", "alarms", "notifications"],
+  "host_permissions": ["https://meet.google.com/*"],
   "background": { "service_worker": "background.js" },
   "action": { "default_popup": "popup.html", "default_icon": "icon.png" },
   "icons": { "48": "icon.png" }
