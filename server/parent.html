@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Xác nhận của phụ huynh</title>
 <link rel="stylesheet" href="/ui.css"><style>.who{background:var(--pk-soft);border-radius:12px;padding:10px 14px}.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}#act{display:grid;gap:10px}.big{width:100%;padding:12px}</style>
 <main class="card one" id="app" aria-live="polite">Đang mở…</main>
-<script>
+<script src="/ui.js"></script><script>
 const app=document.getElementById("app"),token=location.hash.slice(1);let D;
 const esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
 const rich=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
@@ -13,9 +13,8 @@ function form(){
  app.innerHTML=termsHtml()+D.terms.choices.map(c=>`<label class="ck"><input type="checkbox" id="c_${c.id}" autocomplete="off"><span>${esc(c.text)}</span></label>`).join("")
  +`<button class="pri big" id="ok">Xác nhận và gửi</button><p id="err" class="bad" role="alert"></p><small>Ô nào không tích được ghi là không đồng ý. Điều khoản phiên bản ${esc(D.terms.version)}.</small>`;
  const el=id=>document.getElementById("c_"+id);D.terms.choices.forEach(c=>el(c.id).checked=false);
- document.getElementById("ok").onclick=async e=>{const btn=e.target;btn.disabled=true;document.getElementById("err").textContent="";
-  const choices={};D.terms.choices.forEach(c=>choices[c.id]=el(c.id).checked);
-  try{D=await api("confirm",{choices,contentId:D.terms.contentId});manage()}catch(x){document.getElementById("err").textContent=x.message;btn.disabled=false}};
+ document.getElementById("ok").onclick=e=>busy(e.currentTarget,async()=>{document.getElementById("err").textContent="";const choices={};D.terms.choices.forEach(c=>choices[c.id]=el(c.id).checked);
+  try{D=await api("confirm",{choices,contentId:D.terms.contentId});manage()}catch(x){document.getElementById("err").textContent=x.message}},"Đang gửi…");
 }
 const word=(d,w)=>w?"Đã rút lại":d==="granted"?"Đồng ý":d==="refused"?"Không đồng ý":"Chưa xác nhận";
 function manage(){
@@ -26,7 +25,7 @@ function manage(){
  <div id="act"></div><p id="err" class="bad" role="alert"></p>`;
  const act=document.getElementById("act");if(D.replaced||D.stale)return;
  const add=(t,cls,fn)=>{const b=document.createElement("button");b.className="big "+cls;b.textContent=t;b.onclick=()=>fn(b);act.append(b);return b};
- const run=async(b,f)=>{b.disabled=true;try{await f()}catch(x){document.getElementById("err").textContent=x.message;b.disabled=false}};
+ const run=(b,f)=>busy(b,async()=>{try{await f()}catch(x){document.getElementById("err").textContent=x.message}},"Đang xử lý…");
  if(active("study"))add("RÚT LẠI ĐỒNG Ý","dan",()=>{
   act.innerHTML=`<h2>Rút lại mục nào?</h2>${active("capture")?'<label class="ck"><input type="radio" name="w" value="capture"><span>Chỉ mục chụp màn hình. Ngừng chụp và xoá ảnh ngay, con vẫn học bình thường.</span></label>':""}<label class="ck"><input type="radio" name="w" value="study"><span>Tất cả. Ngừng ghi nhận, ngừng chụp và xoá ảnh ngay.</span></label>`;
   add("Xác nhận rút lại","pri",b=>{const v=act.querySelector("input:checked");if(!v)return document.getElementById("err").textContent="Phụ huynh chọn một mục";run(b,async()=>{const r=await api("withdraw",{purposes:[v.value]});D=await api("open",{});manage();document.getElementById("err").textContent=`Đã rút lại. Đã xoá ${r.deletedImages} ảnh khỏi hệ thống.`})});

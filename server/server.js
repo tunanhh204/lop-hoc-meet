@@ -35,7 +35,7 @@ http.createServer(async (req, res) => {
   if (await auth.handle(req, res, u)) return;
   if (await consent(req, res, u)) return;
   if (u.pathname === "/") { res.writeHead(302, { Location: "/teacher" }); return res.end(); }
-  if (u.pathname === "/ui.css") { res.writeHead(200, { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(path.join(__dirname, "ui.css"))); }
+  if (u.pathname === "/ui.css" || u.pathname === "/ui.js") { res.writeHead(200, { "Content-Type": (u.pathname === "/ui.js" ? "text/javascript" : "text/css") + "; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(path.join(__dirname, u.pathname))); }
   const font = /^\/fonts\/((?:nunito-latin|nunito-vietnamese|(?:latin|vietnamese)-(?:400|600|700))\.woff2)$/.exec(u.pathname);
   if (font) { res.writeHead(200, { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=31536000, immutable" }); return res.end(fs.readFileSync(path.join(__dirname, "fonts", font[1]))); }
   if (u.pathname === "/nen.webp") { const f = path.join(__dirname, "nen.webp"); if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); } res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "public, max-age=86400" }); return res.end(fs.readFileSync(f)); }
