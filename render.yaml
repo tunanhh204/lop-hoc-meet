@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: lop-hoc-meet
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server/server.js
+    envVars:
+      - key: TEACHER_KEY
+        sync: false

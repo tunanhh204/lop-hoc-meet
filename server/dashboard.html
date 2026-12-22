@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lớp học của cô 🎀</title>
+<style>
+:root{--pink:#ffd6e5;--pink2:#ffb3cf;--red:#e8002d;--ink:#4a2c3a;--line:#ffc2d8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Quicksand","Nunito","Segoe UI",system-ui,sans-serif;color:var(--ink);background:#fff0f6 radial-gradient(circle,#ffc9de 2px,transparent 2.5px) 0 0/26px 26px}
+button{font:inherit;cursor:pointer;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:7px 16px;font-weight:700;box-shadow:0 3px 0 var(--ink)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.red{background:var(--red);color:#fff}.pk{background:var(--pink2)}
+input,textarea{font:inherit;border:2px solid var(--ink);border-radius:14px;padding:9px 12px;background:#fff;color:var(--ink);width:100%}
+.box{background:#fff;border:3px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--pink2)}
+
+header{background:var(--red);color:#fff;padding:10px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:4px solid var(--ink)}
+header h1{margin:0;font-size:20px}header input{width:auto;padding:6px 12px}
+.wrap{max-width:1300px;margin:0 auto;padding:14px}.setup{padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.cnt{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px}.pill{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 310px;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 5px 0 #8fe0b5}.card.off{box-shadow:0 5px 0 var(--red);background:#fff2f4}.card.idle{box-shadow:0 5px 0 #ccc;opacity:.75}
+.card .th{aspect-ratio:16/9;background:#f7e1ea;display:flex;align-items:center;justify-content:center;font-size:12px;color:#a77;cursor:zoom-in}.card img{width:100%;height:100%;object-fit:cover}
+.card .in{padding:9px 12px}.nm{font-weight:800}.tg{font-size:12px;padding:1px 9px;border-radius:999px;background:#d8f7e6;margin-left:4px}.off .tg{background:#ffd0d8;color:var(--red)}.idle .tg{background:#eee}
+.card button{padding:3px 11px;font-size:12px;box-shadow:0 2px 0 var(--ink);margin-top:6px}
+.p{padding:12px;margin-bottom:12px}#log{max-height:340px;overflow:auto;font-size:13px}#log div{padding:4px 0;border-bottom:1px dashed var(--line)}.bd{color:var(--red)}
+#m{position:fixed;inset:0;background:#4a2c3acc;display:none;align-items:center;justify-content:center;z-index:9}#m img{max-width:92vw;max-height:88vh;border:4px solid #fff;border-radius:14px}
+</style>
+<header><svg viewBox="0 0 120 110" width="46"><path d="M22 40 L18 8 L48 24Z M98 40 L102 8 L72 24Z" fill="#fff" stroke="#3a2a30" stroke-width="3" stroke-linejoin="round"/><ellipse cx="60" cy="64" rx="48" ry="38" fill="#fff" stroke="#3a2a30" stroke-width="3"/><ellipse cx="40" cy="62" rx="4.5" ry="6" fill="#3a2a30"/><ellipse cx="80" cy="62" rx="4.5" ry="6" fill="#3a2a30"/><ellipse cx="60" cy="74" rx="6" ry="4" fill="#ffc83d" stroke="#3a2a30" stroke-width="2"/><path d="M8 58 L28 64 M7 72 L28 70 M112 58 L92 64 M113 72 L92 70" stroke="#3a2a30" stroke-width="3" stroke-linecap="round"/><g transform="translate(84 22)"><path d="M0 0 L-22 -14 L-22 14Z M0 0 L22 -14 L22 14Z" fill="#e8002d" stroke="#3a2a30" stroke-width="2.5" stroke-linejoin="round" transform="scale(.9)"/><circle r="6" fill="#ff4d6d" stroke="#3a2a30" stroke-width="2.5"/></g></svg><h1>Lớp học của cô 🎀</h1><div style="flex:1"></div><input id="key" type="password" placeholder="Mật khẩu của cô" size="12"><button id="login">Vào</button></header>
+<div class="wrap">
+<div class="box setup"><b>Lớp học hôm nay:</b><input id="code" style="width:230px" placeholder="Mã phòng Meet (vd abc-defg-hij)"><button class="pk" id="make">🎀 Tạo link cho học sinh</button>
+<div id="linkBox" style="display:none;flex:1;min-width:260px;gap:8px;align-items:center;flex-wrap:wrap"><input id="link" readonly onclick="this.select()"> <button id="copy" class="red" style="white-space:nowrap;flex:none">Sao chép link</button> <small>Gửi link này vào nhóm Zalo/Messenger của lớp</small></div></div>
+<div class="cnt"><span class="pill">🌸 <b id="a">0</b> đang học</span><span class="pill">⚠️ <b id="b">0</b> cần chú ý</span><span class="pill">💤 <b id="c">0</b> ngoại tuyến</span><button id="all">🔔 Nhắc cả lớp</button></div>
+<div class="grid"><section><div class="cards" id="cards"><div class="box" style="padding:18px">Cô nhập mã phòng Meet, bấm "Tạo link", rồi gửi link cho học sinh. Học sinh vào link và bấm chia sẻ, màn hình các em sẽ hiện ở đây nhé 🎀</div></div></section>
+<aside><div class="box p"><b>📒 Nhật ký lớp</b><div id="log"></div></div></aside></div></div>
+<div id="m" onclick="this.style.display='none'"><img id="big"></div>
+<script>
+const $=i=>document.getElementById(i);let es,K,C;
+$("key").value=localStorage.getItem("hk_key")||"";$("code").value=localStorage.getItem("hk_code")||"";
+const q=()=>`key=${encodeURIComponent(K)}&code=${encodeURIComponent(C)}`;
+const post=(p,b)=>fetch(`/api/t/${p}?${q()}`,{method:"POST",body:JSON.stringify(b)});
+const esc=s=>String(s).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+function start(){K=$("key").value.trim();C=$("code").value.trim().toLowerCase();if(!K||!C)return;localStorage.setItem("hk_key",K);localStorage.setItem("hk_code",C);
+ if(es)es.close();es=new EventSource(`/api/t/stream?${q()}`);es.onmessage=e=>draw(JSON.parse(e.data));}
+$("login").onclick=start;
+$("make").onclick=()=>{start();const c=$("code").value.trim().toLowerCase();if(!c)return;$("link").value=location.origin+"/join?c="+encodeURIComponent(c);$("linkBox").style.display="flex"};
+$("copy").onclick=()=>{$("link").select();navigator.clipboard&&navigator.clipboard.writeText($("link").value);$("copy").textContent="Đã chép ✔"};
+$("all").onclick=()=>post("remind",{id:"all",msg:"Cô nhắc cả lớp tập trung vào bài học nhé!"});
+function draw(d){let a=0,b=0,c=0;const box=$("cards");box.innerHTML="";
+ d.students.forEach(s=>{s.st==="learn"?a++:s.st==="off"?b++:c++;
+  const el=document.createElement("div");el.className="card "+(s.st==="off"?"off":s.st==="idle"?"idle":"");
+  const lab=s.st==="learn"?"Đang học":s.st==="off"?(s.note||"Cần chú ý"):"Ngoại tuyến";
+  const src=s.frameAt?`/api/t/frame?${q()}&id=${s.id}&t=${s.frameAt}`:"";
+  el.innerHTML=`<div class="th">${src?`<img src="${src}">`:esc(s.title||"Chưa có hình")}</div><div class="in"><span class="nm">${esc(s.name)}</span><span class="tg">${esc(lab)}</span><div style="font-size:12px;color:#8a6">${s.mode==="ext"?esc(s.title||s.host||""):""}</div><small>Nhắc/vi phạm: ${s.viol}</small><br></div>`;
+  const th=el.querySelector(".th");if(src)th.onclick=()=>{$("big").src=src;$("m").style.display="flex"};
+  const bn=document.createElement("button");bn.className="pk";bn.textContent="💌 Nhắc em";bn.onclick=()=>post("remind",{id:s.id,msg:"Cô nhắc "+s.name+" tập trung vào bài học nhé!"});el.querySelector(".in").append(bn);
+  box.append(el)});
+ $("a").textContent=a;$("b").textContent=b;$("c").textContent=c;
+ $("log").innerHTML=d.events.map(e=>`<div class="${e.bad?"bd":""}">${new Date(e.at).toLocaleTimeString("vi-VN")} ${e.text}</div>`).join("");}
+if($("key").value&&$("code").value)start();
+</script></html>

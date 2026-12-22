@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Lớp học Meet – Giám sát có đồng ý",
+  "version": "1.0",
+  "description": "Gửi tên tab đang xem cho giáo viên trong giờ học Meet. Học sinh phải đồng ý và luôn thấy biểu tượng đang giám sát.",
+  "permissions": ["tabs", "storage", "alarms", "notifications", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_icon": "icon.png" },
+  "icons": { "48": "icon.png" }
+}
