@@ -3,15 +3,15 @@ const { test, before, after } = require("node:test"), assert = require("node:ass
 const { Pool } = require("pg");
 const DB = process.env.TEST_DATABASE_URL; if (!DB) throw new Error("Thiếu TEST_DATABASE_URL");
 const KEY = "mat khẩu cô", CODE = "abc-defg-hij", JPG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//2Q==";
-let port, srv, db, proxy, proxyPort, up = true; const socks = new Set();
+let cookie = "", port, srv, db, proxy, proxyPort, up = true; const socks = new Set();
 const base = () => "http://127.0.0.1:" + port;
 async function call(p, body, headers = {}) { const r = await fetch(base() + p, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", ...headers }, body: body && JSON.stringify(body) }); const t = await r.text(); let d; try { d = JSON.parse(t); } catch { d = t; } return { s: r.status, d }; }
-const teacher = (p, b) => call("/api/c/" + p, b, { "x-teacher-key": encodeURIComponent(KEY) });
+const teacher = (p, b) => call("/api/c/" + p, b, { cookie });
 const stu = (p, b, tok) => call("/api/s/" + p, b || {}, { Authorization: "Bearer " + tok });
 const free = () => new Promise(r => { const s = net.createServer().listen(0, () => { const p = s.address().port; s.close(() => r(p)); }); });
 async function startServer() {
   srv = spawn(process.execPath, [path.join(__dirname, "../server/server.js")], { env: { ...process.env, PORT: port, TEACHER_KEY: KEY, DATABASE_URL: DB.replace(/@([^/:]+)(:\d+)?\//, `@127.0.0.1:${proxyPort}/`), CONSENT_SECRET: "bi-mat-chi-de-thu-nghiem", TEACHER_NAME: "Cô Thử", TEACHER_CONTACT: "0900000000" }, stdio: "ignore" });
-  for (let i = 0; i < 60; i++) { try { if ((await teacher("list")).s === 200) return; } catch {} await new Promise(r => setTimeout(r, 100)); } throw new Error("server không chạy");
+  for (let i = 0; i < 60; i++) { try { const r = await fetch(base() + "/api/login", { method: "POST", body: JSON.stringify({ user: "CoGiao", pass: KEY }) }); cookie = r.headers.get("set-cookie").split(";")[0]; if ((await teacher("list")).s === 200) return; } catch {} await new Promise(r => setTimeout(r, 100)); } throw new Error("server không chạy");
 }
 before(async () => {
   const u = new URL(DB); port = await free();
@@ -75,5 +75,12 @@ test("Link phụ huynh cấp lại thì link cũ hết tác dụng", async () =>
 test("Bằng chứng ghi đúng là cô xác nhận, không ghi thành phụ huynh", async () => { const p = await full("Ghi"); const h = (await teacher("history?id=" + p.id)).d.records; assert.deepEqual([...new Set(h.map(x => x.actor))].sort(), ["student", "teacher_attest"]); });
 test("Xoá học sinh: mất quyền, xoá ảnh, giữ bằng chứng", async () => { const p = await full("Xoá"); await hb(p); await shoot(p); await teacher("remove", { id: p.id }); assert.equal((await permit(p)).s, 401); assert.equal(await images(p), 0); assert.ok((await teacher("history?id=" + p.id)).d.records.length); });
 test("Không có mật khẩu cô thì không vào được; không có đường nào để cô tự bật quyền chụp", async () => { assert.equal((await call("/api/c/list")).s, 401); assert.equal((await teacher("confirm", { id: "x" })).s, 404); });
+test("Đăng nhập: sai tài khoản, sai mật khẩu, cookie giả, sai nhiều lần", async () => {
+  const L = (user, pass, ip) => call("/api/login", { user, pass }, { "x-forwarded-for": ip });
+  assert.equal((await L("aiđó", KEY, "7.0.0.1")).s, 401); assert.equal((await L("cogiao", "sai", "7.0.0.1")).s, 401); assert.equal((await L("cogiao", KEY, "7.0.0.1")).s, 200);
+  const [n, sig] = cookie.slice(3).split("."); for (const c of [`lh=${+n + 1000}.${sig}`, `lh=${n}.${"0".repeat(64)}`, "lh=1." + sig]) assert.equal((await call("/api/c/list", null, { cookie: c })).s, 401);
+  assert.equal((await call("/api/t/remind?code=" + CODE, { id: "all" })).s, 401);
+  for (let i = 0; i < 10; i++) await L("cogiao", "sai", "7.0.0.2"); assert.equal((await L("cogiao", KEY, "7.0.0.2")).s, 429);
+});
 test("Điều khoản trên trang giống hệt Mục 4", async () => { const l = await parent(await student("Chữ")), t = require("../server/terms.json"); assert.deepEqual(l.terms.paragraphs, t.guardian.paragraphs.map(x => x.replace("[tên cô, số liên hệ]", "Cô Thử, 0900000000"))); assert.deepEqual((await T()).paragraphs, t.student.paragraphs); });
 test("Ảnh quá hạn không xem được", async () => { const p = await full("Quá hạn"); await hb(p); await shoot(p); await db.query("UPDATE evidence_images SET expires_at=now()-interval '1 second' WHERE student_id=$1", [p.id]); assert.equal(await images(p), 0); });

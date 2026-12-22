@@ -26,18 +26,33 @@ const normCode = s => { const m = /[a-z]{3}-[a-z]{4}-[a-z]{3}/i.exec(String(s ||
 const clean = s => String(s || "").slice(0, 200);
 const esc = s => String(s).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
 const same = (a, b) => crypto.timingSafeEqual(crypto.createHash("sha256").update(String(a)).digest(), crypto.createHash("sha256").update(String(b)).digest());
-const teacherOk = k => same(k, KEY);
+// Tài khoản quản lý: tên đăng nhập + mật khẩu. Phiên là cookie có chữ ký, 7 ngày; đổi mật khẩu thì mọi phiên cũ hết hiệu lực.
+const USER = (process.env.TEACHER_USER || "cogiao").trim().toLowerCase(), DAYS = 7;
+const sign = exp => crypto.createHmac("sha256", KEY + "|" + USER + "|" + (process.env.CONSENT_SECRET || "")).update("phien:" + exp).digest("hex");
+const teacherAuth = req => { const m = /(?:^|;\s*)lh=(\d+)\.([0-9a-f]{64})(?:;|$)/.exec(req.headers.cookie || ""); return !!m && +m[1] > Date.now() && same(m[2], sign(m[1])); };
+let fails = new Map(); setInterval(() => { fails = new Map(); }, 6e5).unref();
+async function login(req, res) {
+  const ip = crypto.createHash("sha256").update(String(req.headers["x-forwarded-for"] || req.socket.remoteAddress).split(",")[0].trim()).digest("hex");
+  if ((fails.get(ip) || 0) >= 10 || (fails.get("all") || 0) >= 200) return send(res, { error: "Nhập sai nhiều lần. Cô đợi 10 phút rồi thử lại." }, 429);
+  const b = await body(req), okU = same(String(b.user || "").trim().toLowerCase(), USER), okP = same(String(b.pass || ""), KEY);
+  if (!okU || !okP) { for (const k of [ip, "all"]) fails.set(k, (fails.get(k) || 0) + 1); return send(res, { error: "Tài khoản hoặc mật khẩu chưa đúng" }, 401); }
+  const exp = Date.now() + DAYS * 864e5; setCookie(req, res, `${exp}.${sign(exp)}`, DAYS * 86400); send(res, { ok: 1 });
+}
+const setCookie = (req, res, v, age) => res.setHeader("Set-Cookie", `lh=${v}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${req.headers["x-forwarded-proto"] === "https" ? "; Secure" : ""}`);
 const html = (res, f) => { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache" }); res.end(fs.readFileSync(path.join(__dirname, f))); };
-const consent = require("./consent")({ teacherOk, normCode, cls, push, ev, esc, body, send, html });
+const consent = require("./consent")({ teacherAuth, normCode, cls, push, ev, esc, body, send, html });
 
 http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x");
   if (req.method === "OPTIONS") return send(res, {});
+  if (u.pathname === "/api/login" && req.method === "POST") return login(req, res);
+  if (u.pathname === "/api/logout" && req.method === "POST") { setCookie(req, res, "", 0); return send(res, { ok: 1 }); }
   if (await consent(req, res, u)) return;
   if (u.pathname === "/") { res.writeHead(302, { Location: "/teacher" }); return res.end(); }
   if (u.pathname === "/ui.css") { res.writeHead(200, { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(path.join(__dirname, "ui.css"))); }
   const font = /^\/fonts\/((?:latin|vietnamese)-(?:400|600|700)\.woff2)$/.exec(u.pathname);
   if (font) { res.writeHead(200, { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=31536000, immutable" }); return res.end(fs.readFileSync(path.join(__dirname, "fonts", font[1]))); }
+  if (u.pathname === "/nen.webp") { const f = path.join(__dirname, "nen.webp"); if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); } res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "public, max-age=86400" }); return res.end(fs.readFileSync(f)); }
   if (u.pathname === "/teacher") return html(res, "dashboard.html");
   // Cách vào lớp cũ (ghi tên trên trang web, tiện ích 1.0) đã bỏ: mỗi lần vào lại sinh thêm một học sinh.
   if (u.pathname === "/api/join" || u.pathname === "/api/hb") return send(res, { error: "Cách vào lớp này đã bỏ. Em mở link mới cô gửi nhé." }, 410);
@@ -46,7 +61,7 @@ http.createServer(async (req, res) => {
   if (u.pathname === "/api/frame" || u.pathname === "/api/shot") return send(res, { error: "Không nhận ảnh qua đường này" }, 410);
   // --- phía giáo viên ---
   if (u.pathname.startsWith("/api/t/")) {
-    if (!teacherOk(u.searchParams.get("key"))) return send(res, { error: "sai khoá" }, 401);
+    if (!teacherAuth(req)) return send(res, { error: "Cô cần đăng nhập lại" }, 401);
     const c = cls(normCode(u.searchParams.get("code")));
     if (u.pathname === "/api/t/stream") { res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" }); c.sse.add(res); req.on("close", () => c.sse.delete(res)); return res.write("data: " + JSON.stringify(pub(c)) + "\n\n"); }
     const b = await body(req);

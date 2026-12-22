@@ -15,7 +15,7 @@ const filled = JSON.parse(JSON.stringify({ guardian: terms.guardian, student: te
 const CONTENT_ID = sha(VERSION + JSON.stringify(filled));
 const termsFor = (who, name) => ({ version: VERSION, contentId: CONTENT_ID, ...JSON.parse(JSON.stringify(filled[who]).replaceAll("[tên em]", JSON.stringify(name).slice(1, -1))) });
 
-module.exports = ({ teacherOk, normCode, cls, push, ev, esc, body, send, html }) => {
+module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html }) => {
   const SECRET = env.CONSENT_SECRET || "";
   const mac = s => crypto.createHmac("sha256", SECRET).update(s).digest("hex");
   const missing = [["DATABASE_URL", env.DATABASE_URL], ["CONSENT_SECRET", SECRET.length >= 16], ["TEACHER_NAME", env.TEACHER_NAME], ["TEACHER_CONTACT", env.TEACHER_CONTACT]].filter(x => !x[1]).map(x => x[0]);
@@ -350,10 +350,7 @@ module.exports = ({ teacherOk, normCode, cls, push, ev, esc, body, send, html })
     if (!r) { send(res, { error: "not found" }, 404); return true; }
     try {
       const teacher = u.pathname.startsWith("/api/c/");
-      if (teacher) {
-        const k = "key:" + who(req); if (limited(k, 20)) throw new Stop(429, "Nhập sai mật khẩu nhiều lần. Đợi 10 phút.");
-        if (!teacherOk(decodeURIComponent(req.headers["x-teacher-key"] || ""))) { miss(k); throw new Stop(401, "Sai mật khẩu của cô"); }
-      }
+      if (teacher && !teacherAuth(req)) throw new Stop(401, "Cô cần đăng nhập lại");
       if (!pool) throw new Stop(503, teacher ? "Chưa cấu hình: " + missing.join(", ") : "Hệ thống xác nhận chưa sẵn sàng");
       const b = req.method === "POST" ? (await body(req)) || {} : {};
       await init();
