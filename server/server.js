@@ -34,6 +34,7 @@ http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x");
   if (req.method === "OPTIONS") return send(res, {});
   if (await consent(req, res, u)) return;
+  if (u.pathname === "/") { res.writeHead(302, { Location: "/teacher" }); return res.end(); }
   if (u.pathname === "/teacher") return html(res, "dashboard.html");
   if (u.pathname === "/api/join" && req.method === "POST") {
     const b = await body(req); const code = normCode(b.code); if (!code || !b.name) return send(res, { error: "thiếu dữ liệu" }, 400);
