@@ -16,10 +16,10 @@ function pub(c) {
   const now = Date.now();
   return { allow: c.allow, block: c.block, events: c.events.slice(0, 80),
     students: Object.values(c.students).map(s => ({ id: s.id, name: s.name, title: s.title, host: s.host, windows: s.windows, meetOpen: s.meetOpen,
-      st: now - s.seen > 20000 ? "idle" : s.st, viol: s.viol, mode: s.mode || "ext", frameAt: 0, shots: s.shots || 0, noCapture: !!s.noCapture, note: s.note || "" })) };
+      st: now - s.seen > 20000 ? "idle" : s.st, at: s.at || 0, viol: s.viol, mode: s.mode || "ext", frameAt: 0, shots: s.shots || 0, noCapture: !!s.noCapture, note: s.note || "" })) };
 }
 function push(c) { const d = "data: " + JSON.stringify(pub(c)) + "\n\n"; c.sse.forEach(r => r.write(d)); }
-function ev(c, text, bad) { c.events.unshift({ at: Date.now(), text, bad: !!bad }); c.events.length = Math.min(c.events.length, 300); }
+function ev(c, text, bad) { c.events.unshift({ at: Date.now(), text, bad: +bad || 0 }); /* 1: cần chú ý, 2: mất kết nối, rút đồng ý */ c.events.length = Math.min(c.events.length, 300); }
 const body = req => new Promise(ok => { let b = ""; req.on("data", d => { b += d; if (b.length > 3e6) req.destroy(); }); req.on("end", () => { try { ok(JSON.parse(b || "{}")) } catch { ok({}) } }); });
 const send = (res, o, code = 200) => { res.writeHead(code, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Authorization" }); res.end(JSON.stringify(o)); };
 const normCode = s => { const m = /[a-z]{3}-[a-z]{4}-[a-z]{3}/i.exec(String(s || "")); return (m ? m[0] : String(s || "").trim()).toLowerCase().slice(0, 60); };
@@ -30,6 +30,13 @@ const auth = require("./auth")({ KEY, body, send,
   onRemove: id => Object.values(classes).forEach(c => c.sse.forEach(r => { if (r.uid === id) r.end(); })) }), teacherAuth = req => auth.who(req).catch(() => null); // gỡ tài khoản: cắt luôn trang đang mở
 const consent = require("./consent")({ teacherAuth, normCode, cls, push, ev, esc, body, send, html });
 
+// Quá 20 giây không có tín hiệu: báo mất kết nối ngay, không đợi em khác gửi tin. Hết buổi thì chỉ đổi trạng thái, không ghi nhật ký.
+setInterval(() => Object.values(classes).forEach(c => {
+  let moved = false;
+  for (const s of Object.values(c.students)) { const lost = Date.now() - s.seen > 20000; if (lost === !!s.lost) continue; s.lost = lost; moved = true; if (c.on && s.st !== "wait") ev(c, `<b>${esc(clean(s.name))}</b> ${lost ? "mất kết nối" : "kết nối lại"}`, lost ? 2 : 0); }
+  if (moved) push(c);
+}), 3000).unref();
+
 http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x");
   if (req.method === "OPTIONS") return send(res, {});
@@ -39,7 +46,7 @@ http.createServer(async (req, res) => {
   if (u.pathname === "/ui.css" || u.pathname === "/ui.js") { res.writeHead(200, { "Content-Type": (u.pathname === "/ui.js" ? "text/javascript" : "text/css") + "; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(path.join(__dirname, u.pathname))); }
   const font = /^\/fonts\/((?:nunito-latin|nunito-vietnamese|(?:latin|vietnamese)-(?:400|600|700))\.woff2)$/.exec(u.pathname);
   if (font) { res.writeHead(200, { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=31536000, immutable" }); return res.end(fs.readFileSync(path.join(__dirname, "fonts", font[1]))); }
-  if (u.pathname === "/nen.webp") { const f = path.join(__dirname, "nen.webp"); if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); } res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "public, max-age=86400" }); return res.end(fs.readFileSync(f)); }
+  if (u.pathname === "/nen.webp" || u.pathname === "/tho.webp") { const f = path.join(__dirname, u.pathname); if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); } res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "public, max-age=86400" }); return res.end(fs.readFileSync(f)); }
   if (u.pathname === "/teacher" || u.pathname === "/dat-lai") return html(res, "dashboard.html");
   // Cách vào lớp cũ (ghi tên trên trang web, tiện ích 1.0) đã bỏ: mỗi lần vào lại sinh thêm một học sinh.
   if (u.pathname === "/api/join" || u.pathname === "/api/hb") return send(res, { error: "Cách vào lớp này đã bỏ. Em mở link mới cô gửi nhé." }, 410);

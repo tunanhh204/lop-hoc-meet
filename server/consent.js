@@ -122,7 +122,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
     });
     forget(sid);
     const s = live.get(sid);
-    if (s) { ev(s.c, `<b>${esc(label(s.s.name))}</b>: đã rút lại đồng ý, ngừng chụp`, true); if (purposes.includes("study")) { delete s.c.students[sid]; live.delete(sid); } push(s.c); }
+    if (s) { ev(s.c, `<b>${esc(label(s.s.name))}</b>: đã rút lại đồng ý, ngừng chụp`, 2); if (purposes.includes("study")) { delete s.c.students[sid]; live.delete(sid); } push(s.c); }
     return { ok: 1, deletedImages: n };
   }
 
@@ -217,15 +217,15 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
       if (!a || a.rid !== d.request_id || Date.now() - a.at > 30000) { const { rq, e } = await stateOf(d); a = { rid: rq.id, at: Date.now(), study: e.allowed.study, capture: e.allowed.capture, pending: !e.stale && !e.withdrawn.study && e.student.study === "granted" && !e.guardian.study }; cache.set(d.student_id, a); }
       if (!a.study && !a.pending) throw new Stop(403, "Chưa đủ đồng ý để ghi nhận trạng thái học", { stop: true });
       const ses = await session(q, code); if (!ses) return { session: null };
-      const c = cls(code), meet = ["visible", "unfocused", "hidden", "closed"].includes(b.meet) ? b.meet : "closed", away = Math.max(0, Math.min(86400, b.away | 0)), sharing = b.sharing === true;
+      const c = cls(code); c.on = true; const meet = ["visible", "unfocused", "hidden", "closed"].includes(b.meet) ? b.meet : "closed", away = Math.max(0, Math.min(86400, b.away | 0)), sharing = b.sharing === true;
       let s = c.students[d.student_id];
       if (a.pending) { // chưa duyệt: chỉ cho cô biết có em đang chờ, không ghi nhận trạng thái học
-        const first = !s; s = c.students[d.student_id] ||= { id: d.student_id, name: d.name, title: "", host: "", st: "wait", viol: 0, reminder: null, mode: "ext" };
+        const first = !s; s = c.students[d.student_id] ||= { id: d.student_id, name: d.name, title: "", host: "", st: "wait", viol: 0, reminder: null, mode: "ext", at: Date.now() };
         s.st = "wait"; s.note = ""; s.name = d.name; s.seen = Date.now(); live.set(d.student_id, { s, c, code, meet: "visible", sharing: false }); if (first) push(c);
         return { session: ses.id, pending: true, name: d.name };
       }
       if (s && s.st === "wait") { delete c.students[d.student_id]; s = null; }
-      if (!s) { s = c.students[d.student_id] = { id: d.student_id, name: d.name, title: "", host: "", windows: 1, meetOpen: true, st: "learn", viol: 0, seen: 0, shot: null, reminder: null, capture: false, mode: "ext" }; ev(c, `<b>${esc(label(d.name))}</b> vào lớp`); }
+      if (!s) { s = c.students[d.student_id] = { id: d.student_id, name: d.name, title: "", host: "", windows: 1, meetOpen: true, st: "learn", viol: 0, seen: Date.now(), at: Date.now(), shot: null, reminder: null, capture: false, mode: "ext" }; ev(c, `<b>${esc(label(d.name))}</b> vào lớp`); }
       const prev = s.st, prevNote = s.note || "";
       const limit = meet === "unfocused" ? ses.away_seconds * 2 : ses.away_seconds;
       s.note = b.stopped ? "Đã bấm Dừng ngay" : meet === "closed" ? "Không mở phòng Meet" : meet !== "visible" && away >= limit ? "Rời Meet " + away + " giây" : a.capture && !sharing ? "Chưa chia sẻ toàn màn hình" : "";
@@ -301,7 +301,11 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
     "GET /api/c/images": async ({ u }) => ({ images: await q("SELECT id,at,away_seconds,expires_at FROM evidence_images WHERE student_id=$1 AND expires_at>now() ORDER BY at DESC", [u.searchParams.get("id")]) }),
     "GET /api/c/image": async ({ u }) => { const [i] = await q("SELECT jpeg FROM evidence_images WHERE id=$1 AND expires_at>now()", [u.searchParams.get("id")]); if (!i) throw new Stop(404, "Ảnh đã bị xoá"); return { raw: i.jpeg, type: "image/jpeg" }; },
     "POST /api/c/image-delete": async ({ b }) => { await q("DELETE FROM evidence_images WHERE id=$1", [b.id]); return { ok: 1 }; },
-    "GET /api/c/session": async ({ u }) => ({ session: (await session(q, normCode(u.searchParams.get("code")))) || null }),
+    "GET /api/c/session": async ({ u }) => { const code = normCode(u.searchParams.get("code")); return { session: (await session(q, code)) || null, name: ((await q("SELECT name FROM class_names WHERE code=$1", [code]))[0] || {}).name || "" }; },
+    "POST /api/c/class-name": async ({ b }) => {
+      const code = normCode(b.code), name = String(b.name || "").replace(/\s+/g, " ").trim().slice(0, 40); if (!/^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(code)) throw new Stop(400, "Cô nhập mã phòng Meet trước nhé");
+      if (name) await q("INSERT INTO class_names(code,name) VALUES($1,$2) ON CONFLICT (code) DO UPDATE SET name=$2", [code, name]); else await q("DELETE FROM class_names WHERE code=$1", [code]); return { name };
+    },
     "POST /api/c/session": async ({ b }) => {
       const code = normCode(b.code); if (!/^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(code)) throw new Stop(400, "Mã phòng Meet chưa đúng");
       const away = Math.max(15, Math.min(600, b.away | 0 || 30));
@@ -311,7 +315,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
         if (b.action === "start") await t("INSERT INTO class_sessions(id,code,away_seconds) VALUES($1,$2,$3) ON CONFLICT (code) WHERE ended_at IS NULL DO NOTHING", [rnd(6), code, away]);
         if (b.action === "update") await t("UPDATE class_sessions SET away_seconds=$2, paused=$3 WHERE code=$1 AND ended_at IS NULL", [code, away, b.paused === true]);
       });
-      const c = cls(code); if (b.action === "start") for (const [i, s] of Object.entries(c.students)) if (Date.now() - s.seen > 60000) delete c.students[i];
+      const c = cls(code); if (b.action === "start") c.on = true; if (b.action === "end") c.on = false; if (b.action === "start") for (const [i, s] of Object.entries(c.students)) if (Date.now() - s.seen > 60000) delete c.students[i];
       ev(c, { start: "Cô bắt đầu buổi học", end: "Cô kết thúc buổi học", update: b.paused ? "Cô tạm ngưng chụp" : "Cô cập nhật buổi học" }[b.action] || "Cập nhật"); push(c);
       return { session: (await session(q, code)) || null };
     },

@@ -21,9 +21,10 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
   const load = () => users ? Promise.resolve() : loading ||= (async () => {
     await tx(async c => {
       await c.query("SELECT pg_advisory_xact_lock(724501)");
-      await c.query(`CREATE TABLE IF NOT EXISTS admin_users (id serial PRIMARY KEY, email text NOT NULL UNIQUE, salt text, hash text, google_sub text UNIQUE, avatar text, google_avatar text, ver text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+      await c.query(`CREATE TABLE IF NOT EXISTS admin_users (id serial PRIMARY KEY, email text NOT NULL UNIQUE, salt text, hash text, google_sub text UNIQUE, avatar text, google_avatar text, ver text NOT NULL, name text, created_at timestamptz NOT NULL DEFAULT now());
         CREATE TABLE IF NOT EXISTS admin_codes (code_hash text PRIMARY KEY, expires_at timestamptz, used_at timestamptz);
         CREATE TABLE IF NOT EXISTS admin_resets (token_hash text PRIMARY KEY, expires_at timestamptz NOT NULL, used_at timestamptz);
+        ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS name text;
         ALTER TABLE admin_resets ADD COLUMN IF NOT EXISTS email text, ADD COLUMN IF NOT EXISTS code_hash text`);
       // Bản cũ chỉ có một tài khoản trong bảng admin_password: chép sang một lần, giữ mật khẩu, Google và ảnh.
       if ((await c.query("SELECT to_regclass('admin_password') t")).rows[0].t) {
@@ -75,12 +76,13 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
   const GID = env.GOOGLE_CLIENT_ID || "", GSEC = env.GOOGLE_CLIENT_SECRET || "", googleReady = !!(GID && GSEC && pool && SECRET), callback = base + "/api/google/callback";
   const seal = o => { const d = Buffer.from(JSON.stringify({ ...o, exp: Date.now() + 9e5 })).toString("base64url"); return d + "." + crypto.createHmac("sha256", SECRET + "|" + KEY).update("google:" + d).digest("hex"); };
   const unseal = v => { const [d, h] = String(v).split("."); if (!d || !h || !same(h, crypto.createHmac("sha256", SECRET + "|" + KEY).update("google:" + d).digest("hex"))) return null; const o = JSON.parse(Buffer.from(d, "base64url")); return o.exp > Date.now() ? o : null; };
+  const nick = v => String(v || "").replace(/\s+/g, " ").trim().slice(0, 40);
   async function claims(code) {
     const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code, client_id: GID, client_secret: GSEC, redirect_uri: callback, grant_type: "authorization_code" }).toString() });
     if (!r.ok) throw new Error("Google trả về " + r.status + " " + (await r.text()).slice(0, 200));
     const c = JSON.parse(Buffer.from(String((await r.json()).id_token).split(".")[1], "base64url"));
     if (!["https://accounts.google.com", "accounts.google.com"].includes(c.iss) || c.aud !== GID || !(c.exp * 1000 > Date.now()) || !c.sub || !c.email || String(c.email_verified) !== "true") throw new Error("Thông tin Google trả về không hợp lệ");
-    return { sub: String(c.sub), email: String(c.email).toLowerCase(), hd: !!c.hd, pic: String(c.picture || "") };
+    return { sub: String(c.sub), email: String(c.email).toLowerCase(), hd: !!c.hd, name: nick(c.name), pic: String(c.picture || "") };
   }
   // Chép ảnh về máy chủ (chỉ từ kho ảnh của Google) để trang của cô không phải tải từ nơi khác.
   async function photo(pic) {
@@ -102,7 +104,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
       const s = readCookie(req, "gs"), code = u.searchParams.get("code"); cookie(req, res, "gs", "", 0, "Lax");
       if (!googleReady || !code || s.length !== 49 || !same(s.slice(0, 48), u.searchParams.get("state") || "")) return go(u.searchParams.get("error") ? "" : "#g=loi");
       await load(); const g = await claims(code), keep = s[48] === "1", x = mine(g);
-      if (x) { const p = await photo(g.pic); await pool.query("UPDATE admin_users SET google_sub=$2, google_avatar=COALESCE($3,google_avatar) WHERE id=$1", [x.id, g.sub, p]); x.google_sub = g.sub; session(req, res, x, keep); return go(""); }
+      if (x) { const p = await photo(g.pic); await pool.query("UPDATE admin_users SET google_sub=$2, google_avatar=COALESCE($3,google_avatar), name=COALESCE(name,$4) WHERE id=$1", [x.id, g.sub, p, g.name || null]); x.google_sub = g.sub; session(req, res, x, keep); return go(""); }
       cookie(req, res, "ga", seal({ ...g, keep }), 900); go("#g=ma");
     }
   };
@@ -114,7 +116,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
       await load(); const h = codeHash(b.code || ""); if (!await codeOk(h)) { add(fails, ip, "all"); return send(res, { error: BAD_CODE }, 401); }
       if (byEmail(g.email) || mine(g)) return send(res, { error: "Email này đã có tài khoản. Cô đăng nhập bằng mật khẩu nhé." }, 409);
       if (users.size >= MAX_USERS) return send(res, { error: `Đã đủ ${MAX_USERS} tài khoản. Gỡ bớt rồi thử lại.` }, 409);
-      const p = await photo(g.pic), id = await tx(async c => await useCode(c, h) && (await c.query("INSERT INTO admin_users(email,google_sub,google_avatar,ver) VALUES($1,$2,$3,$4) RETURNING id", [g.email, g.sub, p, crypto.randomBytes(16).toString("hex")])).rows[0].id);
+      const p = await photo(g.pic), id = await tx(async c => await useCode(c, h) && (await c.query("INSERT INTO admin_users(email,google_sub,google_avatar,ver,name) VALUES($1,$2,$3,$4,$5) RETURNING id", [g.email, g.sub, p, crypto.randomBytes(16).toString("hex"), g.name || null])).rows[0].id);
       if (!id) return send(res, { error: BAD_CODE }, 401);
       await refresh(); cookie(req, res, "ga", "", 0); session(req, res, users.get(id), g.keep); send(res, { ok: 1 });
     },
@@ -127,9 +129,10 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
     async "/api/logout"(req, res) { cookie(req, res, "lh", "", 0); send(res, { ok: 1 }); },
     async "/api/me"(req, res) {
       const u = await who(req); if (!u) return send(res, { error: "Cô cần đăng nhập lại" }, 401);
-      const a = (u.id && (await pool.query("SELECT avatar, google_avatar FROM admin_users WHERE id=$1", [u.id])).rows[0]) || {};
-      send(res, { email: u.email, avatar: a.avatar || a.google_avatar || "", own: !!a.avatar });
+      const a = (u.id && (await pool.query("SELECT name, avatar, google_avatar FROM admin_users WHERE id=$1", [u.id])).rows[0]) || {};
+      send(res, { email: u.email, name: a.name || "", avatar: a.avatar || a.google_avatar || "", own: !!a.avatar });
     },
+    async "/api/profile"(req, res, b) { const u = await member(req, res); if (!u) return; const name = nick(b.name); await pool.query("UPDATE admin_users SET name=$2 WHERE id=$1", [u.id, name || null]); send(res, { ok: 1, name }); },
     async "/api/avatar"(req, res, b) { // img rỗng: bỏ ảnh tự chọn, về ảnh Google hoặc chữ cái đầu
       const u = await member(req, res); if (!u) return;
       const img = String(b.img || ""); if (img && (img.length > 1e5 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(img))) return send(res, { error: "Ảnh chưa đúng. Cô chọn ảnh JPG hoặc PNG nhé." }, 400);

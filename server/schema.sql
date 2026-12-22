@@ -55,3 +55,4 @@ ALTER TABLE consent_requests ALTER COLUMN guardian_id DROP NOT NULL;
 ALTER TABLE consent_records ALTER COLUMN guardian_id DROP NOT NULL;
 ALTER TABLE consent_records DROP CONSTRAINT IF EXISTS consent_records_actor_check;
 ALTER TABLE consent_records ADD CONSTRAINT consent_records_actor_check CHECK (actor IN ('guardian','student','teacher_for_guardian','teacher_attest'));
+CREATE TABLE IF NOT EXISTS class_names (code text PRIMARY KEY, name text NOT NULL);
