@@ -36,5 +36,5 @@ Bản sao lưu do nhà cung cấp database giữ. Ảnh đã xoá có thể còn
 `TEST_DATABASE_URL=postgres://... npm test` – chỉ dùng database trống để thử.
 
 ## Tài khoản của cô
-- **Lần đầu:** ở trang đăng nhập bấm "Tạo tài khoản", nhập email và mã thiết lập (giá trị `TEACHER_KEY`), rồi đặt mật khẩu. Chưa cài gửi email thì được đặt mật khẩu ngay. Trước khi tạo, vẫn đăng nhập được bằng `cogiao` và `TEACHER_KEY`.
+- **Lần đầu:** ở trang đăng nhập bấm "Mã kích hoạt", nhập email và mã kích hoạt (giá trị `TEACHER_KEY`), rồi đặt mật khẩu. Chưa cài gửi email thì được đặt mật khẩu ngay. Trước khi tạo, vẫn đăng nhập được bằng `cogiao` và `TEACHER_KEY`.
 - **Quên mật khẩu:** cần `BREVO_API_KEY` và `MAIL_FROM`. Mất cả email: đổi `TEACHER_KEY` trên Render, đăng nhập bằng email cũ và giá trị mới.

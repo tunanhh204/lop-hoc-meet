@@ -25,7 +25,7 @@ test("Link quá 30 phút và link cũ khi đã xin link mới đều hết dùng
 test("Xin nhiều lần bị chặn; dịch vụ thư lỗi thì máy chủ không sập", async () => { mailCode = 500; for (let i = 0; i < 5; i++) await post("/api/forgot", { email: "x" }, { "x-forwarded-for": "2.0.0.4" }); assert.equal((await post("/api/forgot", { email: "x" }, { "x-forwarded-for": "2.0.0.4" })).s, 429); assert.equal((await forgot(EMAIL, "2.0.0.5")).s, 200); await wait(200); assert.equal((await login("sai", "3.3.3.3")).s, 401); });
 test("Đổi TEACHER_KEY trên Render là lối vào dự phòng", async () => { await stop(); await start("khoa-goc-2"); assert.equal((await login("khoa-goc-2")).s, 200); });
 
-test("Lần đầu chưa có tài khoản: phải có mã thiết lập, email lấy từ thư, sau đó người khác không chiếm được", async () => {
+test("Lần đầu chưa có tài khoản: phải có mã kích hoạt, email lấy từ thư, sau đó người khác không chiếm được", async () => {
   await stop(); await db.query("DROP TABLE admin_password, admin_resets"); mailCode = 201; await start("khoa-goc-3", {}); const F = (b, ip) => post("/api/forgot", b, { "x-forwarded-for": ip }), M = "co.moi@example.com";
   assert.equal((await post("/api/auth-state", {})).d.setup, true); const n = inbox.length;
   assert.equal((await F({ email: "ke-gian@example.com" }, "4.0.0.1")).s, 401); assert.equal((await F({ email: "ke-gian@example.com", code: "doan mo" }, "4.0.0.1")).s, 401); assert.equal((await F({ email: "khong-phai-email", code: "khoa-goc-3" }, "4.0.0.1")).s, 400); assert.equal(inbox.length, n);
@@ -36,7 +36,7 @@ test("Lần đầu chưa có tài khoản: phải có mã thiết lập, email l
   await F({ email: M }, "4.0.0.4"); await wait(200); assert.equal(inbox.at(-1).to[0].email, M); assert.equal(inbox.length, k + 1);
   await stop(); await start("khoa-goc-4", {}); assert.equal((await L(M, "khoa-goc-4")).s, 200);
 });
-test("Lần đầu khi chưa cài gửi thư: có mã thiết lập thì đặt mật khẩu ngay", async () => {
+test("Lần đầu khi chưa cài gửi thư: có mã kích hoạt thì đặt mật khẩu ngay", async () => {
   await stop(); await db.query("DROP TABLE admin_password, admin_resets"); await start("khoa-goc-5", { BREVO_API_KEY: "" });
   assert.equal((await post("/api/forgot", { email: "a@b.vn", code: "sai" })).s, 401); const r = await post("/api/forgot", { email: "a@b.vn", code: "khoa-goc-5" }); assert.match(r.d.token, /^[0-9a-f]{64}$/);
   assert.equal((await post("/api/reset", { token: r.d.token, pass: "mat khau dau tien" })).s, 200); assert.equal((await post("/api/login", { user: "a@b.vn", pass: "mat khau dau tien" })).s, 200); assert.equal((await post("/api/forgot", { email: "a@b.vn" })).s, 503);

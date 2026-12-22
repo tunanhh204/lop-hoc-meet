@@ -1,5 +1,5 @@
-// Tài khoản của cô. Lần đầu: bấm Quên mật khẩu, nhập email + mã thiết lập (TEACHER_KEY), đặt mật khẩu; email và mật khẩu (dạng băm) lưu trong database.
-// Bắt buộc có mã thiết lập vì trang này công khai: không có nó thì người lạ bấm trước sẽ chiếm được tài khoản.
+// Tài khoản của cô. Lần đầu: bấm Quên mật khẩu, nhập email + mã kích hoạt (TEACHER_KEY), đặt mật khẩu; email và mật khẩu (dạng băm) lưu trong database.
+// Bắt buộc có mã kích hoạt vì trang này công khai: không có nó thì người lạ bấm trước sẽ chiếm được tài khoản.
 const crypto = require("crypto"), { promisify } = require("util"), scrypt = promisify(crypto.scrypt), env = process.env;
 const sha = s => crypto.createHash("sha256").update(String(s)).digest("hex");
 const same = (a, b) => crypto.timingSafeEqual(Buffer.from(sha(a)), Buffer.from(sha(b)));
@@ -47,18 +47,18 @@ module.exports = ({ KEY, body, send }) => {
       setCookie(req, res, `${exp}.${sign(exp)}`, keep ? DAYS * 86400 : null); send(res, { ok: 1 });
     },
     async "/api/logout"(req, res) { setCookie(req, res, "", 0); send(res, { ok: 1 }); },
-    async "/api/auth-state"(req, res) { await load(); send(res, { setup: needSetup() }); },
+    async "/api/auth-state"(req, res) { await load(); send(res, { setup: needSetup(), mail: mailReady }); },
     async "/api/forgot"(req, res, b) {
       await load(); const ip = ipOf(req), email = String(b.email || "").trim().toLowerCase(), setup = needSetup();
       if (setup) {
         if (over(fails, ip, 10) || over(fails, "all", 200)) return send(res, { error: "Nhập sai nhiều lần. Cô đợi 10 phút rồi thử lại." }, 429);
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) return send(res, { error: "Email chưa đúng" }, 400);
-        if (!await check(String(b.code || ""))) { add(fails, ip, "all"); return send(res, { error: "Mã thiết lập chưa đúng" }, 401); }
+        if (!await check(String(b.code || ""))) { add(fails, ip, "all"); return send(res, { error: "Mã kích hoạt chưa đúng" }, 401); }
       } else if (!mailReady) return send(res, { error: "Phần mềm chưa cài gửi email. Cô nhắn người quản trị để được cấp mật khẩu mới nhé." }, 503);
       if (over(asks, ip, 5) || over(asks, "all", 20)) return send(res, { error: "Cô đã yêu cầu nhiều lần. Đợi 1 giờ rồi thử lại nhé." }, 429);
       add(asks, ip, "all");
       const make = async () => { const token = crypto.randomBytes(32).toString("hex"); await pool.query("DELETE FROM admin_resets"); await pool.query("INSERT INTO admin_resets(token_hash,email,expires_at) VALUES($1,$2,now()+make_interval(mins => $3))", [sha(token), email, RESET_MIN]); return token; };
-      if (setup && !mailReady) return send(res, { ok: 1, token: await make() }); // đã có mã thiết lập: chưa cài gửi thư thì cho đặt mật khẩu ngay
+      if (setup && !mailReady) return send(res, { ok: 1, token: await make() }); // đã có mã kích hoạt: chưa cài gửi thư thì cho đặt mật khẩu ngay
       const letter = async () => mail(email, setup ? "Tạo tài khoản Lớp học Meet" : "Đặt lại mật khẩu Lớp học Meet", `<p>Chào cô,</p><p>Cô bấm nút dưới đây để đặt mật khẩu${setup ? "" : " mới"}. Link dùng một lần và hết hạn sau ${RESET_MIN} phút.</p><p><a href="${base}/dat-lai#${await make()}" style="display:inline-block;background:#f9929c;color:#5a261c;font-weight:bold;text-decoration:none;padding:12px 24px;border-radius:10px">Đặt mật khẩu</a></p><p>Nếu cô không yêu cầu, cô bỏ qua thư này. Mật khẩu cũ vẫn dùng được.</p>`);
       if (setup) { try { await letter(); } catch (e) { console.error("Không gửi được email tạo tài khoản:", e.message); return send(res, { error: "Chưa gửi được thư. Người quản trị kiểm tra lại dịch vụ gửi email nhé." }, 502); } }
       // Đã có tài khoản: luôn trả lời giống nhau để người lạ không dò được email của cô.
