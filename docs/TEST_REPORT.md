@@ -1,15 +1,16 @@
 # Báo cáo kiểm thử 3.0
 
-Ngày 25/12/2026. Môi trường: Linux, Chrome for Testing 159, Node 22, PostgreSQL 16.
+Ngày 25/12/2026. Môi trường: Linux, Chrome for Testing 159, Brave 1.102.72 (nhân Chromium 160), Node 22, PostgreSQL 16.
 
 ## Đọc trước
 
-**Chưa có trường hợp nào của bản 3.0 được thử trong một cuộc gọi Google Meet thật.** Môi trường thử không có tài khoản Google, nên trang Meet là trang giả lập. Extension, Chrome, máy chủ và database trong bài thử đều là thật. Cũng chưa thử trên Windows và macOS. Cô nên thử với một hai máy trước khi dùng cho cả lớp, theo các bước ở [HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md#thử-trước-với-một-máy).
+**Chưa có trường hợp nào của bản 3.0 được thử trong một cuộc gọi Google Meet thật.** Môi trường thử không có tài khoản Google, nên trang Meet là trang giả lập. Extension, trình duyệt, máy chủ và database trong bài thử đều là thật. Cũng chưa thử trên Windows và macOS, và **chưa chạy extension trên Cốc Cốc, Edge, Opera** vì ba trình duyệt này không tải về được trong môi trường thử. Cô nên thử với một hai máy trước khi dùng cho cả lớp, theo các bước ở [HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md#thử-trước-với-một-máy).
 
 | Nhãn | Nghĩa |
 | --- | --- |
 | **Chrome** | Tự động, extension thật chạy trên Chrome thật, bấm phím và chuột thật. Trang Meet giả lập |
-| **Trang** | Tự động, trang của cô mở trên Chrome thật |
+| **Trang** | Tự động, trang web mở trên Chrome thật |
+| **Giả dạng** | Tự động, Chrome thật khai tên trình duyệt khác. Chỉ chứng minh trang web chỉ đúng cách làm |
 | **API** | Tự động, máy chủ và PostgreSQL thật, bài thử đóng vai extension |
 | **Mock** | Điều kiện chưa có thật nên được giả lập |
 | **Chưa** | Chưa kiểm thử vì thiếu môi trường |
@@ -19,15 +20,45 @@ Ngày 25/12/2026. Môi trường: Linux, Chrome for Testing 159, Node 22, Postgr
 
 | Bộ thử | Kết quả |
 | --- | --- |
-| Hàm lõi (`unit`) | 8/8 |
+| Hàm lõi (`unit`) | 10/10 |
 | Tài khoản, phân quyền (`auth`) | 12/12 |
-| Đồng ý, chụp ảnh, dữ liệu cũ (`consent`) | 27/27 |
+| Đồng ý, chụp ảnh, dữ liệu cũ, nối lại em cũ (`consent`) | 30/30 |
 | Tập trung, website, nghỉ, phiên bản, quyền gỡ (`focus`) | 27/27 |
 | Diễn tập nâng cấp và lùi bản (`upgrade`) | 6/6 |
 | Trang của cô và admin (`ui`) | 15/15 |
+| Trang vào lớp trên từng trình duyệt, giả dạng (`browser`) | 12/12 |
 | Extension trên Chrome (`e2e`) | 24/24 |
 | Cập nhật extension trên Chrome (`e2e-update`) | 7/7 |
-| Nâng từ extension 2.4 thật (`e2e-24`) | 3/3 |
+| Extension 2.4 thật trên trang web mới (`e2e-24`) | 3/3 |
+| Cài và nâng bản bằng kéo thả, chuột thật (`e2e-keo`) | 5/5 |
+| Tab trống của Edge, giả dạng (`e2e-edge`) | 2/2 |
+| **Tổng** | **153/153** |
+
+## Trình duyệt
+
+| Trình duyệt | Trang chỉ đúng cách cài | Cài bằng kéo thả | Chế độ tập trung, chụp, cập nhật |
+| --- | --- | --- | --- |
+| Chrome | Đạt | Đạt, **Chrome** thật | Đạt, **Chrome** thật |
+| Brave | Đạt | Đạt, **Brave** thật | Đạt, **Brave** thật: 39/39 bài của các bộ `e2e`, `e2e-update`, `e2e-24`, `e2e-keo` |
+| Cốc Cốc | Đạt, **Giả dạng** | **Chưa** | **Chưa** |
+| Edge | Đạt, **Giả dạng** | **Chưa**. Tài liệu của Microsoft chỉ nói cách chọn thư mục đã giải nén, nên trang mở sẵn cả cách này | Tab trống: **Giả dạng**. Còn lại: **Chưa** |
+| Opera | Đạt, **Giả dạng** | **Chưa**, trang mở sẵn cả hai cách | **Chưa** |
+| Firefox, Safari, điện thoại, iPad, bản cũ hơn 116 | Đạt, **Giả dạng**: chỉ em đổi trình duyệt | Không hỗ trợ | Không hỗ trợ |
+
+Nút **Mở bằng Microsoft Edge** trên Windows dùng địa chỉ `microsoft-edge:`. Chưa bấm thử trên Windows thật.
+
+## Kéo thả
+
+Trình duyệt mở như người dùng tự mở, chuột thật kéo đúng file vừa tải từ danh sách tải xuống thả vào trang tiện ích.
+
+| Trường hợp | Kết quả |
+| --- | --- |
+| Em mới: tải, bật công tắc, thả, đồng ý, vào Meet, cô thấy em | Đạt |
+| Xoá file đã tải rồi mở lại trình duyệt | Đạt, extension vẫn còn |
+| Bản 3 cũ hơn: thả bản mới | Đạt: thay bản cũ, không tích lại, vẫn là em cũ |
+| Bản 2.4.0 thật: tích, xoá thẻ cũ, thả bản mới | Đạt: vẫn là em cũ, không ghi thêm lần đồng ý nào |
+| Quên xoá bản 2.4.0 | Đạt: trang bắt xoá trước rồi mới cho vào |
+| Lỡ chép đè bản 2.4.0 như cách cũ | Bản cũ bị tắt, trang vào lớp mời cài bản mới, không kẹt |
 
 ## 75 trường hợp
 
@@ -97,7 +128,7 @@ Ngày 25/12/2026. Môi trường: Linux, Chrome for Testing 159, Node 22, Postgr
 | 62 | Nạp lại sau khi hết buổi | Đạt phần chờ. Tín hiệu có bản mới: giả lập | Chrome, **Mock** |
 | 63 | Chính sách phiên bản đổi realtime | Đạt | API |
 | 64 | So 1.10.0 với 1.9.0 | Đạt | Hàm lõi |
-| 65 | Load unpacked cập nhật thủ công | Đạt, cả từ bản 2.4 thật | Chrome |
+| 65 | Load unpacked cập nhật thủ công | Đạt, bằng kéo thả và bằng chép đè; cả từ bản 2.4 thật | Chrome, Brave |
 | 66 | Enterprise chờ đồng bộ phiên bản | Chỉ báo xong khi thấy đúng bản đang chạy. Enterprise thật: chưa | API, **Chưa** |
 | 67 | Cập nhật xong vào lớp tiếp | Đạt | Chrome |
 | 68 | Cập nhật không mất liên kết học sinh | Đạt | Chrome, API |
@@ -142,6 +173,9 @@ Mọi em đều nhận được lệnh, không ảnh nào lỗi. Lúc không có
 - Ảnh chụp bị bỏ lỡ khi nhịp tim đang gửi dở.
 - Buổi hết giờ khi máy chủ vừa khởi động lại thì không tự đóng.
 - Trang của cô tràn ngang trên máy tính bảng.
+- Vừa cài xong extension mà em còn đứng ở trang tiện ích thì buổi học đã chạy và bị tính là rời Meet. Nay trình duyệt tự đưa em về trang lớp.
+- Lời nhắc ghi “Toàn bộ màn hình” trong khi nút thật ở giao diện tiếng Việt là “Toàn màn hình”.
+- Mở khung hướng dẫn nổi trước khi tải thì biểu tượng tải xuống không hiện ở cửa sổ chính. Nay tải trước, mở khung sau.
 
 ## Chưa rõ nguyên nhân
 
@@ -152,6 +186,7 @@ Một lần script chụp ảnh trang của cô đứng chờ quá giờ. Chạy
 ```bash
 export TEST_DATABASE_URL=postgres://...   # database TRỐNG, chỉ để thử
 npm test && npm run test:upgrade && npm run test:ui
-TEST_PG=postgres://... npm run test:e2e    # Linux
+TEST_PG=postgres://... npm run test:e2e    # Linux. Thêm LANGUAGE=vi để thử giao diện tiếng Việt như máy học sinh
+TEST_PG=postgres://... CHROME=/opt/brave/brave npm run test:e2e    # trình duyệt khác cùng nhân
 npm run test:load
 ```

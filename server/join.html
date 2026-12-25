@@ -28,7 +28,7 @@ async function start(){
  show('<div class="wait"><span class="spin"></span><h1>Đang kiểm tra tiện ích…</h1></div>');
  const cls=post("class",{c,k}).then(x=>{lop=x},e=>({e}));
  const step=sessionStorage.getItem("lh-buoc")||""; // em đang cài hoặc cập nhật dở ở tab này
- let r=null;for(let i=0,m;!r&&(m=(present()?[5000,3000]:step==="cai"?[900]:[400,700,700,2500])[i]);i++)r=await ask("status",{c,k},m);
+ let r=null;if(browser().ok||present())for(let i=0,m;!r&&(m=(present()?[5000,3000]:step==="cai"?[900]:[400,700,700,2500])[i]);i++)r=await ask("status",{c,k},m);
  const bad=await cls;if(bad&&/Link lớp/.test(bad.e.message))return show(`<h1>Link lớp chưa đúng</h1><p>${esc(bad.e.message)}</p>`);
  if(!r||r.stale)return present()?noReply():noExt();
  if(r.net||r.error&&!r.ext)return netErr(r.net||r.error);
@@ -42,7 +42,7 @@ async function start(){
  }
  const upd=mem.get("lh-upd"),tried=!!upd&&Date.now()-upd.at<6e5,was=tried?upd.from:step.startsWith("len:")?step.slice(4):"";if(upd)mem.set("lh-upd",null);
  if(was&&was!==cur&&!v.block){sessionStorage.removeItem("lh-buoc");show(`<div class="big" style="color:var(--ok)">${ic("ok")}<h1>Đã cập nhật lên bản ${esc(cur)}</h1></div>${r.ready?"<p>Đang vào lớp…</p>":""}`);await wait(1500)}
- else if(tried&&(v.block||v.status==="UPDATE_AVAILABLE")){ask("failed",{error:"Nạp lại xong vẫn là bản "+cur},4000);return update(v,cur,r,`Tiện ích vẫn là bản ${cur}. Em kéo file vừa tải thả vào trang tiện ích rồi thử lại nhé.`)}
+ else if(tried&&(v.block||v.status==="UPDATE_AVAILABLE")){ask("failed",{error:"Nạp lại xong vẫn là bản "+cur},4000);return update(v,cur,r,`Tiện ích vẫn là bản ${cur}. Em ${old?"xoá thẻ bản cũ, rồi ":""}kéo file vừa tải thả vào trang tiện ích nhé.`)}
  if(step==="cai")sessionStorage.removeItem("lh-buoc");
  // Bản 2.x: cho em tích trước qua chính bản cũ rồi mới thay, để thay xong cô vẫn thấy đúng em đó
  const need=v.block||(v.status==="UPDATE_AVAILABLE"||old&&v.latest)&&!(lop&&lop.cfg&&lop.cfg.version===false)&&sessionStorage.getItem("lh-sau")!==v.latest;
@@ -52,13 +52,13 @@ async function start(){
 }
 // Các bước kéo thả. old: xoá bản 2.x trước; len: đang có sẵn bản 3 nên không phải bật gì.
 const where=B=>`Mở tab mới, dán địa chỉ này vào thanh địa chỉ rồi bấm Enter:<span class="copy"><code>${B.page}</code><button type="button" data-copy="${B.page}">Chép</button></span>`;
-const steps=(B,old,len)=>`<ol class="how"><li>${where(B)}</li>${old?"<li>Bấm <b>Xoá</b> ở thẻ Lớp học Meet bản cũ.</li>":len?"":`<li>Bật công tắc <b>${B.dev}</b> (Developer mode) ${B.at}. Chỉ bật lần đầu, sau này em cứ để nguyên.</li>`}<li>Bấm biểu tượng tải xuống của trình duyệt, kéo file <b>tien-ich-lop-hoc-meet.zip</b> thả vào giữa trang. Không cần giải nén.</li></ol>`;
+const steps=(B,old,len)=>`<ol class="how"><li>${where(B)}</li>${old?"<li>Bấm <b>Xoá</b> (Remove) ở thẻ Lớp học Meet bản cũ.</li>":len?"":`<li>Bật công tắc <b>${B.dev}</b> (Developer mode) ${B.at}. Chỉ bật lần đầu, sau này em cứ để nguyên.</li>`}<li>Bấm biểu tượng tải xuống của trình duyệt, kéo file <b>tien-ich-lop-hoc-meet.zip</b> thả vào giữa trang. Không cần giải nén.</li></ol>`;
 const other=B=>`<details${B.own?" open":""}><summary>Kéo thả không được?</summary><ol class="how"><li>Giải nén file vừa tải. Windows: chuột phải, chọn <b>Giải nén tất cả</b> (Extract All). Mac: bấm đúp.</li><li>Ở trang tiện ích, bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked) rồi chọn thư mục vừa giải nén. Đừng xoá thư mục này.</li></ol></details>`;
 // Khung nhỏ luôn nổi trên cùng: em sang trang tiện ích rồi vẫn đọc được các bước. Trình duyệt không có thì em đọc ngay trên trang này. Phải xoá bản 2.x thì không mở, vì hộp hỏi xoá sẽ hiện chồng lên khung.
 async function mini(html){try{if(!html||!window.documentPictureInPicture)return;const w=await documentPictureInPicture.requestWindow({width:370,height:350});pip=w;for(const e of document.querySelectorAll("style,link[rel=stylesheet]"))w.document.head.append(e.cloneNode(true));w.document.documentElement.lang="vi";w.document.title="Cài tiện ích";w.document.body.innerHTML=`<main class="pip"><h2>Làm lần lượt các bước này</h2>${html}</main>`;copies(w);w.addEventListener("pagehide",()=>{pip=null})}catch{}}
 // Tải file trước, khung nổi mở sau: mở khung trước thì trình duyệt gắn lượt tải vào khung đó, em không thấy biểu tượng tải xuống ở cửa sổ chính.
 async function take(html){if(pip)pip.close();const a=document.createElement("a");a.href="/tai-tien-ich";a.download="";document.body.append(a);a.click();a.remove();const t0=Date.now();await fetch("/tai-tien-ich").then(r=>r.blob()).catch(()=>{});await wait(Math.max(400,1200-(Date.now()-t0)));mini(html)}
-function both(cur){recheck=true;show(`<h1>Máy em đang có hai bản tiện ích</h1><p>Em xoá bản cũ, chỉ giữ lại bản <b>${esc(cur)}</b> nhé.</p><ol class="how"><li>${where(browser())}</li><li>Tìm thẻ <b>Lớp học Meet</b> có số bản bắt đầu bằng <b>2</b> (ví dụ 2.4.0), bấm <b>Xoá</b>.</li></ol><button class="pri" onclick="again(this)">Tôi đã xoá, kiểm tra lại</button>${contact()}`)}
+function both(cur){recheck=true;show(`<h1>Máy em đang có hai bản tiện ích</h1><p>Em xoá bản cũ, chỉ giữ lại bản <b>${esc(cur)}</b> nhé.</p><ol class="how"><li>${where(browser())}</li><li>Tìm thẻ <b>Lớp học Meet</b> có số bản bắt đầu bằng <b>2</b> (ví dụ 2.4.0), bấm <b>Xoá</b> (Remove).</li></ol><button class="pri" onclick="again(this)">Tôi đã xoá, kiểm tra lại</button>${contact()}`)}
 function noExt(){
  const B=browser(),part=!!sessionStorage.getItem("lh-buoc");if(!B.ok)return wrong(B);recheck=true;
  show(`<h1>Em chưa kết nối tiện ích Lớp học Meet</h1><p>Vui lòng cài đặt hoặc bật tiện ích để tiếp tục vào lớp.</p><button class="pri" id="cai">${part?"Tải lại file":"Cài đặt tiện ích"}</button><div id="how" class="scroll"${part?"":" hidden"}><p>File đã tải về. Em đang dùng <b>${esc(B.name)}</b>, làm tiếp các bước này:</p>${steps(B)}${B.own?"":'<img class="shot" src="/huong-dan.png?v=3" width="900" height="500" alt="Trang tiện ích của trình duyệt. Số 1 là địa chỉ trang. Số 2 là công tắc Chế độ dành cho nhà phát triển ở góc trên bên phải. Số 3 là file được kéo từ biểu tượng tải xuống, thả vào giữa trang.">'}${other(B)}</div><div class="row"><button onclick="again(this)">Tôi đã cài đặt</button><button onclick="again(this)">Kiểm tra lại</button><button onclick="open('/cai-dat#cai','_blank')">Hướng dẫn cài đặt</button></div><small class="mut">Chỉ cài một lần, cài xong trang này tự nhận ra. Đã cài rồi mà vẫn thấy trang này thì em <a href="/cai-dat#bat" target="_blank">xem cách bật lại</a>.</small>${contact()}`);

@@ -3,6 +3,9 @@
 const fs = require("fs"), path = require("path"), os = require("os"), http = require("http"), https = require("https"), { execSync, spawn } = require("child_process"), lib = require("./lib"), root = path.join(__dirname, "..");
 const { chromium } = require(process.env.PLAYWRIGHT || "/opt/npm-tools/node_modules/playwright"), CHROME = process.env.CHROME || "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", SITE = "https://lop-hoc-meet.onrender.com";
 const MEET = code => `<!doctype html><html lang="vi"><title>Meet - ${code}</title><body style="font:16px sans-serif;margin:0;background:#202124;color:#fff;height:100vh"><div style="padding:90px 30px"><h1>Phòng ${code}</h1><div><button data-is-muted="true" aria-label="Bật micrô">mic</button><div><span>${global.TEN || "Nguyễn Bình An"}</span></div></div><button id="join" onclick="this.remove()">Tham gia ngay</button><p><a id="form" target="_blank" href="https://docs.google.com/forms/d/x/viewform">Bài kiểm tra</a> <a id="yt" target="_blank" href="https://www.youtube.com/watch?v=1">Video</a></p></div></body></html>`;
+// Tên màn hình trong hộp chọn đổi theo ngôn ngữ giao diện. Chạy với LANGUAGE=vi để thử giao diện tiếng Việt như máy học sinh.
+// Cờ tự chọn chỉ nhận chữ không dấu và chỉ cần khớp một đoạn tên: "n m" nằm trong "Toàn màn hình".
+const SCREEN = /^vi/.test(process.env.LANGUAGE || "") ? "n m" : "Entire screen";
 module.exports = async (o = {}) => {
   const L = await lib({ PUBLIC_URL: SITE, RENDER_EXTERNAL_URL: SITE }), dir = fs.mkdtempSync(path.join(os.tmpdir(), "e2e-")), key = path.join(dir, "k.pem"), crt = path.join(dir, "c.pem"), hits = [], calls = []; let down = false;
   execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${key} -out ${crt} -days 2 -subj /CN=thu -addext "subjectAltName=DNS:*.google.com,DNS:*.onrender.com" 2>/dev/null`);
@@ -16,7 +19,7 @@ module.exports = async (o = {}) => {
   async function open(more = []) {
     // Như máy học sinh thật: Chế độ nhà phát triển đang bật. Tắt đi là Chrome vô hiệu hoá tiện ích cài kiểu Load unpacked khi nạp lại.
     if (!fs.existsSync(profile)) { fs.mkdirSync(path.join(profile, "Default"), { recursive: true }); fs.writeFileSync(path.join(profile, "Default/Preferences"), JSON.stringify({ extensions: { ui: { developer_mode: true } } })); }
-    ctx = await chromium.launchPersistentContext(profile, { headless: false, executablePath: CHROME, viewport: null, ignoreHTTPSErrors: true, ignoreDefaultArgs: ["--disable-extensions"], args: ["--no-sandbox", `--disable-extensions-except=${ext}`, `--load-extension=${ext}`, `--host-resolver-rules=MAP * 127.0.0.1:${tls}`, "--ignore-certificate-errors", "--no-proxy-server", "--use-fake-device-for-media-stream", "--window-size=1100,720", "--window-position=20,20", "--autoplay-policy=no-user-gesture-required", ...(o.picker ? [] : ["--auto-select-desktop-capture-source=Entire screen"]), ...more] });
+    ctx = await chromium.launchPersistentContext(profile, { headless: false, executablePath: CHROME, viewport: null, ignoreHTTPSErrors: true, ignoreDefaultArgs: ["--disable-extensions"], args: ["--no-sandbox", `--disable-extensions-except=${ext}`, `--load-extension=${ext}`, `--host-resolver-rules=MAP * 127.0.0.1:${tls}`, "--ignore-certificate-errors", "--no-proxy-server", "--use-fake-device-for-media-stream", "--window-size=1100,720", "--window-position=20,20", "--autoplay-policy=no-user-gesture-required", ...(o.picker ? [] : ["--auto-select-desktop-capture-source=" + SCREEN]), ...more] });
     const ours = w => /\/background\.js$/.test(w.url()) && !w.url().includes("nkeimhogjdpnpccoofpliimaahmaaome"); let sw = ctx.serviceWorkers().find(ours); if (!sw) sw = await ctx.waitForEvent("serviceworker", { timeout: 15000, predicate: ours }); T.ctx = ctx; T.sw = sw; T.id = new URL(sw.url()).host; return T;
   }
   const T = { L, SITE, dir, hits, calls, ext, open, tls, close: () => ctx.close(), offline: v => { down = v; if (v) socks.forEach(s => s.destroy()); },
@@ -33,3 +36,4 @@ module.exports = async (o = {}) => {
     bar: p => p.evaluate(() => 1).then(() => T.bg(async code => { const { ui } = await chrome.storage.session.get("ui"); return ui; })), end: async () => { try { await ctx.close(); } catch {} web.close(); socks.forEach(s => s.destroy()); await L.end(); if (!process.env.KEEP) fs.rmSync(dir, { recursive: true, force: true }); } };
   return T;
 };
+module.exports.SCREEN = SCREEN;

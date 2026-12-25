@@ -34,7 +34,7 @@ Dấu **⋯** của em → **Cho phép gỡ** (em không cần mã), hoặc **T�
 1. Mở link lớp trên máy tính bằng Chrome, Cốc Cốc, Edge, Brave hoặc Opera. Mở bằng trình duyệt khác hay điện thoại thì trang chỉ em đổi.
 2. Lần đầu: bấm **Cài đặt tiện ích**, rồi kéo file vừa tải thả vào trang tiện ích. Không cần giải nén. Trang chỉ từng bước.
 3. Đọc, tích các mục em đồng ý, bấm **Đồng ý và vào học**.
-4. Vào Meet, trình duyệt hỏi chia sẻ màn hình: chọn **Toàn bộ màn hình** rồi bấm **Chia sẻ**. Trình duyệt bắt buộc bước này ở mỗi buổi.
+4. Vào Meet, trình duyệt hỏi chia sẻ màn hình: ở mục **Toàn màn hình**, bấm vào hình rồi bấm **Chia sẻ**. Trình duyệt bắt buộc bước này ở mỗi buổi.
 
 Em đang dùng bản 2.x thì mở link lớp, tích đồng ý trước, rồi làm theo trang: xoá thẻ cũ, thả file mới. Đúng thứ tự này thì cô vẫn thấy đúng em.
 

@@ -33,7 +33,7 @@ function draw() {
   if (done) return;
   if (!cfg) return show(wait || { phase: "wait", title: "Đang kết nối…", err });
   const phase = resting() ? "break" : !cfg.capture ? "on" : cfg.paused ? "paused" : sharing() ? "rec" : "share";
-  show({ phase, err, name, off: fails > 1, title: phase === "break" ? "Giờ nghỉ" : "Đang học tập", info: phase === "break" ? "Không ghi nhận, không chụp trong giờ nghỉ." : !cfg.capture ? "Cô biết khi em rời Meet. Màn hình của em không bị chụp." : cfg.paused ? "Cô đang tạm ngưng chụp." : sharing() ? "Màn hình của em được chụp khi em rời Meet sang trang cô chưa cho phép." : "Em chọn “Toàn bộ màn hình” rồi bấm Chia sẻ để bắt đầu nhé." });
+  show({ phase, err, name, off: fails > 1, title: phase === "break" ? "Giờ nghỉ" : "Đang học tập", info: phase === "break" ? "Không ghi nhận, không chụp trong giờ nghỉ." : !cfg.capture ? "Cô biết khi em rời Meet. Màn hình của em không bị chụp." : cfg.paused ? "Cô đang tạm ngưng chụp." : sharing() ? "Màn hình của em được chụp khi em rời Meet sang trang cô chưa cho phép." : "Ở mục “Toàn màn hình”, em bấm vào hình rồi bấm Chia sẻ để bắt đầu nhé." });
 }
 async function finish(title, info, again, why) {
   if (done) return; done = true; dropStream(); stopAlarm(); clock.terminate(); line.abort(); badge("", title); show({ phase: "done", final: true, title, info, again }); if (why) await ask("ended", { why });
@@ -120,7 +120,7 @@ async function share() {
   if (done || picking > Date.now() || !cfg?.capture || sharing()) return; err = ""; picking = Infinity;
   let s; try { s = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: "monitor", frameRate: 2 }, audio: false, surfaceSwitching: "exclude" }); } catch { err = "Em chưa bấm Chia sẻ. Thử lại nhé."; return draw(); } finally { picking = Date.now() + 2500; ask("front"); }
   const t = s.getVideoTracks()[0];
-  if (t.getSettings().displaySurface !== "monitor") { t.stop(); err = "Em chọn “Toàn bộ màn hình” nhé, không chọn cửa sổ hoặc tab."; return draw(); }
+  if (t.getSettings().displaySurface !== "monitor") { t.stop(); err = "Em chọn mục “Toàn màn hình” nhé, không chọn cửa sổ hoặc thẻ."; return draw(); }
   if (done || !cfg?.capture) return t.stop();
   stream = s; t.onended = () => { dropStream(); draw(); beat(); if (prompts < 2) { prompts++; setTimeout(() => { if (cfg?.capture && !cfg.paused && !resting()) share(); }, 1500); } }; // em bấm dừng chia sẻ: hỏi lại một lần, sau đó để nút trên thanh
   v.srcObject = s; await v.play(); draw(); beat();
