@@ -143,6 +143,10 @@ Mọi em đều nhận được lệnh, không ảnh nào lỗi. Lúc không có
 - Buổi hết giờ khi máy chủ vừa khởi động lại thì không tự đóng.
 - Trang của cô tràn ngang trên máy tính bảng.
 
+## Chưa rõ nguyên nhân
+
+Một lần script chụp ảnh trang của cô đứng chờ quá giờ. Chạy lại 36 lần, có 6 lần cố tình làm máy quá tải, đều không gặp lại. Bộ thử trang của cô không gặp lần nào.
+
 ## Chạy lại
 
 ```bash
