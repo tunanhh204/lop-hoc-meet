@@ -206,12 +206,12 @@ module.exports = x => {
       const code = normCode(b.c), k = "cls:" + x.who(req); if (limited(k, 60)) throw new Stop(429, "Thử nhiều lần quá. Em đợi 10 phút nhé."); if (b.k !== linkSig(code)) { miss(k); throw new Stop(403, "Link lớp không đúng. Em nhờ cô gửi lại link."); }
       const [c] = await q("SELECT c.name,c.grade,c.subject,c.room,COALESCE(NULLIF(u.full_name,''),NULLIF(u.name,'')) teacher FROM classes c LEFT JOIN admin_users u ON u.id=c.owner_id WHERE c.meet_code=$1", [code]), [n] = await q("SELECT name FROM class_names WHERE code=$1", [code]), [p] = await q("SELECT cfg FROM focus_policies WHERE code=$1", [code]);
       const { ses, cfg } = await load(code), g = ses ? cfg : cleanCfg(p && p.cfg);
-      return { name: (c && c.name) || (n && n.name) || "Lớp học", grade: c ? c.grade : "", subject: c ? c.subject : "", teacher: (c && c.teacher) || teacherName, open: !!ses, minutes: ses ? Math.max(1, Math.round((endsAt(ses) - Date.now()) / 60000)) : g.minutes, cfg: g, sites: (await q("SELECT label,expires_at FROM allowed_sites WHERE code=$1 AND student_id IS NULL AND enabled AND (expires_at IS NULL OR expires_at>now()) ORDER BY created_at", [code])).map(y => ({ l: y.label, x: ms(y.expires_at) || null })) };
+      return { name: (c && c.name) || (n && n.name) || "Lớp học", grade: c ? c.grade : "", subject: c ? c.subject : "", teacher: (c && c.teacher) || teacherName, contact: x.contact, open: !!ses, minutes: ses ? Math.max(1, Math.round((endsAt(ses) - Date.now()) / 60000)) : g.minutes, cfg: g, sites: (await q("SELECT label,expires_at FROM allowed_sites WHERE code=$1 AND student_id IS NULL AND enabled AND (expires_at IS NULL OR expires_at>now()) ORDER BY created_at", [code])).map(y => ({ l: y.label, x: ms(y.expires_at) || null })) };
     },
     // Kiểm tra phiên bản. Tiện ích 3.0 tự gửi thông tin của mình; trang web chỉ hỏi hộ khi tiện ích quá cũ chưa biết hỏi.
     "POST /api/s/version": async ({ b, req }) => {
       const ext = cleanExt(b.ext), d = ext && req.headers.authorization ? await device(req).catch(e => { if (e instanceof Stop) return null; throw e; }) : null, g = d ? await register(d, ext) : null, r = g ? g.r : Ver.check(ext || { version: "" }, await policy());
-      if (d && r.block && b.c) { const code = normCode(b.c), rm = await room(code); if (rm.ses) { const c = cls(code); if (!c.students[d.student_id] || c.students[d.student_id].st === "update") waiting(c, d, r); } }
+      if (d && r.block && b.c) { const code = normCode(b.c), rm = await room(code); if (rm.ses) { const c = cls(code); const o = c.students[d.student_id]; if (!o || o.st === "update" || o.ses !== rm.ses.id) waiting(c, d, r); } }
       return { ...r, dist: DIST.version, maintenance: maint(), un: g ? devView(g.v).un : null, until: g ? ms(g.v.uninstall_until) : 0, bye: g ? g.v.bye : null };
     },
     "POST /api/s/update": async ({ b, req }) => {

@@ -1,28 +1,75 @@
 <!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vào lớp học</title><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="stylesheet" href="/ui.css">
+<style>
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1 1 auto}.steps{display:flex;flex-wrap:wrap;gap:6px}.steps .tag{display:inline-flex;align-items:center;gap:5px}.steps svg{width:13px;height:13px}.info{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;background:#fff7fa;border-radius:12px;padding:12px 14px;font-size:14px}.info span{color:var(--mut)}.info b{font-weight:600}
+.scroll{display:grid;gap:9px;font-size:14px}.shot{width:100%;border:1px solid var(--line);border-radius:10px}.new{margin:0;padding:0;list-style:none;display:grid;gap:6px}.new li{display:flex;gap:9px}.new svg{width:17px;height:17px;flex:none;margin-top:3px;color:var(--ok)}ol.how{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px}.big{display:flex;align-items:center;gap:12px}.big svg{width:30px;height:30px;flex:none}.wait{display:flex;align-items:center;gap:12px}.wait .spin{width:1.2em;height:1.2em}
+</style>
 <main class="card one" id="app" aria-live="polite"><img class="logo" src="/favicon.svg" width="40" height="40" alt=""><h1>Đang mở lớp…</h1></main>
 <script src="/ui.js"></script><script>
-const app=document.getElementById("app"),logo=app.querySelector(".logo").outerHTML,Q=new URLSearchParams(location.search),c=(/[a-z]{3}-[a-z]{4}-[a-z]{3}/i.exec(Q.get("c")||"")||[""])[0].toLowerCase(),k=Q.get("k")||"";
-const esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+const app=document.getElementById("app"),logo=app.querySelector(".logo").outerHTML,Q=new URLSearchParams(location.search),c=(/[a-z]{3}-[a-z]{4}-[a-z]{3}/i.exec(Q.get("c")||"")||[""])[0].toLowerCase(),k=Q.get("k")||"",$=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c])),wait=t=>new Promise(r=>setTimeout(r,t));
+const mem={get(x){try{return JSON.parse(localStorage.getItem(x))}catch{return null}},set(x,v){try{v==null?localStorage.removeItem(x):localStorage.setItem(x,JSON.stringify(v))}catch{}}};
 const go=()=>location.replace("https://meet.google.com/"+c);
+const I={ok:'<path d="M20 6 9 17l-5-5"/>',warn:'<path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',up:'<path d="M12 19V6m-6 6 6-6 6 6"/>'},ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const tag=(cls,n,t)=>`<span class="tag ${cls}">${ic(n)}${esc(t)}</span>`;
 // Nói chuyện với tiện ích trên máy em
 let seq=0;const ask=(type,data,ms)=>new Promise(ok=>{const id=++seq,h=e=>{if(e.source===window&&e.data&&e.data.from==="lop-hoc-ext"&&e.data.id===id){removeEventListener("message",h);clearTimeout(t);ok(e.data)}},t=setTimeout(()=>{removeEventListener("message",h);ok(null)},ms);addEventListener("message",h);postMessage({from:"lop-hoc-web",id,type,...data},location.origin)});
-const show=h=>app.innerHTML=logo+h;
+const post=async(p,b)=>{let r;try{r=await fetch("/api/s/"+p,{method:"POST",body:JSON.stringify(b||{})})}catch{throw Error("Chưa kết nối được máy chủ. Em kiểm tra mạng rồi thử lại nhé.")}const d=await r.json().catch(()=>({error:"Máy chủ chưa sẵn sàng"}));if(!r.ok)throw Error(d.error);return d};
+const show=h=>{app.innerHTML=logo+h};
+const present=()=>document.documentElement.dataset.lopHoc||"";
+// Em sang trang tiện ích của Chrome rồi quay lại: tự kiểm tra lại, không cần bấm gì
+let recheck=false,born=Date.now();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&recheck&&Date.now()-born>1500)location.reload()});
+const again=b=>busy(b,()=>{location.reload();return new Promise(()=>{})});
+let lop=null;const contact=()=>lop&&lop.contact?`<small class="mut">Cần giúp, em nhắn cô: ${esc(lop.contact)}</small>`:"";
+
 async function start(){
  if(!c||!k)return show("<h1>Link lớp chưa đúng</h1><p>Em nhờ cô gửi lại link mới nhé.</p>");
- let r=null;for(let i=0;i<4&&!r;i++)r=await ask("status",{c,k},i?700:400);
- if(!r)return noExt();
- if(r.old)return show("<h1>Cần cập nhật tiện ích</h1><p>Em cập nhật tiện ích lớp học rồi tải lại trang này nhé.</p>");
- if(r.ready)return go();
- terms();
+ show('<div class="wait"><span class="spin"></span><h1>Đang kiểm tra tiện ích…</h1></div>');
+ const cls=post("class",{c,k}).then(x=>{lop=x},e=>({e}));
+ let r=null;for(let i=0,m;!r&&(m=(present()?[5000,3000]:[400,700,700,2500])[i]);i++)r=await ask("status",{c,k},m);
+ const bad=await cls;if(bad&&/Link lớp/.test(bad.e.message))return show(`<h1>Link lớp chưa đúng</h1><p>${esc(bad.e.message)}</p>`);
+ if(!r||r.stale)return present()?noReply():noExt();
+ if(r.net||r.error&&!r.ext)return netErr(r.net||r.error);
+ const old=!r.ext; // tiện ích 2.x chưa biết báo phiên bản: trang hỏi máy chủ hộ
+ let v=r.ver;if(old)try{v=await post("version",{})}catch(e){return netErr(e.message)}
+ const cur=old?"2.x":r.ext.v,upd=mem.get("lh-upd");
+ if(upd&&Date.now()-upd.at<6e5){mem.set("lh-upd",null);if(!v.block&&upd.from!==cur){show(`<div class="big" style="color:var(--ok)">${ic("ok")}<h1>Đã cập nhật lên bản ${esc(cur)}</h1></div><p>Đang vào lớp…</p>`);await wait(1500)}else if(v.block||v.status==="UPDATE_AVAILABLE"){ask("failed",{error:"Nạp lại xong vẫn là bản "+cur},4000);return update(v,cur,r,`Tiện ích vẫn là bản ${cur}. Em chép đè đúng vào thư mục cũ rồi thử lại nhé.`)}}
+ if(v.block)return update(v,cur,r);
+ if((v.status==="UPDATE_AVAILABLE"||old&&v.latest)&&!(lop&&lop.cfg&&lop.cfg.version===false)&&sessionStorage.getItem("lh-sau")!==v.latest)return update(v,cur,r);
+ r.ready?go():terms(cur,r);
 }
-function noExt(){show(`<h1>Cài tiện ích lớp học</h1><p>Máy này chưa có tiện ích. Em cài một lần trên Chrome máy tính (Windows hoặc Mac), lần sau không phải cài lại.</p><button class="pri" onclick="window.open('/cai-dat','_blank')">Tải tiện ích và xem hướng dẫn</button><button onclick="busy(this,()=>{location.reload();return new Promise(()=>{})})">Em đã cài xong</button>`)}
-async function terms(){
- let t;try{const r=await fetch("/api/s/terms",{method:"POST",body:"{}"});t=await r.json();if(!r.ok)throw Error(t.error)}catch(e){return show(`<h1>Chưa mở được</h1><p>${esc(e.message)}</p><button onclick="location.reload()">Thử lại</button>`)}
- show(`<h1>Trước khi vào lớp</h1>${t.paragraphs.map(p=>`<p>${esc(p)}</p>`).join("")}${t.choices.map(x=>`<label class="ck"><input type="checkbox" data-id="${x.id}" autocomplete="off"><span>${esc(x.text)}</span></label>`).join("")}<button class="pri" id="ok" disabled>Đồng ý và vào lớp</button><p class="err" id="err" role="alert"></p><small class="mut">Em cần tích đủ các ô để vào lớp. Chỉ làm một lần, lần sau bấm link là vào thẳng Meet.<br>Nếu em không đồng ý, <a href="#" id="no">bấm vào đây để báo cô</a>.</small>`);
- const boxes=[...app.querySelectorAll("input")],ok=document.getElementById("ok"),err=document.getElementById("err");boxes.forEach(b=>{b.checked=false;b.onchange=()=>ok.disabled=!boxes.every(x=>x.checked)});
- const send=async yes=>{err.textContent="";const choices={};boxes.forEach(b=>choices[b.dataset.id]=yes);const r=await ask("enroll",{c,k,choices,contentId:t.contentId},20000);if(r&&r.ok)return true;err.textContent=r?r.error:"Tiện ích chưa trả lời. Em tải lại trang nhé."};
- ok.onclick=()=>busy(ok,async()=>{if(await send(true)){go();await new Promise(r=>setTimeout(r,15000))}});
- document.getElementById("no").onclick=async e=>{e.preventDefault();if(ok.getAttribute("aria-busy"))return;if(await send(false))show("<h1>Đã báo cô</h1><p>Cô sẽ thấy em không đồng ý. Tiện ích không ghi nhận và không chụp gì. Em nhắn cô để được hướng dẫn nhé.</p>")};
+function noExt(){
+ const ua=navigator.userAgent,phone=/Android|iPhone|iPad|Mobile/i.test(ua),chrome=/Chrome\//.test(ua)&&!phone;recheck=true;
+ if(!chrome)return show(`<h1>Em mở link này bằng Chrome trên máy tính nhé</h1><p>${phone?"Điện thoại và máy tính bảng chưa dùng được tiện ích lớp học.":"Trình duyệt này chưa dùng được tiện ích lớp học."} Em chép link cô gửi rồi dán vào Google Chrome trên máy tính (Windows hoặc Mac).</p>${contact()}`);
+ show(`<h1>Em chưa kết nối tiện ích Lớp học Meet</h1><p>Vui lòng cài đặt hoặc bật tiện ích để tiếp tục vào lớp.</p><img class="shot" src="/huong-dan.png" alt="Trang tiện ích của Chrome: bật chế độ nhà phát triển, bấm Tải tiện ích đã giải nén, chọn thư mục tiện ích"><button class="pri" onclick="open('/cai-dat','_blank')">Cài đặt tiện ích</button><div class="row"><button onclick="again(this)">Tôi đã cài đặt</button><button onclick="again(this)">Kiểm tra lại</button><button onclick="open('/cai-dat#cai','_blank')">Hướng dẫn cài đặt</button></div><small class="mut">Chỉ cài một lần. Em cài xong rồi quay lại đây là trang tự kiểm tra.</small>${contact()}`)
+}
+function noReply(){recheck=true;show(`<h1>Không thể kết nối với tiện ích</h1><p>Em vui lòng kiểm tra tiện ích đã được bật hay chưa.</p><button class="pri" onclick="again(this)">Thử lại</button><div class="row"><button onclick="open('/cai-dat#bat','_blank')">Hướng dẫn bật tiện ích</button><button onclick="open('/cai-dat#cap-nhat','_blank')">Kiểm tra phiên bản</button></div>${present()?`<small class="mut">Máy em có tiện ích bản ${esc(present())} nhưng chưa trả lời.</small>`:""}${contact()}`)}
+function netErr(m){show(`<h1>Chưa kết nối được máy chủ</h1><p>${esc(m)}</p><p class="mut">Đây là lỗi kết nối, không phải do tiện ích của em.</p><button class="pri" onclick="again(this)">Thử lại</button>${contact()}`)}
+
+// Có phiên bản mới. v.block: phải cập nhật mới vào lớp được, nên không có nút Để sau.
+function update(v,cur,r,err){
+ const need=v.status==="VERSION_MISMATCH"?v.required:v.latest||v.required||v.minimum,store=/^https:/.test(v.updateUrl||""),unpacked=!r.ext||r.ext.it==="development",wrong=v.status==="INVALID_EXTENSION_ID"||v.status==="VERSION_MISMATCH",old=!r.ext;recheck=true;
+ const title=v.status==="INVALID_EXTENSION_ID"?"Tiện ích chưa đúng bản của lớp":v.status==="VERSION_MISMATCH"?"Phiên bản tiện ích chưa đúng":"Đã có phiên bản mới!";
+ show(`<div class="big" style="color:var(--pk)">${ic("up")}<h1>${title}</h1></div><p>${v.block?"Tiện ích Lớp học Meet của em cần được cập nhật để có thể tiếp tục vào lớp.":"Em nên cập nhật tiện ích Lớp học Meet. Chưa cập nhật vẫn vào lớp được."}</p><div class="info"><span>Phiên bản hiện tại</span><b>${esc(cur)}</b><span>${wrong?"Phiên bản yêu cầu":"Phiên bản mới nhất"}</span><b>${esc(need||"chưa rõ")}</b></div>${v.notes&&v.notes.length?`<div><b>Những điểm mới</b><ul class="new" style="margin-top:6px">${v.notes.map(n=>`<li>${ic("ok")}<span>${esc(n)}</span></li>`).join("")}</ul></div>`:""}<div id="how" hidden></div><button class="pri" id="now">Cập nhật ngay</button><button id="did">Tôi đã cập nhật</button><div class="row"><button onclick="open('/cai-dat#cap-nhat','_blank')">Hướng dẫn cập nhật</button>${v.block?"":'<button id="late">Để sau</button>'}</div><p class="err" id="err" role="alert">${esc(err||"")}</p>${contact()}`);
+ const how=$("how"),er=$("err");
+ $("now").onclick=()=>busy($("now"),async()=>{er.textContent="";
+  if(store&&unpacked){open(v.updateUrl,"_blank");how.innerHTML=`<ol class="how"><li>Ở trang vừa mở, em bấm <b>Thêm vào Chrome</b>.</li><li>Vào <b>chrome://extensions</b>, gỡ bản cũ của Lớp học Meet.</li><li>Quay lại đây, bấm <b>Tôi đã cập nhật</b>.</li></ol>`;how.hidden=false;return}
+  if(!unpacked){const x=await ask("pull",{},20000);how.innerHTML=`<p>${esc(x&&(x.text||x.error)||"Tiện ích chưa trả lời. Em thử lại nhé.")}</p>`;how.hidden=false;if(x&&x.how==="pending")mem.set("lh-upd",{from:cur,at:Date.now()});return}
+  location.href="/tai-tien-ich";how.innerHTML=`<ol class="how"><li>Mở file vừa tải, giải nén ra thư mục <b>tien-ich-lop-hoc-meet</b>.</li><li>Chép đè lên thư mục tiện ích cũ trên máy em (chọn <b>Thay thế</b>). Đừng gỡ tiện ích.</li><li>${old?"Mở <b>chrome://extensions</b>, bấm mũi tên tròn ở thẻ Lớp học Meet, rồi":"Quay lại đây,"} bấm <b>Tôi đã cập nhật</b>.</li></ol>`;how.hidden=false});
+ $("did").onclick=()=>busy($("did"),async t=>{er.textContent="";mem.set("lh-upd",{from:cur,at:Date.now()});if(!old&&unpacked){t("Đang nạp lại tiện ích...");const x=await ask("reload",{},6000);if(x&&x.error&&!x.stale){mem.set("lh-upd",null);er.textContent=x.error;return}await wait(2500)}location.reload();await wait(15000)});
+ if($("late"))$("late").onclick=()=>{sessionStorage.setItem("lh-sau",v.latest);r.ready?go():terms(cur,r)};
+}
+
+async function terms(cur,r){
+ let t;try{t=await post("terms")}catch(e){return netErr(e.message)}recheck=false;
+ const l=lop||{},g=l.cfg||{},lim=[g.tabs&&"ở lại tab Meet",g.newTabs&&"không mở tab mới",g.windows&&"không mở cửa sổ mới",g.sites&&"chỉ mở trang cô cho phép",g.full&&"học toàn màn hình"].filter(Boolean);
+ show(`<h1>Trước khi vào lớp</h1><div class="steps">${tag("ok","ok","Tiện ích đã kết nối")}${tag("ok","ok","Phiên bản "+cur)}</div><div class="info">${[["Học sinh",r.name],["Lớp",[l.name,l.subject].filter(Boolean).join(" · ")],["Cô giáo",l.teacher],["Thời lượng",l.minutes?(l.open?"còn ":"tối đa ")+(l.minutes>=60?Math.floor(l.minutes/60)+" giờ"+(l.minutes%60?" "+l.minutes%60+" phút":""):l.minutes+" phút"):""],["Khi cô bật tập trung",lim.join(", ")],["Trang cô cho phép",(l.sites||[]).map(s=>s.l).join(", ")]].filter(x=>x[1]).map(x=>`<span>${x[0]}</span><b>${esc(x[1])}</b>`).join("")}</div><div class="scroll">${t.paragraphs.map(p=>`<p>${esc(p)}</p>`).join("")}</div>${t.choices.map(x=>`<label class="ck"><input type="checkbox" data-id="${x.id}" autocomplete="off"><span>${esc(x.text)}</span></label>`).join("")}<button class="pri" id="ok" disabled>Đồng ý và vào học</button><button id="no">Từ chối</button><p class="err" id="err" role="alert"></p><small class="mut">Em tích đủ các ô để vào lớp. Chỉ làm một lần, lần sau bấm link là vào thẳng Meet.</small>`);
+ const boxes=[...app.querySelectorAll("input")],ok=$("ok"),err=()=>$("err");boxes.forEach(b=>{b.checked=false;b.onchange=()=>ok.disabled=!boxes.every(x=>x.checked)});
+ const send=async choices=>{err().textContent="";const x=await ask("enroll",{c,k,choices,contentId:t.contentId,keep:mem.get("lh-em")||undefined},20000);if(x&&x.ok){if(x.keep)mem.set("lh-em",x.keep);return true}err().textContent=x?x.error:"Tiện ích chưa trả lời. Em tải lại trang nhé."},all=v=>Object.fromEntries(t.choices.map(x=>[x.id,v]));
+ const enter=(b,ch)=>busy(b,async()=>{if(await send(ch)){go();await wait(15000)}});ok.onclick=()=>enter(ok,all(true));
+ $("no").onclick=()=>{ // từ chối riêng từng mục được, không bắt buộc cả gói
+  show(`<h1>Em không đồng ý mục nào?</h1><p>Em vẫn vào lớp được khi chỉ từ chối chụp màn hình hoặc chế độ tập trung. Cô sẽ thấy lựa chọn của em.</p><button id="n1">Không chụp màn hình</button><button id="n2">Không tham gia chế độ tập trung</button><button id="n3">Không cả hai mục trên</button><button id="n0" class="dan">Từ chối tất cả, không vào lớp</button><button id="nb">Quay lại</button><p class="err" id="err" role="alert"></p>`);
+  $("n1").onclick=()=>enter($("n1"),{...all(true),capture:false});$("n2").onclick=()=>enter($("n2"),{...all(true),focus:false});$("n3").onclick=()=>enter($("n3"),{...all(false),study:true});$("nb").onclick=()=>terms(cur,r);
+  $("n0").onclick=()=>busy($("n0"),async()=>{if(await send(all(false)))show(`<h1>Đã báo cô</h1><p>Cô sẽ thấy em không đồng ý. Tiện ích không ghi nhận, không chụp và không giới hạn gì.</p>${contact()}`)})};
 }
 start();
 </script></html>

@@ -1,0 +1,15 @@
+// Trang thông báo của chế độ tập trung: trang bị giới hạn, đang ở phòng Meet khác, hoặc đã đóng phòng Meet.
+const app = document.getElementById("app"), err = el("p", "err"), [mode, extra] = location.hash.slice(1).split("="), site = decodeURIComponent(extra || ""); err.setAttribute("role", "alert"); fail = m => { err.textContent = m; };
+const me = async () => (await chrome.tabs.getCurrent())?.id, img = () => { const i = el("img"); i.src = "icon-48.png"; i.alt = ""; return i; };
+let left = mode === "blocked" ? 8 : 0, timer;
+const back = async () => { clearInterval(timer); await ctl("back", { tab: await me() }); };
+function exit() { clearInterval(timer); const why = select("Lý do", [["", "Chọn lý do (không bắt buộc)"], ...REASONS.map(r => [r, r])]); app.replaceChildren(img(), el("h1", "", "Thoát khẩn cấp?"), el("p", "", "Giám sát và mọi giới hạn dừng ngay. Cô sẽ được báo là em đã thoát."), why, row(btn("Thoát ngay", "go", async () => { await ctl("exit", { reason: why.value }); app.replaceChildren(img(), el("h1", "", "Em đã thoát"), el("p", "", "Trình duyệt dùng bình thường. Muốn học tiếp, em mở lại phòng Meet rồi bấm “Quay lại lớp”.")); }), btn("Ở lại lớp", "", main)), err); }
+async function main() {
+  const { ui } = await ctl("ui").catch(() => ({})), f = ui && ui.focus; if (!f || !["ACTIVE", "BREAK", "PAUSED"].includes(f.state)) return app.replaceChildren(img(), el("h1", "", "Chế độ tập trung đã tắt"), el("p", "", "Em có thể sử dụng trình duyệt bình thường."), row(btn("Đóng trang này", "go", async () => chrome.tabs.remove(await me()))));
+  const T = { blocked: ["Trang này đang được giới hạn", site ? `${site} không nằm trong danh sách cô cho phép trong giờ học.` : "Trang này không nằm trong danh sách cô cho phép trong giờ học."], room: ["Đây không phải phòng của lớp", "Trong giờ học, em ở đúng phòng Meet của lớp nhé."], closed: ["Em đã rời phòng Meet", "Buổi học vẫn đang diễn ra. Em quay lại lớp nhé."] }[mode] || ["Lớp học Meet", ""];
+  const go = btn("Quay lại lớp", "go", back), count = el("p", "mut"), sites = f.sites.length ? el("div", "note") : null;
+  if (sites) { sites.append(el("p", "", "Trang cô cho phép:"), row(...f.sites.map((s, i) => btn(s.l, "", async () => { clearInterval(timer); await ctl("open", { i }); if (mode === "blocked") chrome.tabs.remove(await me()); })))); sites.lastChild.style.marginTop = "8px"; sites.lastChild.style.justifyContent = "flex-start"; }
+  app.replaceChildren(img(), el("h1", "", T[0]), el("p", "", T[1]), ...(sites ? [sites] : []), row(go), count, row(mode === "closed" ? btn("Xin rời lớp", "", async () => { clearInterval(timer); await ctl("request", { kind: "leave" }); count.textContent = "Đã gửi cô, em đợi cô trả lời nhé."; }) : null, btn("Thoát khẩn cấp", "lnk", async () => exit())), err);
+  clearInterval(timer); if (left) { const tick = () => { count.textContent = `Tự quay lại lớp sau ${left} giây.`; if (left-- <= 0) { count.textContent = ""; back().catch(e => fail(e.message)); } }; tick(); timer = setInterval(tick, 1000); }
+}
+main();

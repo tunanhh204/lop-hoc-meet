@@ -1,53 +1,17 @@
 {
   "manifest_version": 3,
   "name": "Lớp học Meet – Giám sát có đồng ý",
-  "version": "2.4.0",
+  "short_name": "Lớp học Meet",
+  "version": "3.0.0",
   "minimum_chrome_version": "116",
-  "description": "Ghi nhận trạng thái học trong giờ Meet và chụp màn hình khi rời Meet, chỉ khi học sinh đã đồng ý.",
-  "permissions": [
-    "storage",
-    "alarms",
-    "notifications",
-    "offscreen"
-  ],
-  "host_permissions": [
-    "https://meet.google.com/*"
-  ],
-  "background": {
-    "service_worker": "background.js"
-  },
-  "action": {
-    "default_popup": "popup.html",
-    "default_icon": {
-      "16": "icon-16.png",
-      "32": "icon-32.png"
-    }
-  },
-  "icons": {
-    "16": "icon-16.png",
-    "32": "icon-32.png",
-    "48": "icon-48.png",
-    "128": "icon.png"
-  },
+  "description": "Giữ em tập trung trong giờ học Google Meet. Chỉ hoạt động khi em đã đồng ý và cô đang mở buổi học.",
+  "permissions": ["storage", "alarms", "notifications", "offscreen", "tabs", "declarativeNetRequest"],
+  "host_permissions": ["https://meet.google.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_icon": { "16": "icon-16.png", "32": "icon-32.png" } },
+  "icons": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon.png" },
   "content_scripts": [
-    {
-      "matches": [
-        "https://lop-hoc-meet.onrender.com/join*"
-      ],
-      "js": [
-        "link.js"
-      ],
-      "run_at": "document_start"
-    },
-    {
-      "matches": [
-        "https://meet.google.com/*"
-      ],
-      "js": [
-        "name.js",
-        "bar.js"
-      ],
-      "run_at": "document_idle"
-    }
+    { "matches": ["https://lop-hoc-meet.onrender.com/join*"], "js": ["link.js"], "run_at": "document_start" },
+    { "matches": ["https://meet.google.com/*"], "js": ["name.js", "bar.js"], "run_at": "document_idle" }
   ]
 }

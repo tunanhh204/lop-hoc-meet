@@ -67,6 +67,7 @@ http.createServer(async (req, res) => {
   if (font) { res.writeHead(200, { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=31536000, immutable" }); return res.end(fs.readFileSync(path.join(__dirname, "fonts", font[1]))); }
   const ico = /^\/(favicon\.ico|favicon\.svg|icon-(?:180|192|512)\.png)$/.exec(u.pathname);
   if (ico) { res.writeHead(200, { "Content-Type": { ico: "image/x-icon", svg: "image/svg+xml", png: "image/png" }[ico[1].split(".")[1]], "Cache-Control": "public, max-age=86400" }); return res.end(fs.readFileSync(path.join(__dirname, ico[1]))); }
+  if (/^\/huong-dan(-cap-nhat)?\.png$/.test(u.pathname)) { res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" }); return res.end(fs.readFileSync(path.join(__dirname, u.pathname))); }
   if (u.pathname === "/nen.webp" || u.pathname === "/tho.webp") { const f = path.join(__dirname, u.pathname); if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); } res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "public, max-age=86400" }); return res.end(fs.readFileSync(f)); }
   if (u.pathname === "/cai-dat") return html(res, "guide.html");
   if (u.pathname === "/da-go") { await Promise.resolve(consent.bye(u.searchParams.get("d"))).catch(e => console.error("Ghi nhận gỡ:", e.message)); return html(res, "removed.html"); }

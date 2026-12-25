@@ -157,7 +157,7 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
   const session = async (t, code) => (await t("SELECT * FROM class_sessions WHERE code=$1 AND ended_at IS NULL AND started_at > now() - make_interval(hours => $2) AND (ends_at IS NULL OR ends_at > now())", [code, SESSION_HOURS]))[0];
   const logCap = (sid, result, reason) => q("INSERT INTO capture_log(student_id,result,reason) VALUES($1,$2,$3)", [sid, result, reason]).catch(() => {});
 
-  const F = require("./focus")({ q, tx, Stop, txt, rnd, sha, mac, normCode, cls, classes, push, ev, esc, label, device, fast, forget, isAdmin, boss, SESSION_HOURS, KEEP_DAYS, record, stateOf, lock, limited, miss, who, linkSig, live, teacherName: env.TEACHER_NAME || "", maint: () => MAINT });
+  const F = require("./focus")({ q, tx, Stop, txt, rnd, sha, mac, normCode, cls, classes, push, ev, esc, label, device, fast, forget, isAdmin, boss, SESSION_HOURS, KEEP_DAYS, record, stateOf, lock, limited, miss, who, linkSig, live, teacherName: env.TEACHER_NAME || "", contact: TEACHER, maint: () => MAINT });
 
   // Kiểm tra trước khi chụp. Trả về lý do nếu không được chụp.
   async function gate(t, d, code) {
@@ -365,7 +365,7 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
         if (b.action === "start") { const id = rnd(6), r = await t("INSERT INTO class_sessions(id,code,away_seconds) VALUES($1,$2,$3) ON CONFLICT (code) WHERE ended_at IS NULL DO NOTHING RETURNING id", [id, code, away]); if (r.length) { await F.begin(t, code, id); await F.audit(me, "SESSION_STARTED", { code }, t); } }
         if (b.action === "update") { await t("UPDATE class_sessions SET away_seconds=$2, paused=$3 WHERE code=$1 AND ended_at IS NULL", [code, away, b.paused === true]); await F.audit(me, b.paused === true ? "CAPTURE_PAUSED" : "CAPTURE_RESUMED", { code }, t); }
       });
-      if (b.action === "start") { c.on = true; for (const [i, s] of Object.entries(c.students)) if (Date.now() - s.seen > 60000 || s.st === "update") delete c.students[i]; }
+      if (b.action === "start") { c.on = true; const o = await session(q, code); for (const [i, s] of Object.entries(c.students)) if (!o || s.ses !== o.id) delete c.students[i]; } // em của buổi trước: vào lại thì hiện lại
       ev(c, { start: "Cô bắt đầu buổi học", update: b.paused ? "Cô tạm ngưng chụp" : "Cô cập nhật buổi học" }[b.action] || "Cập nhật"); await F.refresh(code);
       return { session: (await session(q, code)) || null };
     },
