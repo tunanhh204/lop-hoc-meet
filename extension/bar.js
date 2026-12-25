@@ -13,7 +13,7 @@
     button{font:600 12.5px "Segoe UI",system-ui,sans-serif;border:1px solid #ecc3cf;border-radius:9px;background:#fff;color:#ab2350;padding:5px 11px;cursor:pointer;white-space:nowrap}button:disabled{opacity:.5}.go{background:#d92c65;border-color:#d92c65;color:#fff}.x{border:0;background:none;color:#9a7b85;font-size:17px;line-height:1;padding:2px 4px;cursor:pointer}button:focus-visible,input:focus-visible,.dot:focus-visible{outline:3px solid #7aa7ff;outline-offset:1px}input{font:inherit;flex:1;min-width:0;padding:5px 9px;border:1px solid #dfc3ce;border-radius:9px}
     .dot{display:flex;align-items:center;gap:7px;background:#fffafb;border:1px solid #f3c3d1;border-radius:999px;box-shadow:0 3px 12px #0003;padding:6px 11px 6px 9px;cursor:pointer;touch-action:none}.dot .d{width:11px;height:11px}.dot span{font:600 12px "Segoe UI",system-ui,sans-serif;color:#6a4b54}`;
   const near = (ui, phase) => ui && ui.phase === phase;
-  const mustOpen = u => !u ? false : u.phase === "share" || !!u.err || !!u.needName || (u.final ? !!u.again : (!u.name && (u.phase === "rec" || u.phase === "on")));
+  const mustOpen = u => !u ? false : u.phase === "share" || !!u.err || (u.final && !!u.again);
 
   function place(box) {
     if (!pos) return; const w = box.offsetWidth, h = box.offsetHeight;
@@ -44,7 +44,6 @@
       if (!mustOpen(u)) { const x = el("button", "x", "–"); x.type = "button"; x.title = "Thu nhỏ"; x.setAttribute("aria-label", "Thu nhỏ"); x.onclick = ev => { ev.stopPropagation(); open = false; draw(ui); }; r.append(x); }
       box.append(r); box.title = u.info || "";
       if (u.info && ["share", "wait", "done", "paused"].includes(u.phase)) box.append(el("p", "", u.info));
-      if (u.needName || (!u.name && ["rec", "on", "share"].includes(u.phase))) { const f = el("div", "r"), i = el("input"); i.placeholder = "Họ và tên của em"; i.maxLength = 60; i.setAttribute("aria-label", "Họ và tên của em"); i.onkeydown = e => e.stopPropagation(); f.append(i, button("Lưu tên", "go", () => send("name", { name: i.value }))); box.append(f); }
       if (err) box.append(el("p", "err", err));
       root.replaceChildren(el("style", "", css), box); drag(box.querySelector("b"));
       if (!mustOpen(u)) collapseT = setTimeout(() => { open = false; draw(ui); }, 6000);

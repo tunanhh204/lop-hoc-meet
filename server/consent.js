@@ -77,17 +77,17 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
 
   // ---- Trạng thái hiệu lực, luôn tính từ bằng chứng ----
   function evaluate(rq, recs, now = Date.now()) {
-    const last = (who, p) => { let d = null; for (const r of recs) if (r.purpose === p && (who === "student" ? r.actor === "student" : r.actor !== "student")) d = r.decision; return d; };
+    const last = p => { let d = null; for (const r of recs) if (r.purpose === p && r.actor === "student") d = r.decision; return d; };
     const wd = p => recs.some(r => r.purpose === p && r.decision === "withdrawn");
     const stale = rq.terms_version !== VERSION || (rq.valid_until && new Date(rq.valid_until) < now);
-    const out = { guardian: {}, student: {}, allowed: {}, stale };
+    const out = { student: {}, allowed: {}, stale };
     for (const p of ["study", "capture"]) {
-      out.guardian[p] = last("guardian", p); out.student[p] = last("student", p);
-      out.allowed[p] = !stale && !wd(p) && out.guardian[p] === "granted" && out.student[p] === "granted";
+      out.student[p] = last(p);
+      out.allowed[p] = !stale && !wd(p) && out.student[p] === "granted";
     }
     if (!out.allowed.study) out.allowed.capture = false;
-    out.reason = p => wd(p) ? "Đã rút lại đồng ý" : !out.guardian[p] ? "Cô chưa duyệt đồng ý của phụ huynh" : out.guardian[p] !== "granted" ? "Phụ huynh không đồng ý"
-      : !out.student[p] ? "Học sinh chưa xác nhận" : out.student[p] !== "granted" ? "Học sinh không đồng ý" : stale ? "Hết hiệu lực hoặc điều khoản đã đổi" : "";
+    out.reason = p => wd(p) ? "Đã rút lại đồng ý" : !out.student[p] ? "Học sinh chưa xác nhận"
+      : out.student[p] !== "granted" ? "Học sinh không đồng ý" : stale ? "Hết hiệu lực hoặc điều khoản đã đổi" : "";
     out.withdrawn = { study: wd("study"), capture: wd("capture") };
     return out;
   }
@@ -96,8 +96,6 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
     if (e.stale) return "expired";
     if (!rq.student_at) return "not_confirmed";
     if (e.student.study !== "granted") return "declined";
-    if (!e.guardian.study) return "waiting_teacher";
-    if (e.guardian.study !== "granted") return "declined";
     return e.allowed.capture ? "done" : "no_capture";
   }
   const recsOf = (t, id) => t("SELECT * FROM consent_records WHERE request_id=$1 ORDER BY id", [id]);
@@ -123,8 +121,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
       const rq = await current(t, sid);
       if (!rq || (rid && rq.id !== rid)) throw new Stop(409, "Yêu cầu này đã được thay bằng yêu cầu mới");
       const e = evaluate(rq, await recsOf(t, rq.id));
-      const side = actor === "student" ? e.student : e.guardian;
-      const todo = purposes.filter(p => side[p] === "granted" && !e.withdrawn[p]);
+      const todo = purposes.filter(p => e.student[p] === "granted" && !e.withdrawn[p]);
       if (!todo.length) throw new Stop(409, "Không có đồng ý nào đang hiệu lực để rút");
       await record(t, rq, actor, channel, todo.map(p => [p, "withdrawn"]));
       await t("UPDATE consent_requests SET withdrawn_at=now() WHERE id=$1", [rq.id]);
@@ -167,26 +164,6 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
   }
 
   const routes = {
-    // ===== Phụ huynh =====
-    "POST /api/p/open": async ({ b, k }) => { const { rq, s } = await link(b, k); return parentView(rq, s); },
-    "POST /api/p/confirm": async ({ b, k }) => {
-      const { rq, s } = await link(b, k), c = b.choices || {};
-      if (b.contentId !== CONTENT_ID) throw new Stop(409, "Điều khoản vừa được cập nhật. Phụ huynh tải lại trang để đọc bản mới.");
-      if (c.relationship !== true) throw new Stop(400, "Cần xác nhận là cha, mẹ hoặc người giám hộ của em");
-      await tx(async t => {
-        await lock(t, rq.student_id);
-        const now = await current(t, rq.student_id);
-        if (now.id !== rq.id || now.terms_version !== VERSION) throw new Stop(409, "Link này đã cũ. Phụ huynh nhờ cô gửi link mới.");
-        if (now.guardian_at) throw new Stop(409, "Đã có xác nhận trước đó");
-        const study = c.study === true;
-        await record(t, rq, "guardian", "parent_link", [["relationship", "granted"], ["study", study ? "granted" : "refused"], ["capture", study && c.capture === true ? "granted" : "refused"]]);
-        await t("UPDATE consent_requests SET guardian_at=now() WHERE id=$1", [rq.id]);
-      });
-      forget(rq.student_id);
-      return parentView((await q("SELECT * FROM consent_requests WHERE id=$1", [rq.id]))[0], s);
-    },
-    "POST /api/p/withdraw": async ({ b, k }) => { const { rq } = await link(b, k); return withdraw(rq.student_id, rq.id, [].concat(b.purposes || []), "guardian", "parent_link"); },
-
     // ===== Học sinh, trong tiện ích =====
     "POST /api/s/terms": async () => termsFor("student", ""),
     // Đăng ký từ link lớp. Máy đã đăng ký thì giữ nguyên học sinh cũ nên không bị lặp.
@@ -229,23 +206,17 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
     "POST /api/s/state": async ({ b, req }) => {
       const d = await device(req), { rq, e } = await stateOf(d);
       const ses = b.code && !e.stale && !e.withdrawn.study && e.student.study === "granted" ? await session(q, normCode(b.code)) : null;
-      return { name: d.name, ready: !e.stale && !e.withdrawn.study && e.student.study === "granted", pending: !e.guardian.study, student: e.student, allowed: e.allowed, withdrawn: e.withdrawn, stale: e.stale, session: ses ? ses.id : null };
+      return { name: d.name, ready: !e.stale && !e.withdrawn.study && e.student.study === "granted", student: e.student, allowed: e.allowed, withdrawn: e.withdrawn, stale: e.stale, session: ses ? ses.id : null };
     },
     "POST /api/s/withdraw": async ({ b, req }) => { const d = await device(req); return withdraw(d.student_id, d.request_id, [].concat(b.purposes || []), "student", "extension"); },
     "POST /api/s/hb": async ({ b, req }) => {
       const code = normCode(b.code), d = await device(req);
       let a = cache.get(d.student_id);
-      if (!a || a.rid !== d.request_id || Date.now() - a.at > 30000) { const { rq, e } = await stateOf(d); a = { rid: rq.id, at: Date.now(), study: e.allowed.study, capture: e.allowed.capture, pending: !e.stale && !e.withdrawn.study && e.student.study === "granted" && !e.guardian.study }; cache.set(d.student_id, a); }
-      if (!a.study && !a.pending) throw new Stop(403, "Chưa đủ đồng ý để ghi nhận trạng thái học", { stop: true });
+      if (!a || a.rid !== d.request_id || Date.now() - a.at > 30000) { const { rq, e } = await stateOf(d); a = { rid: rq.id, at: Date.now(), study: e.allowed.study, capture: e.allowed.capture }; cache.set(d.student_id, a); }
+      if (!a.study) throw new Stop(403, "Chưa đủ đồng ý để ghi nhận trạng thái học", { stop: true });
       const ses = await session(q, code); if (!ses) return { session: null };
       const c = cls(code); c.on = true; const meet = ["visible", "unfocused", "hidden", "closed"].includes(b.meet) ? b.meet : "closed", away = Math.max(0, Math.min(86400, b.away | 0)), sharing = b.sharing === true;
       let s = c.students[d.student_id];
-      if (a.pending) { // chưa duyệt: chỉ cho cô biết có em đang chờ, không ghi nhận trạng thái học
-        const first = !s; s = c.students[d.student_id] ||= { id: d.student_id, name: d.name, title: "", host: "", st: "wait", viol: 0, reminder: null, mode: "ext", at: Date.now() };
-        s.st = "wait"; s.note = ""; s.name = d.name; s.ava = d.ava; s.seen = Date.now(); live.set(d.student_id, { s, c, code, meet: "visible", sharing: false }); if (first) push(c);
-        return { session: ses.id, pending: true, name: d.name };
-      }
-      if (s && s.st === "wait") { delete c.students[d.student_id]; s = null; }
       if (!s) { s = c.students[d.student_id] = { id: d.student_id, name: d.name, title: "", host: "", windows: 1, meetOpen: true, st: "learn", viol: 0, seen: Date.now(), at: Date.now(), shot: null, reminder: null, capture: false, mode: "ext" }; ev(c, `<b>${esc(label(d.name))}</b> vào lớp`); }
       const prev = s.st, prevNote = s.note || "";
       // Báo ngay khi em rời Meet, không chờ đủ số giây.
@@ -285,7 +256,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
       const out = [], code = u.searchParams.get("code") ? normCode(u.searchParams.get("code")) : null;
       for (const s of await q("SELECT s.id,s.name,s.created_at,left(md5(s.avatar),10) ava,(SELECT count(*)::int FROM evidence_images i WHERE i.student_id=s.id AND i.expires_at>now()) images FROM students s WHERE hidden_at IS NULL AND ($1::text IS NULL OR s.code=$1) AND EXISTS (SELECT 1 FROM consent_requests r WHERE r.student_id=s.id) ORDER BY s.name, s.created_at", [code])) {
         const rq = await current(q, s.id), recs = await recsOf(q, rq.id), e = evaluate(rq, recs);
-        out.push({ ...s, status: status(rq, e), by: recs.some(r => r.actor === "guardian") ? "guardian" : recs.some(r => r.actor === "teacher_attest") ? "teacher" : "", student: e.student, allowed: e.allowed, studentAt: rq.student_at, validUntil: rq.valid_until });
+        out.push({ ...s, status: status(rq, e), student: e.student, allowed: e.allowed, studentAt: rq.student_at, validUntil: rq.valid_until });
       }
       return { students: out };
     },
@@ -334,29 +305,11 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
       const code = normCode(b.code); if (!/^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(code)) throw new Stop(400, "Mã phòng Meet chưa đúng");
       return { url: baseUrl(req) + "/join?c=" + code + "&k=" + linkSig(code) };
     },
-    // Cô xác nhận phụ huynh đã đồng ý. Ghi đúng người xác nhận là cô, không ghi thành phụ huynh.
-    "POST /api/c/attest": async ({ b }) => {
-      if (b.confirm !== true) throw new Stop(400, "Cô cần xác nhận phụ huynh đã đồng ý");
-      let n = 0;
-      for (const id of [].concat(b.ids || []).slice(0, 200)) n += await tx(async t => {
-        await lock(t, id); const rq = await current(t, id); if (!rq) return 0;
-        if (status(rq, evaluate(rq, await recsOf(t, rq.id))) !== "waiting_teacher") return 0;
-        await record(t, rq, "teacher_attest", "teacher", [["study", "granted"], ["capture", "granted"]]);
-        await t("UPDATE consent_requests SET guardian_at=now() WHERE id=$1", [rq.id]); return 1;
-      }).then(x => { forget(id); return x; });
-      return { approved: n };
-    },
-    "POST /api/c/parent-link": async ({ b, req }) => {
-      const token = rnd(32);
-      await tx(async t => { await lock(t, b.id); const rq = await current(t, b.id); if (!rq) throw new Stop(404, "Không có học sinh này"); await t("UPDATE consent_requests SET link_hash=$2, link_expires_at=$3 WHERE id=$1", [rq.id, sha(token), new Date(Date.now() + LINK_DAYS * DAY)]); });
-      return { url: baseUrl(req) + "/xac-nhan#" + token };
-    },
     "POST /api/c/remove": async ({ b }) => {
       await tx(async t => { await lock(t, b.id); await t("UPDATE students SET hidden_at=now(), avatar=NULL WHERE id=$1", [b.id]); await t("UPDATE student_devices SET revoked_at=now() WHERE student_id=$1 AND revoked_at IS NULL", [b.id]); await t("DELETE FROM evidence_images WHERE student_id=$1", [b.id]); });
       forget(b.id); const l = live.get(b.id); if (l) { delete l.c.students[b.id]; live.delete(b.id); push(l.c); }
       return { ok: 1 };
     },
-    "POST /api/c/withdraw": async ({ b }) => withdraw(b.id, null, [].concat(b.purposes || []), "teacher_for_guardian", "teacher"),
     "GET /api/c/history": async ({ u }) => ({
       records: await q("SELECT id::text,purpose,decision,actor,channel,terms_version,at FROM consent_records WHERE student_id=$1 ORDER BY id DESC", [u.searchParams.get("id")]),
       captures: await q("SELECT at,result,reason FROM capture_log WHERE student_id=$1 ORDER BY id DESC LIMIT 50", [u.searchParams.get("id")]) }),
@@ -397,22 +350,9 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
     }
   };
   const baseUrl = req => (env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || `http://${req.headers.host}`).replace(/\/$/, "");
-  async function link(b, k) {
-    if (limited(k, 30)) throw new Stop(429, "Thử quá nhiều lần. Vui lòng đợi 10 phút.");
-    const [rq] = /^[0-9a-f]{64}$/.test(b.token || "") ? await q("SELECT * FROM consent_requests WHERE link_hash=$1", [sha(b.token)]) : [];
-    if (!rq) { miss(k); throw new Stop(404, "Link không đúng hoặc đã được thay bằng link mới"); }
-    if (!rq.guardian_at && new Date(rq.link_expires_at) < Date.now()) throw new Stop(410, "Link đã hết hạn. Phụ huynh nhờ cô gửi lại.");
-    const [s] = await q("SELECT * FROM students WHERE id=$1", [rq.student_id]);
-    return { rq, s };
-  }
-  async function parentView(rq, s) {
-    const recs = await recsOf(q, rq.id), e = evaluate(rq, recs), cur = await current(q, rq.student_id);
-    return { student: s.name, teacher: env.TEACHER_NAME, teacherContact: env.TEACHER_CONTACT, terms: termsFor("guardian", s.name || "[chưa có tên]"), confirmed: !!rq.guardian_at, byTeacher: recs.some(r => r.actor === "teacher_attest"), guardianAt: rq.guardian_at, studentAt: rq.student_at, choices: e.guardian, studentChoices: e.student, withdrawn: e.withdrawn, allowed: e.allowed, stale: e.stale, replaced: cur.id !== rq.id, validUntil: rq.valid_until };
-  }
 
   const handle = async function (req, res, u) {
-    if (req.method === "GET" && u.pathname === "/xac-nhan") { html(res, "parent.html"); return true; }
-    if (!/^\/api\/[psc]\//.test(u.pathname)) return false;
+    if (!/^\/api\/[sc]\//.test(u.pathname)) return false;
     const r = routes[req.method + " " + u.pathname];
     if (!r) { send(res, { error: "not found" }, 404); return true; }
     try {

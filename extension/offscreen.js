@@ -47,7 +47,6 @@ async function beat(stopped) {
       wait = { phase: "wait", title: "Đang chờ cô bắt đầu buổi học", info: "Chưa ghi nhận gì." }; return;
     }
     name = d.name;
-    if (d.pending) { wait = { phase: "wait", title: "Đang chờ cô duyệt", info: "Chưa ghi nhận gì. Em cứ học bình thường.", needName: !name }; return; }
     cfg = d; if (!d.capture) dropStream();              // quyền chụp mất thì ngắt luồng ngay
     if (d.reminder) { note("Cô nhắc em 💌", d.reminder); remindSound(); err = "Cô nhắc: " + d.reminder; setTimeout(() => { if (err.startsWith("Cô nhắc")) { err = ""; draw(); } }, 20000); }
   } catch (e) {
