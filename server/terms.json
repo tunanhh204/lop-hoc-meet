@@ -1,28 +1,28 @@
 {
-  "version": "2026-12-22",
-  "source": "Mục 4, tài liệu Thiết kế tiện ích giám sát lớp học trên Google Meet",
-  "guardian": {
-    "title": "Đồng ý cho lớp giám sát buổi học online",
-    "paragraphs": [
-      "Trong giờ học trên Google Meet, tiện ích ghi nhận: giờ vào và ra, việc rời tab Meet, tình trạng kết nối và chia sẻ màn hình.",
-      "Khi con rời Meet quá số giây cô đặt, tiện ích chụp **toàn bộ màn hình** máy con. Ảnh có thể chứa tin nhắn hoặc nội dung riêng tư đang mở.",
-      "Chỉ cô giáo xem ảnh trên hệ thống. Cô có thể gửi ảnh cho phụ huynh của chính em đó. Ảnh tự xoá sau 7 ngày, nhật ký sau 7 ngày, báo cáo sau 30 ngày.",
-      "Tiện ích không ghi phím gõ, âm thanh hay video, và không chạy ngoài giờ học. Dữ liệu lưu trên máy chủ ở nước ngoài. Người chịu trách nhiệm: [tên cô, số liên hệ].",
-      "Phụ huynh có thể rút đồng ý hoặc yêu cầu xoá dữ liệu bất cứ lúc nào, bằng nút “Rút đồng ý” hoặc nhắn cô."
-    ],
-    "choices": [
-      { "id": "relationship", "text": "Tôi là cha, mẹ hoặc người giám hộ của em [tên em]." },
-      { "id": "study", "text": "Tôi đồng ý cho ghi nhận trạng thái học như trên." },
-      { "id": "capture", "text": "Tôi đồng ý cho tự chụp màn hình và gửi ảnh cho tôi làm bằng chứng." }
-    ]
-  },
+  "version": "2026-12-25",
+  "source": "Soạn lại cho tiện ích 3.0: tách ba mục đồng ý, thêm chế độ tập trung và thoát khẩn cấp",
   "student": {
     "paragraphs": [
-      "Trong giờ học, cô biết khi em rời tab Meet. Rời quá lâu, tiện ích sẽ chụp toàn bộ màn hình của em; cô xem và có thể gửi cho bố mẹ em. Hãy đóng tin nhắn và nội dung riêng tư trước giờ học. Em luôn có thể bấm “Dừng ngay”, cô sẽ thấy là em đã dừng."
+      "Chỉ trong giờ học cô mở, tiện ích ghi lại: giờ em vào và ra, lúc em rời Meet và rời bao lâu, tình trạng kết nối và chia sẻ màn hình.",
+      "Khi em rời Meet sang trang cô chưa cho phép, tiện ích chụp toàn bộ màn hình của em và báo cho em biết. Cô xem ảnh và có thể gửi cho bố mẹ em. Em hãy đóng tin nhắn và nội dung riêng tư trước giờ học.",
+      "Khi cô bật chế độ tập trung, tiện ích đưa em về phòng Meet, chặn trang ngoài danh sách cô cho phép và đóng tab trống vừa mở. Tab em mở từ trước không bị đóng.",
+      "Tiện ích không ghi địa chỉ trang em xem, phím gõ, mật khẩu, âm thanh hay video, và không chạy ngoài giờ học. Hết buổi, mọi giới hạn tự tắt.",
+      "Ảnh và nhật ký tự xoá sau 7 ngày, số liệu buổi học sau 30 ngày. Dữ liệu lưu trên máy chủ ở nước ngoài. Người phụ trách: [tên cô, số liên hệ].",
+      "Có việc gấp, em bấm “Thoát khẩn cấp”: giám sát và giới hạn dừng ngay, cô sẽ được báo. Em rút lại từng mục đồng ý được trong biểu tượng tiện ích."
     ],
     "choices": [
-      { "id": "study", "text": "Em đã đọc và đồng ý được giám sát trong giờ học." },
-      { "id": "capture", "text": "Em đồng ý cho chụp màn hình khi em rời Meet." }
+      {
+        "id": "study",
+        "text": "Em đồng ý để cô biết trạng thái học của em trong giờ học."
+      },
+      {
+        "id": "capture",
+        "text": "Em đồng ý cho chụp màn hình khi em rời Meet."
+      },
+      {
+        "id": "focus",
+        "text": "Em đồng ý tham gia chế độ tập trung khi cô bật."
+      }
     ]
   }
 }

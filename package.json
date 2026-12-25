@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node server/server.js",
+    "build": "node scripts/dong-goi.js",
     "test": "node --test --test-concurrency=1 test/auth.test.js test/consent.test.js"
   },
   "engines": {

@@ -100,7 +100,7 @@ test("Đăng nhập: sai tài khoản, sai mật khẩu, cookie giả, sai nhi�
   assert.equal((await call("/api/t/remind?code=" + CODE, { id: "all" })).s, 401);
   for (let i = 0; i < 10; i++) await L("cogiao", "sai", "7.0.0.2"); assert.equal((await L("cogiao", KEY, "7.0.0.2")).s, 429);
 });
-test("Điều khoản học sinh trên trang giống hệt Mục 4", async () => { const t = require("../server/terms.json"); assert.deepEqual((await T()).paragraphs, t.student.paragraphs); });
+test("Điều khoản học sinh trên trang đúng bằng terms.json, đã điền người phụ trách; ba mục đồng ý tách riêng", async () => { const t = require("../server/terms.json"); assert.deepEqual((await T()).paragraphs, t.student.paragraphs.map(p => p.replace("[tên cô, số liên hệ]", "Cô Thử, 0900000000"))); assert.deepEqual((await T()).choices.map(c => c.id), ["study", "capture", "focus"]); });
 test("Ảnh quá hạn không xem được", async () => { const p = await full("Quá hạn"); await hb(p); await shoot(p); await db.query("UPDATE evidence_images SET expires_at=now()-interval '1 second' WHERE student_id=$1", [p.id]); assert.equal(await images(p), 0); });
 
 test("Ảnh đại diện học sinh: chỉ khi em đồng ý, chỉ từ Google, cô mới xem được, rút hoặc xoá là mất", async () => {

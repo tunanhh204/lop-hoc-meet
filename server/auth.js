@@ -1,6 +1,6 @@
 // Tài khoản vào trang quản lý. Mỗi người một tài khoản (email + mật khẩu, hoặc Google), thấy chung lớp và học sinh. Học sinh không cần tài khoản.
 // Muốn có tài khoản phải có mã kích hoạt, vì trang này công khai. Người đầu tiên dùng TEACHER_KEY; người sau dùng mã do người đang có tài khoản tạo trên trang.
-// Mọi mã chỉ dùng một lần. Mất hết lối vào: đổi TEACHER_KEY trên Render là có mã kích hoạt mới.
+// Mã tạo trên trang dùng một lần. TEACHER_KEY dùng lại được: là lối vào dự phòng của admin, cũng đặt lại được mật khẩu. Đổi TEACHER_KEY trên Render là mã cũ hết tác dụng.
 const crypto = require("crypto"), { promisify } = require("util"), scrypt = promisify(crypto.scrypt), env = process.env, photo = require("./photo");
 const sha = s => crypto.createHash("sha256").update(String(s)).digest("hex");
 const esc = s => String(s == null ? "" : s).replace(/[<>&]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));
@@ -8,7 +8,7 @@ const same = (a, b) => crypto.timingSafeEqual(Buffer.from(sha(a)), Buffer.from(s
 const DAYS = 30, RESET_MIN = 30, MIN_LEN = 10, INVITE_HOURS = 24, MAX_USERS = 20, ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/, BAD_CODE = "Mã kích hoạt chưa đúng, đã dùng hoặc đã hết hạn";
 
-module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
+module.exports = ({ KEY, body, send, onRemove = () => {}, audit = () => {} }) => {
   const SECRET = env.CONSENT_SECRET || "", envMark = crypto.createHmac("sha256", SECRET).update("khoa-goc:" + KEY).digest("hex");
   const ADMIN_EMAIL = (env.ADMIN_EMAIL || "nhtuananh04.dev@gmail.com").trim().toLowerCase();
   // Tài khoản tạm "cogiao" + TEACHER_KEY, chỉ dùng được khi chưa có tài khoản nào.
@@ -156,7 +156,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
       const raw = Array.from({ length: 12 }, () => ABC[crypto.randomInt(ABC.length)]).join(""), code = raw.match(/.{4}/g).join("-");
       await pool.query("DELETE FROM admin_codes WHERE expires_at<now()-interval '30 days'");
       if (+(await pool.query("SELECT count(*) n FROM admin_codes WHERE used_at IS NULL AND expires_at>now()")).rows[0].n >= 10) return send(res, { error: "Đang có 10 mã chưa dùng. Cô bấm Huỷ các mã chưa dùng rồi tạo lại." }, 409);
-      await pool.query("INSERT INTO admin_codes(code_hash,expires_at) VALUES($1,now()+make_interval(hours => $2))", [codeHash(code), INVITE_HOURS]); send(res, { code, hours: INVITE_HOURS });
+      await pool.query("INSERT INTO admin_codes(code_hash,expires_at) VALUES($1,now()+make_interval(hours => $2))", [codeHash(code), INVITE_HOURS]); audit(u, "INVITE_CREATED", ""); send(res, { code, hours: INVITE_HOURS });
     },
     async "/api/users/cancel-invites"(req, res) { const u = await member(req, res); if (!u) return; if (!isManager(u)) return send(res, { error: "Chỉ admin hoặc người quản lý mới làm được việc này." }, 403); send(res, { ok: 1, n: (await pool.query("DELETE FROM admin_codes WHERE used_at IS NULL AND expires_at IS NOT NULL")).rowCount }); },
     async "/api/users/role"(req, res, b) {
@@ -165,7 +165,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
       const x = users.get(+b.id); if (!x) return send(res, { error: "Không thấy tài khoản" }, 404);
       if (String(x.email).toLowerCase() === ADMIN_EMAIL) return send(res, { error: "Tài khoản admin luôn có toàn quyền." }, 400);
       const role = b.role === "manager" ? "manager" : "teacher";
-      await pool.query("UPDATE admin_users SET role=$2 WHERE id=$1", [x.id, role]); await refresh(); send(res, { ok: 1, role });
+      await pool.query("UPDATE admin_users SET role=$2 WHERE id=$1", [x.id, role]); await refresh(); audit(u, "ACCOUNT_ROLE_CHANGED", x.email + " → " + role); send(res, { ok: 1, role });
     },
     async "/api/users/remove"(req, res, b) {
       const u = await member(req, res); if (!u) return;
@@ -173,7 +173,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
       const x = users.get(+b.id);
       if (x && String(x.email).toLowerCase() === ADMIN_EMAIL) return send(res, { error: "Không thể gỡ tài khoản admin." }, 400);
       if (!x) return send(res, { error: "Tài khoản này đã được gỡ" }, 404); if (x.id === u.id) return send(res, { error: "Không tự gỡ tài khoản đang dùng được" }, 400);
-      await tx(async c => { await c.query("DELETE FROM admin_users WHERE id=$1", [x.id]); await c.query("DELETE FROM admin_resets WHERE email=$1", [x.email]); }); await refresh(); onRemove(x.id); send(res, { ok: 1 });
+      await tx(async c => { if ((await c.query("SELECT 1 FROM information_schema.columns WHERE table_name='classes' AND column_name='owner_id'")).rowCount) await c.query("UPDATE classes SET owner_id=$2 WHERE owner_id=$1", [x.id, u.id]); /* lớp của người bị gỡ chuyển cho admin, không thành lớp chung */ await c.query("DELETE FROM admin_users WHERE id=$1", [x.id]); await c.query("DELETE FROM admin_resets WHERE email=$1", [x.email]); }); await refresh(); onRemove(x.id); audit(u, "ACCOUNT_REMOVED", x.email); send(res, { ok: 1 });
     },
     async "/api/auth-state"(req, res) { await load(); send(res, { setup: needSetup(), mail: mailReady, google: googleReady }); },
     // Không có mã: quên mật khẩu. Có mã kích hoạt: tạo tài khoản mới.
@@ -221,5 +221,5 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
     try { await r(req, res, (await body(req)) || {}); } catch (e) { console.error(u.pathname, e.message); if (!res.headersSent) send(res, { error: "Máy chủ chưa kết nối được dữ liệu. Cô thử lại sau ít phút." }, 503); }
     return true;
   }
-  return { who, handle };
+  return { who, handle, isAdmin, isManager: u => isManager(u) || !!u && u === MASTER, roleOf };
 };
