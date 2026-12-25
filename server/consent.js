@@ -19,11 +19,15 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
   const SECRET = env.CONSENT_SECRET || "";
   const mac = s => crypto.createHmac("sha256", SECRET).update(s).digest("hex");
   const missing = [["DATABASE_URL", env.DATABASE_URL], ["CONSENT_SECRET", SECRET.length >= 16], ["TEACHER_NAME", env.TEACHER_NAME], ["TEACHER_CONTACT", env.TEACHER_CONTACT]].filter(x => !x[1]).map(x => x[0]);
-  let pool, initing;
+  let pool, initing, MAINT = false;
   if (!missing.length) {
     const { Pool } = require("pg");
     pool = new Pool({ connectionString: env.DATABASE_URL, max: 8, connectionTimeoutMillis: 5000, query_timeout: 8000, idleTimeoutMillis: 30000 });
     pool.on("error", e => console.error("Database:", e.message));
+    pool.query("CREATE TABLE IF NOT EXISTS app_settings (key text PRIMARY KEY, value text)")
+      .then(() => pool.query("SELECT value FROM app_settings WHERE key='maintenance'"))
+      .then(r => { MAINT = !!(r.rows[0] && r.rows[0].value === "1"); if (MAINT) console.warn("ĐANG BẬT chế độ bảo trì"); })
+      .catch(e => console.error("Nạp cờ bảo trì:", e.message));
   } else console.warn("Chưa bật hệ thống đồng ý, thiếu: " + missing.join(", ") + ". Không chụp ảnh học sinh nào.");
 
   const init = () => initing ||= (async () => {
@@ -36,6 +40,12 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
     const c = await pool.connect();
     try { await c.query("BEGIN"); const r = await fn(async (s, p) => (await c.query(s, p)).rows); await c.query("COMMIT"); return r; }
     catch (e) { await c.query("ROLLBACK").catch(() => {}); throw e; } finally { c.release(); }
+  }
+  // Tài khoản chủ = người đầu tiên có tài khoản (kích hoạt bằng TEACHER_KEY), id nhỏ nhất.
+  async function isOwner(req) {
+    const me = await teacherAuth(req); if (!me) return false;
+    const [o] = await q("SELECT id FROM admin_users ORDER BY id LIMIT 1");
+    return !!(o && String(o.id) === String(me.id));
   }
   async function purge() {
     await pool.query("DELETE FROM evidence_images WHERE expires_at < now()");
@@ -311,6 +321,15 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
       });
       return { ok: 1 };
     },
+    // ===== Chế độ bảo trì =====
+    "GET /api/c/maintenance": async ({ req }) => ({ on: MAINT, owner: await isOwner(req) }),
+    "POST /api/c/maintenance": async ({ b, req }) => {
+      if (!await isOwner(req)) throw new Stop(403, "Chỉ tài khoản quản trị đầu tiên (người kích hoạt bằng mã KEY) mới bật/tắt được chế độ bảo trì.");
+      MAINT = !!b.on;
+      await q("INSERT INTO app_settings(key,value) VALUES('maintenance',$1) ON CONFLICT (key) DO UPDATE SET value=$1", [MAINT ? "1" : "0"]);
+      console.warn(MAINT ? "Bật chế độ bảo trì" : "Tắt chế độ bảo trì");
+      return { on: MAINT };
+    },
     "POST /api/c/class-link": async ({ b, req }) => {
       const code = normCode(b.code); if (!/^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(code)) throw new Stop(400, "Mã phòng Meet chưa đúng");
       return { url: baseUrl(req) + "/join?c=" + code + "&k=" + linkSig(code) };
@@ -391,7 +410,7 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
     return { student: s.name, teacher: env.TEACHER_NAME, teacherContact: env.TEACHER_CONTACT, terms: termsFor("guardian", s.name || "[chưa có tên]"), confirmed: !!rq.guardian_at, byTeacher: recs.some(r => r.actor === "teacher_attest"), guardianAt: rq.guardian_at, studentAt: rq.student_at, choices: e.guardian, studentChoices: e.student, withdrawn: e.withdrawn, allowed: e.allowed, stale: e.stale, replaced: cur.id !== rq.id, validUntil: rq.valid_until };
   }
 
-  return async function handle(req, res, u) {
+  const handle = async function (req, res, u) {
     if (req.method === "GET" && u.pathname === "/xac-nhan") { html(res, "parent.html"); return true; }
     if (!/^\/api\/[psc]\//.test(u.pathname)) return false;
     const r = routes[req.method + " " + u.pathname];
@@ -410,4 +429,6 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
     }
     return true;
   };
+  handle.maint = () => MAINT;
+  return handle;
 };

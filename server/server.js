@@ -41,6 +41,12 @@ http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x");
   if (req.method === "OPTIONS") return send(res, {});
   if (await auth.handle(req, res, u)) return;
+  // Trạng thái bảo trì cho trang web (công khai, không cần đăng nhập)
+  if (u.pathname === "/api/maint") return send(res, { on: !!(consent.maint && consent.maint()) });
+  if (consent.maint && consent.maint()) {
+    if (u.pathname.startsWith("/api/s/")) return send(res, { maintenance: 1, error: "Phần mềm đang được cập nhật, em quay lại sau ít phút nhé." }, 503);
+    if (u.pathname === "/join") { res.writeHead(503, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", "Retry-After": "90", "X-Frame-Options": "DENY" }); return res.end(fs.readFileSync(path.join(__dirname, "maintenance.html"))); }
+  }
   if (await consent(req, res, u)) return;
   if (u.pathname === "/") { res.writeHead(302, { Location: "/teacher" }); return res.end(); }
   if (u.pathname === "/ui.css" || u.pathname === "/ui.js") { res.writeHead(200, { "Content-Type": (u.pathname === "/ui.js" ? "text/javascript" : "text/css") + "; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(path.join(__dirname, u.pathname))); }

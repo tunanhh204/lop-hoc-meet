@@ -65,3 +65,6 @@ CREATE TABLE IF NOT EXISTS classes (
   created_at timestamptz NOT NULL DEFAULT now());
 ALTER TABLE students ADD COLUMN IF NOT EXISTS code text;
 CREATE INDEX IF NOT EXISTS students_code ON students(code) WHERE hidden_at IS NULL;
+
+-- Cài đặt chung (vd cờ bảo trì)
+CREATE TABLE IF NOT EXISTS app_settings (key text PRIMARY KEY, value text);
