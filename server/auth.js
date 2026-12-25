@@ -59,6 +59,8 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
     await load(); const u = +m[1] ? users.get(+m[1]) : users.size ? null : MASTER; return u && same(m[3], sign(u, m[2])) ? u : null;
   };
 
+  const ownerId = () => users.size ? Math.min(...users.keys()) : null;
+  const isOwner = u => !!(u && u.id && u.id === ownerId());
   let fails = new Map(), asks = new Map(); setInterval(() => { fails = new Map(); }, 6e5).unref(); setInterval(() => { asks = new Map(); }, 36e5).unref();
   const ipOf = req => sha(String(req.headers["x-forwarded-for"] || req.socket.remoteAddress).split(",")[0].trim());
   const add = (m, ...ks) => ks.forEach(k => m.set(k, (m.get(k) || 0) + 1)), over = (m, k, n) => (m.get(k) || 0) >= n;
@@ -124,7 +126,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
     async "/api/me"(req, res) {
       const u = await who(req); if (!u) return send(res, { error: "Cô cần đăng nhập lại" }, 401);
       const a = (u.id && (await pool.query("SELECT name, full_name, avatar, google_avatar FROM admin_users WHERE id=$1", [u.id])).rows[0]) || {};
-      send(res, { email: u.email, name: a.name || "", full: a.full_name || "", hasPass: !!u.hash, avatar: a.avatar || a.google_avatar || "", own: !!a.avatar });
+      send(res, { email: u.email, name: a.name || "", full: a.full_name || "", hasPass: !!u.hash, avatar: a.avatar || a.google_avatar || "", own: !!a.avatar, owner: isOwner(u) });
     },
     async "/api/profile"(req, res, b) { const u = await member(req, res); if (!u) return; const name = nick(b.name), full = nick(b.full); await pool.query("UPDATE admin_users SET name=$2, full_name=$3 WHERE id=$1", [u.id, name || null, full || null]); send(res, { ok: 1, name, full }); },
     // Đổi mật khẩu khi đang đăng nhập: phải biết mật khẩu cũ. Máy khác bị đăng xuất, máy này giữ nguyên.
@@ -148,14 +150,17 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
     },
     async "/api/users/invite"(req, res) {
       const u = await member(req, res); if (!u) return;
+      if (!isOwner(u)) return send(res, { error: "Chỉ tài khoản quản trị đầu tiên mới tạo mã kích hoạt được." }, 403);
       const raw = Array.from({ length: 12 }, () => ABC[crypto.randomInt(ABC.length)]).join(""), code = raw.match(/.{4}/g).join("-");
       await pool.query("DELETE FROM admin_codes WHERE expires_at<now()-interval '30 days'");
       if (+(await pool.query("SELECT count(*) n FROM admin_codes WHERE used_at IS NULL AND expires_at>now()")).rows[0].n >= 10) return send(res, { error: "Đang có 10 mã chưa dùng. Cô bấm Huỷ các mã chưa dùng rồi tạo lại." }, 409);
       await pool.query("INSERT INTO admin_codes(code_hash,expires_at) VALUES($1,now()+make_interval(hours => $2))", [codeHash(code), INVITE_HOURS]); send(res, { code, hours: INVITE_HOURS });
     },
-    async "/api/users/cancel-invites"(req, res) { const u = await member(req, res); if (!u) return; send(res, { ok: 1, n: (await pool.query("DELETE FROM admin_codes WHERE used_at IS NULL AND expires_at IS NOT NULL")).rowCount }); },
+    async "/api/users/cancel-invites"(req, res) { const u = await member(req, res); if (!u) return; if (!isOwner(u)) return send(res, { error: "Chỉ tài khoản quản trị đầu tiên mới làm được việc này." }, 403); send(res, { ok: 1, n: (await pool.query("DELETE FROM admin_codes WHERE used_at IS NULL AND expires_at IS NOT NULL")).rowCount }); },
     async "/api/users/remove"(req, res, b) {
-      const u = await member(req, res); if (!u) return; const x = users.get(+b.id);
+      const u = await member(req, res); if (!u) return;
+      if (!isOwner(u)) return send(res, { error: "Chỉ tài khoản quản trị đầu tiên mới gỡ quyền được." }, 403);
+      const x = users.get(+b.id);
       if (!x) return send(res, { error: "Tài khoản này đã được gỡ" }, 404); if (x.id === u.id) return send(res, { error: "Không tự gỡ tài khoản đang dùng được" }, 400);
       await tx(async c => { await c.query("DELETE FROM admin_users WHERE id=$1", [x.id]); await c.query("DELETE FROM admin_resets WHERE email=$1", [x.email]); }); await refresh(); onRemove(x.id); send(res, { ok: 1 });
     },
