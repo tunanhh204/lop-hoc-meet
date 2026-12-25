@@ -31,7 +31,7 @@ async function idle(s, ui) {
 async function update() {
   say("Đang kiểm tra…"); const { ver, info } = await ctl("check"); say(""); const V = VS[ver.status] || VS.UNKNOWN_VERSION; if (ver.status === "UP_TO_DATE") { await main(); return say(ver.newer ? "Bản trên máy em mới hơn bản đang phát." : "Em đang dùng bản mới nhất."); }
   const notes = ver.notes && ver.notes.length ? el("ul") : null; if (notes) for (const n of ver.notes) notes.append(el("li", "", n));
-  put(card(state(...V), kv("Phiên bản hiện tại", VERSION), kv("Phiên bản mới nhất", ver.latest || "chưa rõ"), notes, row(...(info.it === "development" ? [btn("Tải và xem cách cập nhật", "go", async () => tab(DEFAULT_SERVER + "/cai-dat#cap-nhat")), btn("Đã chép đè, nạp lại", "", async () => { await ctl("reload"); window.close(); })] : [btn("Cập nhật ngay", "go", async () => { const r = await ctl("pull"); say(r.text || ""); })])), btn("Quay lại", "lnk", main)));
+  put(card(state(...V), kv("Phiên bản hiện tại", VERSION), kv("Phiên bản mới nhất", ver.latest || "chưa rõ"), notes, row(...(info.it === "development" ? [btn("Tải bản mới", "go", async () => tab(DEFAULT_SERVER + "/cai-dat#cap-nhat")), btn("Nạp lại tiện ích", "", async () => { await ctl("reload"); window.close(); })] : [btn("Cập nhật ngay", "go", async () => { const r = await ctl("pull"); say(r.text || ""); })])), btn("Quay lại", "lnk", main)));
 }
 // ---- Đồng ý: xem và rút lại từng mục ----
 async function consents() {

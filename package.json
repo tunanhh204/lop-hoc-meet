@@ -8,7 +8,7 @@
     "test": "node --test --test-concurrency=1 test/unit.test.js test/auth.test.js test/consent.test.js test/focus.test.js",
     "test:unit": "node --test test/unit.test.js",
     "test:upgrade": "node --test --test-concurrency=1 test/upgrade.test.js",
-    "test:ui": "node --test --test-concurrency=1 test/ui.test.js",
+    "test:ui": "node --test --test-concurrency=1 test/ui.test.js test/browser.test.js",
     "test:e2e": "bash test/e2e.sh",
     "test:load": "node test/load.js 30 50 100"
   },

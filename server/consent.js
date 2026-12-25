@@ -191,7 +191,9 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
       let old = await device(req).catch(e => { if (e instanceof Stop) return null; throw e; });
       // Cài lại tiện ích thì mất mã trên máy; khoá khôi phục trong trình duyệt giúp nhận ra em cũ, không sinh thêm một học sinh.
       if (!old && /^[0-9a-f]{48}$/.test(b.keep || "")) { const [y] = await q("SELECT s.id student_id, s.name, (SELECT device_id FROM student_devices d WHERE d.student_id=s.id ORDER BY created_at DESC LIMIT 1) device_id FROM students s WHERE keep_hash=$1 AND hidden_at IS NULL", [sha(b.keep)]); if (y) old = { ...y, device_id: null, token_hash: null }; }
-      const study = c.study === true, yes = p => study && c[p] === true ? "granted" : "refused", sid = old ? old.student_id : rnd(6), keep = rnd(24);
+      const study = c.study === true, yes = p => study && c[p] === true ? "granted" : "refused", sid = old ? old.student_id : rnd(6);
+      // Bản 2.x không biết trả khoá khôi phục về trang, nên trang tự tạo khoá và gửi kèm trong choices. Nhờ vậy em thay bản 2.x bằng bản mới vẫn là em cũ.
+      const keep = /^[0-9a-f]{48}$/.test(c.keep || "") ? c.keep : rnd(24);
       await tx(async t => {
         if (old) await lock(t, sid); else await t("INSERT INTO students(id,name) VALUES($1,'')", [sid]);
         const rq = { id: rnd(8), student_id: sid, guardian_id: null, terms_version: VERSION };
@@ -204,6 +206,24 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
       });
       forget(sid); const l = live.get(sid); if (l) { l.s.fc = yes("focus"); F.nudge(l.code, [sid]); }
       return { token, keep };
+    },
+    // Vừa cài lại tiện ích trên cùng trình duyệt: nối lại đúng em cũ mà không bắt tích lại. KHÔNG tạo thêm bản ghi đồng ý nào;
+    // điều khoản đã đổi, hết hạn, hoặc em đã rút mục giám sát thì phải đồng ý lại từ đầu.
+    "POST /api/s/restore": async ({ b, req }) => {
+      const k = "enroll:" + who(req), again = "Em đồng ý lại một lần nhé."; if (limited(k, 20)) throw new Stop(429, "Thử nhiều lần quá. Em đợi 10 phút nhé.");
+      const code = normCode(b.c); if (b.k !== linkSig(code)) { miss(k); throw new Stop(403, "Link lớp không đúng. Em nhờ cô gửi lại link."); }
+      if (spent("noi:" + code, 600)) throw new Stop(429, "Lớp đang có quá nhiều lượt vào. Em đợi 10 phút nhé."); spend("noi:" + code);
+      const h = /^[0-9a-f]{48}$/.test(b.keep || "") ? sha(b.keep) : null, [y] = h ? await q("SELECT id FROM students WHERE keep_hash=$1 AND hidden_at IS NULL", [h]) : []; if (!y) throw new Stop(404, again);
+      const token = rnd(32), keep = rnd(24);
+      await tx(async t => {
+        await lock(t, y.id); const [o] = await t("SELECT 1 FROM students WHERE id=$1 AND keep_hash=$2 AND hidden_at IS NULL", [y.id, h]), rq = o && await current(t, y.id), e = rq && evaluate(rq, await recsOf(t, rq.id));
+        if (!e || e.stale || e.withdrawn.study || e.student.study !== "granted") throw new Stop(409, again);
+        await t("UPDATE student_devices SET revoked_at=now() WHERE student_id=$1 AND revoked_at IS NULL", [y.id]);
+        await t("INSERT INTO student_devices(token_hash,request_id,student_id) VALUES($1,$2,$3)", [sha(token), rq.id, y.id]);
+        await t("UPDATE students SET code=$2, keep_hash=$3 WHERE id=$1", [y.id, code, sha(keep)]);
+        await t("INSERT INTO class_students(code,student_id) VALUES($1,$2) ON CONFLICT DO NOTHING", [code, y.id]);
+      });
+      forget(y.id); return { token, keep };
     },
     "POST /api/s/name": async ({ b, req }) => {
       const d = await device(req), name = txt(b.name, 60); if (name.length < 2) throw new Stop(400, "Em ghi họ và tên nhé");

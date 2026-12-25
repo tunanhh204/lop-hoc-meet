@@ -1,6 +1,6 @@
 # Lớp học Meet 🎀
 
-Giúp cô giáo theo dõi và giữ lớp Google Meet tập trung, có sự đồng ý của học sinh. Gồm trang web cho cô và một extension Chrome cho học sinh. Cô không cần cài gì.
+Giúp cô giáo theo dõi và giữ lớp Google Meet tập trung, có sự đồng ý của học sinh. Gồm trang web cho cô và một extension cho học sinh, dùng được trên Chrome, Cốc Cốc, Edge, Brave và Opera trên máy tính. Cô không cần cài gì.
 
 - Cô: https://lop-hoc-meet.onrender.com/teacher
 - Học sinh: link lớp cô gửi

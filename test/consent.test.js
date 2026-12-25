@@ -75,6 +75,24 @@ test("Bằng chứng không sửa, không xoá được; sửa lén thì bị ph
   await db.query("ALTER TABLE consent_records DISABLE TRIGGER ALL"); await db.query("UPDATE consent_records SET decision='refused' WHERE id=2"); assert.match((await teacher("export")).d, /KHÔNG ĐẠT từ bản ghi 2/);
   await db.query("UPDATE consent_records SET decision='granted' WHERE id=2"); await db.query("ALTER TABLE consent_records ENABLE TRIGGER ALL"); assert.match((await teacher("export")).d, /toàn vẹn: đạt/);
 });
+// Bản 2.x không trả khoá khôi phục về trang nên trang tự tạo khoá, gửi kèm trong choices. Cài bản mới xong, trang dùng khoá đó để nối lại em.
+const recs = async id => (await db.query("SELECT count(*)::int n FROM consent_records WHERE student_id=$1", [id])).rows[0].n, restore = async (keep, o = {}) => call("/api/s/restore", { c: CODE, k: await KS(), keep, ...o }, { "x-forwarded-for": "10.7.0." + ip++ });
+async function viaOld(name, more = {}) { const keep = crypto.randomBytes(24).toString("hex"), r = await call("/api/s/enroll", { c: CODE, k: await KS(), contentId: (await T()).contentId, choices: { study: true, capture: true, focus: true, keep, ...more } }, { "x-forwarded-for": "10.7.1." + ip++ }); assert.equal(r.s, 200); assert.equal(r.d.keep, keep); await stu("name", { name }, r.d.token); return { keep, tok: r.d.token, id: (await teacher("list")).d.students.find(s => s.name === name).id }; }
+test("Thay bản 2.x bằng bản mới: tích một lần, nối lại đúng em cũ, không ghi thêm lần đồng ý nào", async () => {
+  const p = await viaOld("Nối Lại"), n = await recs(p.id), all = (await teacher("list")).d.students.length, a = await restore(p.keep); assert.equal(a.s, 200); assert.match(a.d.keep, /^[0-9a-f]{48}$/); assert.notEqual(a.d.keep, p.keep);
+  assert.equal((await stu("state", {}, p.tok)).s, 401); const s = (await stu("state", {}, a.d.token)).d; assert.equal(s.ready, true); assert.equal(s.name, "Nối Lại"); assert.equal(await recs(p.id), n); assert.equal((await teacher("list")).d.students.length, all);
+  assert.equal((await restore(p.keep)).s, 404); const q = { tok: a.d.token, id: p.id }; await hb(q); assert.equal((await shoot(q)).s, 200); assert.match((await teacher("export")).d, /toàn vẹn: đạt/); // khoá dùng một lần
+});
+test("Nối lại giữ nguyên mục em đã từ chối; khoá sai kiểu trong choices thì máy chủ tự tạo khoá", async () => {
+  const p = await viaOld("Nối Không Chụp", { capture: false }), a = await restore(p.keep); assert.equal(a.s, 200); const s = (await stu("state", {}, a.d.token)).d; assert.equal(s.ready, true); assert.equal(s.allowed.capture, false); assert.equal(s.allowed.focus, true);
+  const r = await call("/api/s/enroll", { c: CODE, k: await KS(), contentId: (await T()).contentId, choices: { study: true, keep: "abc" } }, { "x-forwarded-for": "10.7.2.1" }); assert.match(r.d.keep, /^[0-9a-f]{48}$/);
+});
+test("Không nối lại khi: link sai, khoá sai, em đã rút đồng ý, hết hạn, hoặc cô đã xoá em. Phải đồng ý lại từ đầu", async () => {
+  const a = await viaOld("Nối A"); assert.equal((await restore(a.keep, { k: "0".repeat(20) })).s, 403); for (const bad of [undefined, "", "abc", "f".repeat(48), a.keep.toUpperCase() + "0", { $ne: "" }]) assert.equal((await restore(bad)).s, 404);
+  await stu("withdraw", { purposes: ["study"] }, a.tok); const x = await restore(a.keep); assert.equal(x.s, 409); assert.match(x.d.error, /đồng ý lại/); const n = await recs(a.id); assert.equal((await restore(a.keep)).s, 409); assert.equal(await recs(a.id), n);
+  const b = await viaOld("Nối B"); await db.query("UPDATE consent_requests SET valid_until=now()-interval '1 day' WHERE student_id=$1", [b.id]); assert.equal((await restore(b.keep)).s, 409);
+  const c = await viaOld("Nối C"); await teacher("remove", { id: c.id }); assert.equal((await restore(c.keep)).s, 404);
+});
 test("Hết hạn hiệu lực hoặc đổi điều khoản: ngừng chụp", async () => { const p = await full("Hạn"); await hb(p); await db.query("UPDATE consent_requests SET valid_until=now()-interval '1 day' WHERE student_id=$1", [p.id]); assert.equal(await status(p), "expired"); await deny(p); });
 test("Rút rồi vào lại link: sẵn sàng lại ngay (không cần duyệt)", async () => { const p = await full("Lại"); await sWithdraw(p, ["study"]); p.tok = await enroll(true, true, p.tok); assert.equal(await status(p), "done"); await hb(p); assert.equal((await shoot(p)).s, 200); });
 test("Bằng chứng chỉ ghi hành động của học sinh (đã bỏ phụ huynh)", async () => { const p = await full("Ghi"); const h = (await teacher("history?id=" + p.id)).d.records; assert.deepEqual([...new Set(h.map(x => x.actor))], ["student"]); });

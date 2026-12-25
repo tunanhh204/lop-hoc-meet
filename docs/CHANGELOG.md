@@ -12,14 +12,17 @@
 - **Nhật ký** thao tác của cô và admin, lưu trong database.
 - **Lớp có cô phụ trách.** Lớp cũ chưa gán ai vẫn dùng chung như trước.
 - Trang vào lớp mới: nhận biết extension, phiên bản, hướng dẫn cập nhật, cho em đọc giới hạn trước khi đồng ý.
-- Hộp chọn màn hình của Chrome tự hiện khi vào lớp, em không phải bấm "Chia sẻ" trên thanh.
+- Hộp chọn màn hình của trình duyệt tự hiện khi vào lớp, em không phải bấm "Chia sẻ" trên thanh.
+- **Cài bằng kéo thả.** Em thả file vừa tải vào trang tiện ích là xong, không giải nén. Lần sau thả bản mới vào là thay bản cũ, không mất gì. Cài xong trình duyệt tự đưa em về trang lớp.
+- **Dùng được trên Chrome, Cốc Cốc, Edge, Brave, Opera.** Trang vào lớp nhận ra trình duyệt và chỉ đúng cách cài. Firefox, Safari, điện thoại hay trình duyệt quá cũ thì trang chỉ em đổi sang thứ dùng được.
 
 ### Đổi
 - Đồng ý tách thành ba mục riêng: giám sát, chụp màn hình, chế độ tập trung. **Mỗi em phải tích lại một lần.**
 - Buổi học có thời lượng, mặc định 4 giờ, tự đóng khi hết giờ.
 - Máy chủ khởi động lại giữa buổi không mất số liệu.
 - Giới hạn đăng ký tính theo lớp, không theo địa chỉ mạng, để cả lớp ngồi chung một mạng vẫn vào được.
-- Extension thêm hai quyền của Chrome: `tabs` và `declarativeNetRequest`.
+- Extension thêm hai quyền: `tabs` và `declarativeNetRequest`.
+- Từ 2.x lên 3.0 phải xoá thẻ cũ một lần rồi mới thả file mới. Em tích đồng ý trước khi xoá thì trang nối lại đúng em cũ, không bắt tích lại.
 
 ### Sửa
 - Buổi quá giờ không tự đóng nếu máy chủ vừa khởi động lại.

@@ -19,7 +19,7 @@ Luôn phát hành trước, công bố sau. Phần mềm chặn việc bắt bu�
 | Phiên bản tối thiểu | Thấp hơn thì phải cập nhật mới vào lớp được |
 | Bắt buộc cập nhật | Mọi máy phải lên bản mới nhất |
 | Yêu cầu đúng phiên bản | Chỉ nhận "Phiên bản yêu cầu". Không tự hạ phiên bản trên máy em |
-| ID extension | Chỉ đối chiếu với bản cài từ cửa hàng hoặc do quản trị cài. Bản Load unpacked có ID khác nhau trên từng máy |
+| ID extension | Chỉ đối chiếu với bản cài từ cửa hàng hoặc do quản trị cài. Bản kéo thả từ 3.0 có ID giống nhau trên mọi máy, bản 2.x thì mỗi máy một ID |
 | Thời điểm áp dụng | Hẹn giờ có hiệu lực |
 
 ## Cách so sánh
@@ -38,6 +38,6 @@ Chính sách chỉ kiểm tra lúc em **vào** buổi học. Em đang học khô
 
 ## Lần đầu lên 3.0
 
-Chưa công bố gì thì bản 2.x vẫn vào lớp được, nhưng không có chế độ tập trung. Khi cả lớp sẵn sàng: nhập `3.0.0` vào cả "mới nhất" và "tối thiểu" rồi bấm **Công bố**.
+Chưa công bố gì thì bản 2.x vẫn vào lớp được, nhưng không có chế độ tập trung. Khi cả lớp sẵn sàng: nhập `3.0.0` vào cả "mới nhất" và "tối thiểu" rồi bấm **Công bố**. Từ lúc đó trang vào lớp dẫn từng em dùng 2.x: tích đồng ý, xoá thẻ cũ, thả file mới.
 
 ID và số phiên bản do máy học sinh tự khai, chỉ để tính tương thích, không phải bằng chứng extension chưa bị sửa.

@@ -10,7 +10,7 @@ ol{counter-reset:s;list-style:none;padding:0;margin:14px 0 0;display:grid;gap:14
 ol li{counter-increment:s;background:#fff;border:1px solid #f3d3dc;border-radius:14px;padding:15px 16px 15px 56px;position:relative}
 ol li::before{content:counter(s);position:absolute;left:16px;top:15px;width:30px;height:30px;border-radius:50%;background:#feebf1;color:#b22651;font-weight:700;display:grid;place-items:center}
 li b.h{display:block;font-size:17px;margin-bottom:3px}
-a{color:#ab2350}.shot{width:100%;height:auto;border:1px solid #e9cdd6;border-radius:10px;margin-top:10px;display:block}.shot.s{max-width:400px}
+a{color:#ab2350}.shot{width:100%;height:auto;border:1px solid #e9cdd6;border-radius:10px;margin-top:10px;display:block}.shot.s{max-width:400px}details ol{margin-top:12px}[hidden]{display:none!important}
 .copy{display:flex;gap:8px;align-items:center;background:#f7eef1;border:1px solid #e9cdd6;border-radius:10px;padding:7px 7px 7px 13px;margin:8px 0}
 .copy code{font:600 16px ui-monospace,Consolas,monospace;color:#9a2048;flex:1;word-break:break-all}
 .copy button{border:0;background:#d92c65;color:#fff;font:600 14px "Segoe UI",sans-serif;padding:8px 15px;border-radius:9px;cursor:pointer;flex:none}
@@ -19,48 +19,61 @@ details{background:#fff;border:1px solid #f3d3dc;border-radius:14px;padding:13px
 footer{text-align:center;color:#8f6f79;font-size:13px;margin-top:34px}
 </style></head><body><div class="wrap">
 <h1 id="cai"><img src="/favicon.svg" alt="">Cài tiện ích (một lần)</h1>
-<p class="sub">Dùng Google Chrome trên máy tính Windows hoặc Mac. Lần sau không phải cài lại.</p>
+<p class="sub">Dùng trên máy tính, bằng Chrome, Cốc Cốc, Edge, Brave hoặc Opera. Lần sau không phải cài lại.</p>
 <nav aria-label="Mục lục"><a href="#cai">Cài đặt</a><a href="#cap-nhat">Cập nhật</a><a href="#bat">Bật lại</a><a href="#go">Gỡ</a><a href="#tro-giup">Trợ giúp</a></nav>
+<p class="box w" id="no" role="status" hidden></p>
 <a class="dl" href="/tai-tien-ich">⬇ Tải tiện ích</a>
 <p class="dln">File: tien-ich-lop-hoc-meet.zip<span id="v"></span></p>
 <ol>
-<li><b class="h">Giải nén file vừa tải</b>Windows: chuột phải, chọn <span class="k">Extract All</span> (Giải nén tất cả). Mac: bấm đúp. Ra thư mục <b>tien-ich-lop-hoc-meet</b>. Em để thư mục này ở chỗ dễ nhớ như Documents và <b>đừng xoá</b>: Chrome chạy tiện ích từ chính thư mục đó.</li>
-<li><b class="h">Mở trang tiện ích của Chrome</b>Chép dòng này, dán vào thanh địa chỉ Chrome rồi Enter:<div class="copy"><code>chrome://extensions</code><button onclick="navigator.clipboard.writeText('chrome://extensions').then(()=>this.textContent='Đã chép')">Chép</button></div></li>
-<li><b class="h">Bật <span class="k">①</span>, bấm <span class="k">②</span>, chọn thư mục vừa giải nén</b><span class="k">①</span> Chế độ dành cho nhà phát triển (Developer mode). <span class="k">②</span> Tải tiện ích đã giải nén (Load unpacked).<img class="shot" src="/huong-dan.png" width="1272" height="446" alt="Trang tiện ích của Chrome. Số 1 ở góc trên bên phải là công tắc Chế độ dành cho nhà phát triển. Số 2 ở góc trên bên trái là nút Tải tiện ích đã giải nén."></li>
+<li><b class="h">Mở trang tiện ích của trình duyệt</b>Mở tab mới, dán dòng này vào thanh địa chỉ rồi bấm Enter:<div class="copy"><code class="adr">chrome://extensions</code><button type="button" data-copy="chrome://extensions">Chép</button></div></li>
+<li><b class="h">Bật <span class="dev">Chế độ dành cho nhà phát triển</span></b>Công tắc <span class="at">ở góc trên bên phải</span>, tiếng Anh ghi là Developer mode. Em bật một lần rồi để nguyên, tắt đi là trình duyệt tắt luôn tiện ích.</li>
+<li><b class="h">Kéo file vừa tải thả vào giữa trang</b>Bấm biểu tượng tải xuống ở góc trên trình duyệt, giữ chuột vào file <b>tien-ich-lop-hoc-meet.zip</b> rồi kéo xuống trang. Không cần giải nén.<img class="shot" src="/huong-dan.png?v=3" width="900" height="500" alt="Trang tiện ích của trình duyệt. Số 1 là địa chỉ trang. Số 2 là công tắc Chế độ dành cho nhà phát triển ở góc trên bên phải. Số 3 là file được kéo từ biểu tượng tải xuống, thả vào giữa trang."></li>
 <li><b class="h">Xong</b>Hiện thẻ “Lớp học Meet” là được. Em quay lại trang link lớp, trang tự nhận ra tiện ích.</li>
 </ol>
-<p class="box"><b>Máy Mac:</b> lần đầu vào <b>System Settings → Privacy &amp; Security → Screen Recording</b>, bật <b>Google Chrome</b> rồi mở lại Chrome. Windows không cần.</p>
+<details id="cach-khac"><summary>Kéo thả không được? Làm cách này</summary><ol>
+<li><b class="h">Giải nén file vừa tải</b>Windows: chuột phải, chọn <b>Giải nén tất cả</b> (Extract All). Mac: bấm đúp. Em để thư mục vừa giải nén ở chỗ dễ nhớ như Documents và <b>đừng xoá</b>, vì trình duyệt chạy tiện ích từ chính thư mục đó.</li>
+<li><b class="h">Chọn thư mục đó</b>Ở trang tiện ích, bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked) rồi chọn thư mục vừa giải nén.</li>
+</ol></details>
+<p class="box"><b>Máy Mac:</b> lần đầu vào <b>System Settings → Privacy &amp; Security → Screen Recording</b>, bật trình duyệt em dùng rồi mở lại trình duyệt. Windows không cần.</p>
 
 <h2 id="cap-nhat">Cập nhật lên bản mới</h2>
 <p class="sub">Trang vào lớp sẽ báo khi có bản mới. Làm ngoài giờ học, mất khoảng một phút.</p>
 <ol>
-<li><b class="h">Tải bản mới</b><a href="/tai-tien-ich">Bấm vào đây để tải</a> rồi giải nén.</li>
-<li><b class="h">Chép đè lên thư mục cũ</b>Mở thư mục mới, chọn hết các tệp, chép vào thư mục <b>tien-ich-lop-hoc-meet</b> cũ và chọn <span class="k">Thay thế</span> (Replace). Không nhớ thư mục ở đâu: vào chrome://extensions, bấm <b>Chi tiết</b> ở thẻ Lớp học Meet, xem dòng <b>Được tải từ</b>.</li>
-<li><b class="h">Nạp lại</b>Đang ở trang link lớp thì bấm <b>Tôi đã cập nhật</b>. Hoặc vào chrome://extensions, bấm mũi tên tròn ở thẻ Lớp học Meet:<img class="shot s" src="/huong-dan-cap-nhat.png" width="440" height="246" alt="Thẻ Lớp học Meet, nút mũi tên tròn cạnh công tắc được khoanh lại."></li>
+<li><b class="h">Tải bản mới</b><a href="/tai-tien-ich">Bấm vào đây để tải</a>. Không cần giải nén.</li>
+<li><b class="h">Kéo file thả vào trang tiện ích</b>Mở trang này rồi thả file vừa tải vào giữa trang. Bản mới tự thay bản cũ, em không phải gỡ hay tích lại.<div class="copy"><code class="adr">chrome://extensions</code><button type="button" data-copy="chrome://extensions">Chép</button></div></li>
+<li><b class="h">Quay lại trang link lớp</b>Trang tự nhận ra bản mới rồi đưa em vào lớp.</li>
 </ol>
-<p class="box w"><b>Đừng gỡ rồi cài lại.</b> Chép đè thì em không phải làm lại từ đầu, cô vẫn thấy đúng tên em. Đang trong giờ học thì đợi hết giờ rồi cập nhật.</p>
+<p class="box w"><b>Đang dùng bản 2 (ví dụ 2.4.0)?</b> Riêng lần này em mở link lớp và tích đồng ý trước, rồi bấm <b>Xoá</b> ở thẻ bản cũ, sau đó mới thả file mới. Làm đúng thứ tự này thì cô vẫn thấy đúng em. Số bản ghi cạnh tên tiện ích.</p>
 
 <h2 id="bat">Tiện ích không kết nối, bật lại thế nào</h2>
 <ol>
-<li><b class="h">Vào chrome://extensions</b>Tìm thẻ <b>Lớp học Meet</b>. Không thấy thẻ thì làm lại phần Cài đặt.</li>
-<li><b class="h">Bật hai công tắc</b>Công tắc trên thẻ Lớp học Meet, và <b>Chế độ dành cho nhà phát triển</b> ở góc trên bên phải. Tắt chế độ này thì Chrome cũng tắt luôn tiện ích.</li>
-<li><b class="h">Quay lại trang link lớp</b>Trang tự kiểm tra lại. Vẫn chưa được thì bấm mũi tên tròn trên thẻ rồi tải lại trang.</li>
+<li><b class="h">Mở trang tiện ích</b><div class="copy"><code class="adr">chrome://extensions</code><button type="button" data-copy="chrome://extensions">Chép</button></div>Tìm thẻ <b>Lớp học Meet</b>. Không thấy thẻ thì làm lại phần Cài đặt.</li>
+<li><b class="h">Bật hai công tắc</b>Công tắc trên thẻ Lớp học Meet, và <b class="dev">Chế độ dành cho nhà phát triển</b> <span class="at">ở góc trên bên phải</span>. Tắt chế độ này thì trình duyệt cũng tắt luôn tiện ích.</li>
+<li><b class="h">Quay lại trang link lớp</b>Trang tự kiểm tra lại. Vẫn chưa được thì bấm mũi tên tròn trên thẻ rồi tải lại trang.<img class="shot s" src="/huong-dan-cap-nhat.png" width="440" height="246" alt="Thẻ Lớp học Meet, nút mũi tên tròn cạnh công tắc được khoanh lại."></li>
 </ol>
 
 <h2 id="go">Gỡ tiện ích</h2>
 <p class="sub">Hết buổi học là trình duyệt của em dùng bình thường, không cần gỡ.</p>
 <ol>
 <li><b class="h">Xin phép cô</b>Bấm biểu tượng Lớp học Meet, chọn <b>Yêu cầu gỡ tiện ích</b>. Em nhập mã cô đưa, hoặc bấm <b>Gửi yêu cầu cho giáo viên</b> rồi đợi cô duyệt.</li>
-<li><b class="h">Cô đồng ý thì bấm Gỡ tiện ích</b>Chrome hỏi lại một lần nữa, em bấm <b>Xoá</b>.</li>
+<li><b class="h">Cô đồng ý thì bấm Gỡ tiện ích</b>Trình duyệt hỏi lại một lần nữa, em bấm <b>Xoá</b>.</li>
 </ol>
-<p class="box">Trên máy cá nhân, Chrome luôn cho em tự gỡ ở chrome://extensions, tiện ích không khoá việc đó. Em xin phép trước để không lỡ buổi học có giám sát. Máy của trường do nhà trường quản trị thì phải đợi quản trị viên mở chính sách.</p>
+<p class="box">Trên máy cá nhân, trình duyệt luôn cho em tự gỡ ở trang tiện ích, phần mềm không khoá việc đó. Em xin phép trước để không lỡ buổi học có giám sát. Máy của trường do nhà trường quản trị thì phải đợi quản trị viên mở chính sách.</p>
 
 <h2 id="tro-giup">Trợ giúp</h2>
+<details><summary>Dùng trình duyệt nào được?</summary><p>Chrome, Cốc Cốc, Edge, Brave và Opera trên máy tính, bản 116 trở lên. Firefox, Safari, điện thoại và máy tính bảng chưa dùng được. Mỗi trình duyệt cài một lần, nên em chọn một trình duyệt để học cho cả năm.</p></details>
 <details><summary>Trong giờ học tiện ích làm gì?</summary><p>Báo cho cô khi em rời phòng Meet, chụp màn hình khi em sang trang cô chưa cho phép (nếu em đã đồng ý), và khi cô bật chế độ tập trung thì đưa em về lớp, chặn trang ngoài danh sách. Ngoài giờ học tiện ích không ghi nhận và không giới hạn gì.</p></details>
-<details><summary>Vì sao Chrome ghi “Đọc nhật ký duyệt web” và “Chặn nội dung”?</summary><p>Tiện ích cần biết tab đang mở có nằm trong danh sách cô cho phép không, và cần quyền chặn trang ngoài danh sách khi chế độ tập trung bật. Địa chỉ trang chỉ được so ngay trên máy em, không gửi đi và không lưu lại.</p></details>
+<details><summary>Vì sao trình duyệt ghi “Đọc nhật ký duyệt web” và “Chặn nội dung”?</summary><p>Tiện ích cần biết tab đang mở có nằm trong danh sách cô cho phép không, và cần quyền chặn trang ngoài danh sách khi chế độ tập trung bật. Địa chỉ trang chỉ được so ngay trên máy em, không gửi đi và không lưu lại.</p></details>
 <details><summary>Muốn mở trang làm bài mà bị chặn?</summary><p>Bấm viên “Đang học” trên trang Meet để xem các trang cô cho phép rồi mở từ đó. Trang chưa có trong danh sách thì em nhờ cô thêm vào.</p></details>
 <details><summary>Cần ra ngoài hoặc có việc gấp?</summary><p>Bấm viên “Đang học” rồi chọn <b>Xin nghỉ</b> hoặc <b>Xin rời lớp</b>. Việc gấp thì chọn <b>Thoát khẩn cấp</b>: giám sát và giới hạn dừng ngay, kể cả khi mất mạng, và cô sẽ được báo.</p></details>
-<details><summary>Hộp chọn màn hình hiện ra thì chọn gì?</summary><p>Chọn <b>Toàn bộ màn hình</b>, bấm vào hình màn hình rồi bấm <b>Chia sẻ</b>. Chrome bắt buộc hỏi mỗi buổi, tiện ích không bỏ qua được bước này.</p></details>
+<details><summary>Hộp chọn màn hình hiện ra thì chọn gì?</summary><p>Chọn <b>Toàn bộ màn hình</b>, bấm vào hình màn hình rồi bấm <b>Chia sẻ</b>. Trình duyệt bắt buộc hỏi mỗi buổi, tiện ích không bỏ qua được bước này.</p></details>
 <details><summary>Mất mạng giữa buổi thì sao?</summary><p>Có mạng lại là tiện ích tự nối tiếp. Mất kết nối quá 3 phút thì mọi giới hạn tự gỡ.</p></details>
 <footer>Phát triển bởi <b>Tuấn Anh</b> · Founder &amp; Developer · © 2026</footer></div>
-<script>fetch("/api/s/version",{method:"POST",body:"{}"}).then(r=>r.json()).then(d=>{if(d.dist)document.getElementById("v").textContent=" · bản "+d.dist}).catch(()=>{})</script></body></html>
+<script src="/ui.js"></script><script>
+fetch("/api/s/version",{method:"POST",body:"{}"}).then(r=>r.json()).then(d=>{if(d.dist)document.getElementById("v").textContent=" · bản "+d.dist}).catch(()=>{});
+// Đổi địa chỉ và chữ cho đúng trình duyệt em đang dùng
+const B=browser(),all=(q,f)=>document.querySelectorAll(q).forEach(f),no=document.getElementById("no");
+if(B.ok){all(".adr",e=>{e.textContent=B.page});all("[data-copy]",e=>{e.dataset.copy=B.page});all(".dev",e=>{e.textContent=B.dev});all(".at",e=>{e.textContent=B.at});if(B.own){document.querySelector("img.shot").hidden=true;document.getElementById("cach-khac").open=true}}
+else{no.textContent=B.phone?"Điện thoại và máy tính bảng chưa dùng được tiện ích. Em mở link lớp trên máy tính nhé.":B.v?`${B.name} trên máy em là bản ${B.v}, tiện ích cần bản ${OLDEST} trở lên. Em cập nhật trình duyệt trước nhé.`:`${B.name} chưa dùng được tiện ích. Em mở link lớp bằng Chrome, Cốc Cốc, Edge, Brave hoặc Opera nhé.`;no.hidden=false}
+if(location.hash==="#cach-khac")document.getElementById("cach-khac").open=true;
+</script></body></html>

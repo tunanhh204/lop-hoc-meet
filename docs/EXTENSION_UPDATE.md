@@ -1,14 +1,24 @@
 # Cập nhật extension
 
-## Học sinh (Load unpacked)
+## Học sinh đang dùng bản 3 trở lên
 
-1. Trang vào lớp báo **Đã có phiên bản mới!**, em bấm **Cập nhật ngay** để tải ZIP.
-2. Giải nén, chép đè lên thư mục extension cũ, chọn **Thay thế**. **Đừng gỡ rồi cài lại.**
-3. Bấm **Tôi đã cập nhật**. Extension tự nạp lại, trang kiểm tra phiên bản thật rồi đưa em vào lớp tiếp.
+1. Trang vào lớp báo **Đã có phiên bản mới!**, em bấm **Cập nhật ngay** để tải file.
+2. Mở trang tiện ích, kéo file thả vào giữa trang. Bản mới tự thay bản cũ. Không gỡ, không giải nén.
+3. Trình duyệt tự đưa em về trang lớp, trang kiểm tra phiên bản thật rồi cho em vào lớp tiếp.
 
-Nâng từ bản 2.x: sau bước 2, vào `chrome://extensions` bấm mũi tên tròn ở thẻ Lớp học Meet, rồi mới bấm **Tôi đã cập nhật** (bản 2.x chưa biết tự nạp lại).
+Em cài bằng thư mục đã giải nén thì vẫn chép đè thư mục cũ rồi bấm **Tôi đã cập nhật** như trước. Hoặc kéo thả file mới cũng được, vì hai cách cho cùng một mã nhận dạng.
 
-Lỡ gỡ rồi cài lại: em vẫn là học sinh cũ nếu trước đó đã đồng ý bằng bản 3.0 trên cùng trình duyệt (trang lớp giữ một khoá khôi phục). Từ bản 2.x thì không có khoá này, sẽ hiện thành một em mới và cô thấy nhãn **Trùng tên** để xoá dòng thừa.
+## Học sinh đang dùng bản 2.x (một lần duy nhất)
+
+Bản 2.x không có mã nhận dạng cố định nên không thay thẳng được. Trang vào lớp dẫn em đúng thứ tự:
+
+1. Tích đồng ý điều khoản mới ngay trên bản 2.x.
+2. Bấm **Cập nhật ngay**, mở trang tiện ích, bấm **Xoá** ở thẻ bản cũ.
+3. Kéo file mới thả vào. Trang nối lại đúng em cũ và vào Meet luôn, không bắt tích lại.
+
+Quên xoá bản cũ thì trang nhắc xoá trước, vì để hai bản cùng chạy sẽ thành hai học sinh.
+
+Trang nhận ra em cũ bằng một khoá khôi phục nằm trong bộ nhớ của trình duyệt (xem [SECURITY.md](SECURITY.md)). Em đổi sang máy khác, trình duyệt khác, hoặc xoá dữ liệu trình duyệt thì thành một dòng mới, cô thấy nhãn **Trùng tên** để xoá dòng thừa.
 
 ## Người phát triển ra bản mới
 

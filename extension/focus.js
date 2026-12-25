@@ -2,7 +2,8 @@
 // Trạng thái nằm trong chrome.storage.session: nền tiện ích bị Chrome tắt vẫn còn, còn đóng Chrome là sạch, không giữ giới hạn qua lần mở sau.
 const Focus = (() => {
   const GRACE = 180000; // mất kết nối máy chủ 3 phút thì tự gỡ mọi giới hạn
-  const BLANK = /^(?!https?:)[a-z-]+:\/\/(newtab|new-tab-page|startpage)/, WEB = /^https?:/;
+  const BLANK = /^(?!https?:)[a-z-]+:\/\/(newtab|new-tab-page|startpage|local-ntp)/, WEB = /^https?:/;
+  const EDGE = /Edg\//.test(navigator.userAgent) ? "ntp.msn.com/edge/ntp" : ""; // tab trống của Edge thật ra là một trang web: coi như tab trống, và không chặn nó
   let S, chain = Promise.resolve(); const last = {}, changed = new Set();
   const load = async () => { if (S === undefined) S = (await chrome.storage.session.get("focus")).focus || null; return S; };
   const save = () => chrome.storage.session.set({ focus: S });
@@ -26,14 +27,14 @@ const Focus = (() => {
 
   // ---- Luật chặn website (chỉ trang chính của tab, không đụng camera, micro, trình chiếu) ----
   async function rules() {
-    const want = on() && S.cfg.sites ? Sites.rules(S.sites, Object.keys(S.base).map(Number), Date.now(), [HOST]) : [], cur = await chrome.declarativeNetRequest.getSessionRules();
+    const want = on() && S.cfg.sites ? Sites.rules(S.sites, Object.keys(S.base).map(Number), Date.now(), [HOST, EDGE].filter(Boolean)) : [], cur = await chrome.declarativeNetRequest.getSessionRules();
     if (!want.length && !cur.length || want.length && S.ruleKey === JSON.stringify(want) && cur.length === want.length) return;
     await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: cur.map(r => r.id), addRules: want }); if (S) S.ruleKey = JSON.stringify(want);
   }
   const kind = t => {
     const url = t.pendingUrl || t.url || ""; if (!url || url === "about:blank") return "unknown"; if (url.startsWith(chrome.runtime.getURL(""))) return "own";
     const m = MEET.exec(url); if (m) return m[1] === S.code ? "meet" : S.cfg.room ? "room" : "ok";
-    if (BLANK.test(url)) return "blank"; if (!WEB.test(url)) return "free"; // trang của Chrome (tiện ích, cài đặt): không bao giờ can thiệp
+    if (BLANK.test(url) || EDGE && url.startsWith("https://" + EDGE)) return "blank"; if (!WEB.test(url)) return "free"; // trang của Chrome (tiện ích, cài đặt): không bao giờ can thiệp
     return Sites.allowed(url, S.sites, Date.now(), [HOST]) ? "ok" : "other";
   };
 

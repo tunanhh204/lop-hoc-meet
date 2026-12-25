@@ -78,7 +78,7 @@ stateDiagram-v2
 | `extension/bar.js`, `name.js` | Thanh trên Meet, đọc tên |
 | `extension/popup.*`, `page.*`, `uninstall.*` | Bảng ở biểu tượng, trang thông báo, trang xin gỡ |
 
-Extension để các file phẳng một cấp như bản cũ thay vì chia nhiều thư mục như gợi ý, để học sinh chép đè khi cập nhật không bị sót.
+Extension để các file phẳng một cấp như bản cũ thay vì chia nhiều thư mục như gợi ý, để học sinh chép đè khi cập nhật không bị sót. File ZIP cũng phẳng như vậy: trình duyệt chỉ nhận ZIP kéo thả khi `manifest.json` nằm ngay ở gốc.
 
 ## Database: đối chiếu với đề xuất
 

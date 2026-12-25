@@ -6,7 +6,7 @@ Dành cho người quản trị. Học sinh chỉ cần xem trang `/cai-dat` tr�
 
 - Node.js 18 trở lên
 - PostgreSQL (đang dùng Neon)
-- Google Chrome trên máy tính để dùng extension
+- Máy tính có Chrome, Cốc Cốc, Edge, Brave hoặc Opera (bản 116 trở lên) để dùng extension
 
 ## 2. Chạy trên máy của bạn
 
@@ -29,8 +29,8 @@ Database tự tạo bảng khi máy chủ khởi động. Chạy lại nhiều l
 | `npm run build` | Đóng gói `extension/` thành `server/tien-ich.zip`. **Chạy mỗi khi sửa extension** |
 | `npm test` | Thử hàm lõi, tài khoản, đồng ý, API (cần `TEST_DATABASE_URL` trỏ vào database trống) |
 | `npm run test:upgrade` | Diễn tập nâng từ 2.4 lên 3.0 rồi lùi lại, trên cùng một database |
-| `npm run test:ui` | Thử trang của cô trên Chrome |
-| `npm run test:e2e` | Thử extension trên Chrome thật (Linux) |
+| `npm run test:ui` | Thử trang của cô, và trang vào lớp khi giả dạng từng trình duyệt |
+| `npm run test:e2e` | Thử extension trên Chrome thật (Linux), gồm cả kéo thả bằng chuột. Đặt `CHROME=` để thử trình duyệt khác cùng nhân |
 | `npm run test:load` | Thử tải tại chỗ |
 
 **Không bao giờ** trỏ `TEST_DATABASE_URL` vào database đang dùng thật: bài thử xoá và sửa dữ liệu.

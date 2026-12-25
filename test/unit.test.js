@@ -28,3 +28,10 @@ test("Máy trạng thái chế độ tập trung", () => {
 });
 test("Cài đặt cô gửi: chỉ nhận mục có thật, số nằm trong khoảng", () => { const c = cleanCfg({ minutes: 9999, grace: -5, maxWarn: "4", tabs: "có", full: true, la: 1 }); assert.equal(c.minutes, 240); assert.equal(c.grace, 3); assert.equal(c.maxWarn, 4); assert.equal(c.tabs, false); assert.equal(c.full, true); assert.ok(!("la" in c)); assert.equal(cleanCfg(null).auto, false); });
 test("Gói zip đúng bằng thư mục extension/ và ghi đúng phiên bản", () => { const fs = require("fs"), path = require("path"), { zip, info } = require("../scripts/dong-goi")(); assert.ok(fs.readFileSync(path.join(__dirname, "../server/tien-ich.zip")).equals(zip), "Chạy npm run build để đóng gói lại"); assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname, "../server/tien-ich.json"))).version, info.version); });
+test("Gói zip kéo thả được: manifest.json nằm ngay ở gốc, mã nhận dạng tính từ khoá trong manifest", () => {
+  const fs = require("fs"), path = require("path"), { zip, info } = require("../scripts/dong-goi")(), names = []; let i = 0; while (zip.readUInt32LE(i) === 0x04034b50) { const n = zip.readUInt16LE(i + 26); names.push(zip.toString("utf8", i + 30, i + 30 + n)); i += 30 + n + zip.readUInt32LE(i + 18); }
+  assert.ok(names.includes("manifest.json")); assert.ok(!names.some(n => n.startsWith("tien-ich-lop-hoc-meet/"))); assert.deepEqual(names, fs.readdirSync(path.join(__dirname, "../extension")).sort());
+  // Đổi mã này là mọi máy phải cài lại từ đầu và mất nối với em cũ: chỉ sửa khi thật sự có ý định.
+  assert.equal(info.id, "ffajloiaphoedjpggdjddckcogchlddc"); assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname, "../server/tien-ich.json"))).id, info.id);
+});
+test("Phiên bản trình duyệt tối thiểu ở trang vào lớp khớp với manifest", () => { const fs = require("fs"), path = require("path"); assert.equal(/const OLDEST = (\d+)/.exec(fs.readFileSync(path.join(__dirname, "../server/ui.js"), "utf8"))[1], JSON.parse(fs.readFileSync(path.join(__dirname, "../extension/manifest.json"))).minimum_chrome_version); });

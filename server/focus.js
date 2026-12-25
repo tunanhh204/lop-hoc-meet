@@ -7,7 +7,7 @@ const ms = d => d ? new Date(d).getTime() : 0, int = (v, lo, hi, def) => Math.ma
 const STATES = ["INACTIVE", "WAITING_CONSENT", "ACTIVE", "PAUSED", "BREAK", "EXPIRED", "ENDED", "EMERGENCY_EXIT", "OFFLINE"];
 // Sự kiện tiện ích được phép gửi. warn: hiện trong nhật ký lớp là cần chú ý. Không có địa chỉ trang em mở.
 const TYPES = {
-  TAB_CHANGED: ["chuyển sang tab khác", 1], NEW_TAB_DETECTED: ["mở tab mới", 1], NEW_WINDOW_DETECTED: ["mở cửa sổ Chrome mới", 1], WEBSITE_BLOCKED: ["mở trang ngoài danh sách", 1],
+  TAB_CHANGED: ["chuyển sang tab khác", 1], NEW_TAB_DETECTED: ["mở tab mới", 1], NEW_WINDOW_DETECTED: ["mở cửa sổ mới", 1], WEBSITE_BLOCKED: ["mở trang ngoài danh sách", 1],
   MEET_CLOSED: ["đóng phòng Meet", 1], MEET_RETURNED: ["quay lại Meet", 0], ROOM_CHANGED: ["sang phòng Meet khác", 1], WINDOW_FOCUS_LOST: ["rời cửa sổ Meet", 1], WINDOW_FOCUS_RESTORED: ["quay lại cửa sổ Meet", 0],
   FULLSCREEN_EXITED: ["thoát toàn màn hình", 1], FOCUS_ENABLED: ["đã bật chế độ tập trung", 0], FOCUS_DISABLED: ["đã tắt chế độ tập trung", 0], FOCUS_EXPIRED: ["hết giờ, chế độ tập trung tự tắt", 0], FOCUS_OFFLINE: ["mất kết nối lâu, giới hạn tự gỡ", 1], BREAK_ENDED: ["hết giờ nghỉ", 0]
 };

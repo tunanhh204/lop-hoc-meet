@@ -33,7 +33,8 @@ Giữ quy ước có sẵn của dự án: đường `/api/s/*` cho extension h�
 | --- | --- | --- |
 | `POST terms` | | Điều khoản và ba mục đồng ý |
 | `POST class` | `c`, `k` (chữ ký trong link) | Tên lớp, môn, cô, thời lượng, giới hạn, website |
-| `POST enroll` | `c`, `k`, `contentId`, `choices{study,capture,focus}`, `keep?` | `token`, `keep` |
+| `POST enroll` | `c`, `k`, `contentId`, `choices{study,capture,focus}`, `keep?` | `token`, `keep`. Bản 2.x: trang gửi khoá mới trong `choices.keep` vì bản đó không trả `keep` về trang |
+| `POST restore` | `c`, `k`, `keep` | `token`, `keep` mới. Nối lại em cũ sau khi cài lại extension, không ghi thêm lần đồng ý. 404: không có khoá này; 409: phải đồng ý lại |
 | `POST state` | `code?`, `c?`+`k?` (ghi em vào lớp mới) | Trạng thái đồng ý, buổi đang mở, `out` |
 | `POST version` | `ext{id,v,it,md}`, `c?` | `status`, `block`, `latest`, `minimum`, `required`, `notes`, `updateUrl` |
 | `POST hb` | `code`, `meet`, `away`, `total`, `sharing`, `ext`, `n`, `f{rev,state,full}`, `ev[]`, `ack[]` | `session`, `capture`, `paused`, `focus{rev,state,until,cfg,sites…}`, `cmds[]` |

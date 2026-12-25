@@ -3,6 +3,7 @@
   "name": "Lớp học Meet – Giám sát có đồng ý",
   "short_name": "Lớp học Meet",
   "version": "3.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1IyktWt04XqudaF5Tdnx/anKeyyfzC5JHw/UpfIoz5jSeduxwhd4a1eXesdvyRGRSx3WffId7d8tKrYquZx9eTrN0x5eOJ163o0obD9vAze8BgRBv9I3g0Hx1+iHix+dIT00sunKJg9kQ5SGM8QFRa6e7rr6pJJYFo+VrgeyPUD2YEJSdUmag2xrFgeGAIEfrJKOJCIGNRnZJ3LBUiTooSLDKLg1z1qiRSeZcEf2bTqPgc8WOf2F3F2OrzTIdf6heW4NT1oK7ApOGsmmobunyMHnB5QShFcvuLKBcIW8IFhfRq98bdPI1XLWeGK34PgC+cOhqFcjO2irB9RrR5YiSwIDAQAB",
   "minimum_chrome_version": "116",
   "description": "Giữ em tập trung trong giờ học Google Meet. Chỉ hoạt động khi em đã đồng ý và cô đang mở buổi học.",
   "permissions": ["storage", "alarms", "notifications", "offscreen", "tabs", "declarativeNetRequest"],

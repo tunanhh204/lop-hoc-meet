@@ -21,9 +21,12 @@ async function tick() {
 tick(); // nền vừa được Chrome đánh thức: có mở phòng Meet thì đặt chuông 30 giây, không thì thôi
 chrome.alarms.onAlarm.addListener(a => a.name === "focus" ? Focus.guard() : tick());
 chrome.runtime.onStartup.addListener(async () => { await Focus.guard(); tick(); Update.check().catch(() => {}); }); // mở lại Chrome: gỡ giới hạn còn sót, rồi hỏi máy chủ buổi học còn không
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async d => {
   await chrome.storage.local.remove(["cfg", "joined"]); await Focus.guard(); Update.check().catch(() => {}); tick();
-  for (const t of await chrome.tabs.query({ url: DEFAULT_SERVER + "/join*" })) chrome.tabs.reload(t.id).catch(() => {}); // trang vào lớp đang mở nhận ra tiện ích ngay
+  const open = await chrome.tabs.query({ url: DEFAULT_SERVER + "/join*" }), [seen] = await chrome.tabs.query({ active: true, lastFocusedWindow: true }), t = open.sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0];
+  for (const x of open) chrome.tabs.reload(x.id).catch(() => {}); // trang vào lớp đang mở nhận ra tiện ích ngay
+  // Em vừa thả file ở trang tiện ích: đưa em về trang lớp làm bước tiếp theo, kẻo buổi học đã chạy mà em còn đứng ở trang tiện ích
+  if (t && (d.reason === "install" || /^[a-z-]+:\/\/extensions/.test(seen?.url || ""))) { await chrome.tabs.update(t.id, { active: true }).catch(() => {}); await chrome.windows.update(t.windowId, { focused: true }).catch(() => {}); }
 });
 // ---- Tab và cửa sổ: chỉ xử lý khi chế độ tập trung đang bật ----
 chrome.tabs.onUpdated.addListener((id, c, t) => { if (c.status === "complete" && MEET.test(t.url || "")) tick(); if (c.url || c.status === "complete") Focus.updated(id, c, t); });
@@ -49,7 +52,7 @@ async function handle(m, from) {
     const s = await api("state", { c: code, k: m.k }).catch(e => { if (e.status === 401) return null; throw e; }); if (!s) return out;
     if (s.ready) { await remember(code); await chrome.storage.session.remove("stopped"); } return { ...out, ready: s.ready, name: s.name, student: s.student };
   }
-  const { token, keep } = await api("enroll", { c: m.c, k: m.k, choices: m.choices, contentId: m.contentId, keep: m.keep });
+  const { token, keep } = await (m.type === "restore" ? api("restore", { c: m.c, k: m.k, keep: m.keep }) : api("enroll", { c: m.c, k: m.k, choices: m.choices, contentId: m.contentId, keep: m.keep }));
   await chrome.storage.local.set({ token }); await remember(code); Update.check(code).catch(() => {}); return { ok: true, keep };
 }
 // ---- Phần chạy ẩn không gọi được hầu hết API của Chrome nên nhờ nền làm hộ ----
@@ -125,6 +128,6 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
   const own = (sender.url || "").startsWith(chrome.runtime.getURL("")), room = MEET.exec(sender.url || "")?.[1];
   const f = m?.to === "helper" && own ? Object.hasOwn(helper, m.do) && helper[m.do] : m?.to === "control" && (own || room && PAGE.has(m.do)) ? Object.hasOwn(commands, m.do) && commands[m.do] : null;
   if (f) { f(m, own ? "" : room).then(x => reply(x ?? {}), e => reply({ error: e.message, why: e.why })); return true; }
-  if (!["name", "photo", "status", "enroll", "pull", "reload", "failed"].includes(m?.type)) return;
+  if (!["name", "photo", "status", "enroll", "restore", "pull", "reload", "failed"].includes(m?.type)) return;
   handle(m, sender.url || "").then(reply, e => reply({ error: e.message })); return true;
 });

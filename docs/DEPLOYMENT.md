@@ -19,6 +19,7 @@ Không cần thêm biến môi trường nào.
 
 - Điều khoản học sinh đã đổi (thêm mục chế độ tập trung) nên **mỗi em phải mở lại link lớp và tích lại một lần**. Cô gửi lại link vào nhóm.
 - Extension 2.4 vẫn vào lớp được cho tới khi admin công bố bản tối thiểu 3.0.0.
+- Em nào lên 3.0 thì xoá thẻ 2.4 rồi kéo thả file mới, chỉ lần này. Trang vào lớp dẫn từng bước và nối lại đúng em cũ. Xem [EXTENSION_UPDATE.md](EXTENSION_UPDATE.md).
 
 ## Quay lại bản cũ
 

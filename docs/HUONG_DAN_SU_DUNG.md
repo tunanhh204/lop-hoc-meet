@@ -31,10 +31,12 @@ Dấu **⋯** của em → **Cho phép gỡ** (em không cần mã), hoặc **T�
 
 ## Học sinh
 
-1. Mở link lớp bằng Chrome trên máy tính.
-2. Lần đầu: cài extension theo hướng dẫn trên trang.
+1. Mở link lớp trên máy tính bằng Chrome, Cốc Cốc, Edge, Brave hoặc Opera. Mở bằng trình duyệt khác hay điện thoại thì trang chỉ em đổi.
+2. Lần đầu: bấm **Cài đặt tiện ích**, rồi kéo file vừa tải thả vào trang tiện ích. Không cần giải nén. Trang chỉ từng bước.
 3. Đọc, tích các mục em đồng ý, bấm **Đồng ý và vào học**.
-4. Vào Meet, Chrome hỏi chia sẻ màn hình: chọn **Toàn bộ màn hình** rồi bấm **Chia sẻ**. Chrome bắt buộc bước này ở mỗi buổi.
+4. Vào Meet, trình duyệt hỏi chia sẻ màn hình: chọn **Toàn bộ màn hình** rồi bấm **Chia sẻ**. Trình duyệt bắt buộc bước này ở mỗi buổi.
+
+Em đang dùng bản 2.x thì mở link lớp, tích đồng ý trước, rồi làm theo trang: xoá thẻ cũ, thả file mới. Đúng thứ tự này thì cô vẫn thấy đúng em.
 
 Trên Meet có một thanh nhỏ, bấm vào để: xem còn bao lâu, mở trang cô cho phép, **Xin nghỉ**, **Xin rời lớp**, **Thoát khẩn cấp**.
 
@@ -52,7 +54,7 @@ Cần dừng ngay vì bất cứ lý do gì thì bấm **Thoát khẩn cấp**. 
 
 Làm trước khi dùng 3.0 với cả lớp, vì chưa thử được trong cuộc gọi Meet thật:
 
-1. Tạo một lớp thử với một phòng Meet riêng. Mở link lớp trên một máy khác, cài extension 3.0.
+1. Tạo một lớp thử với một phòng Meet riêng. Mở link lớp trên một máy Windows, cài extension 3.0 bằng cách kéo thả. Lớp có em dùng Cốc Cốc hoặc Edge thì thử thêm trên trình duyệt đó, vì hai trình duyệt này chưa thử được trước.
 2. Vào phòng Meet thật, kiểm tra thanh nhỏ hiện ra và không che nút nào. Che thì kéo sang chỗ khác.
 3. Kiểm tra tên em hiện đúng trên trang của cô.
 4. Bật tập trung. Thử Ctrl+T, Ctrl+N, mở YouTube.

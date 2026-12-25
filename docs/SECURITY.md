@@ -16,7 +16,7 @@
 | Cô tắt, cô kết thúc buổi, em rút đồng ý | Gỡ ngay |
 | Hết giờ buổi học (tối đa 4 giờ) | Tự gỡ theo giờ lưu trên máy em, không cần máy chủ |
 | Mất kết nối máy chủ 3 phút | Tự gỡ |
-| Đóng Chrome | Mở lại là sạch |
+| Đóng trình duyệt | Mở lại là sạch. Brave tự mở lại tab cũ, nên còn buổi học và còn phòng Meet thì nối tiếp ngay |
 | Nền extension bị Chrome tắt | Chuông 30 giây vẫn kiểm tra hạn |
 
 ## Phía máy chủ
@@ -24,6 +24,7 @@
 - Quyền với lớp kiểm tra ở một chỗ cho mọi đường. Cô khác gọi thẳng API cũng bị từ chối.
 - Mã gỡ 6 chữ số: sinh bằng `crypto.randomInt`, dùng một lần, gắn đúng em và đúng máy, mặc định 10 phút, sai 5 lần là khoá, chỉ lưu dạng băm có khoá (HMAC).
 - Mã đăng nhập của học sinh, khoá khôi phục, mã kích hoạt: chỉ lưu dạng băm.
+- Khoá khôi phục giúp em cài lại extension trên cùng trình duyệt mà vẫn là em cũ. Khoá 192 bit, nằm trong bộ nhớ của trang lớp trên máy em, dùng một lần rồi đổi. Nối lại chỉ dùng lần đồng ý **còn hiệu lực** của em và không ghi thêm lần nào. Em đã rút đồng ý, điều khoản đã đổi, quá hạn, hoặc cô đã xoá em thì phải đồng ý lại từ đầu. Máy dùng chung một trình duyệt thì hai em cũng dùng chung khoá này, giống như dùng chung extension.
 - Chống gửi lại: giấy phép chụp dùng một lần, sự kiện có mã riêng, nhịp tim có số thứ tự.
 - Giới hạn tần suất theo em, theo lớp, theo địa chỉ mạng (chỉ đếm lần sai).
 - Cookie HttpOnly, SameSite=Strict; lệnh từ trang khác bị chặn; đường của cô không mở CORS.
