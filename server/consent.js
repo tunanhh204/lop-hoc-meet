@@ -1,6 +1,7 @@
 // Đồng ý điện tử và quyền chụp ảnh. Nguyên tắc: không xác minh được thì KHÔNG chụp.
 const crypto = require("crypto"), fs = require("fs"), path = require("path");
 const DAY = 864e5, env = process.env;
+const ADMIN_EMAIL = (env.ADMIN_EMAIL || "nhtuananh04.dev@gmail.com").trim().toLowerCase();
 const LINK_DAYS = 7, VALID_DAYS = 365, KEEP_DAYS = 7, MAX_SHOTS = 6, SESSION_HOURS = 4, PERMIT_MS = 20000;
 const rnd = n => crypto.randomBytes(n).toString("hex");
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
@@ -42,10 +43,9 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
     catch (e) { await c.query("ROLLBACK").catch(() => {}); throw e; } finally { c.release(); }
   }
   // Tài khoản chủ = người đầu tiên có tài khoản (kích hoạt bằng TEACHER_KEY), id nhỏ nhất.
-  async function isOwner(req) {
-    const me = await teacherAuth(req); if (!me || !me.id) return false;
-    const [o] = await q("SELECT 1 FROM admin_users WHERE id=$1 AND owner=true", [me.id]);
-    return !!o;
+  async function isAdmin(req) {
+    const me = await teacherAuth(req);
+    return !!(me && me.email && String(me.email).toLowerCase() === ADMIN_EMAIL);
   }
   async function purge() {
     await pool.query("DELETE FROM evidence_images WHERE expires_at < now()");
@@ -322,9 +322,9 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
       return { ok: 1 };
     },
     // ===== Chế độ bảo trì =====
-    "GET /api/c/maintenance": async ({ req }) => ({ on: MAINT, owner: await isOwner(req) }),
+    "GET /api/c/maintenance": async ({ req }) => ({ on: MAINT, admin: await isAdmin(req) }),
     "POST /api/c/maintenance": async ({ b, req }) => {
-      if (!await isOwner(req)) throw new Stop(403, "Chỉ tài khoản quản trị đầu tiên (người kích hoạt bằng mã KEY) mới bật/tắt được chế độ bảo trì.");
+      if (!await isAdmin(req)) throw new Stop(403, "Chỉ admin mới bật/tắt được chế độ bảo trì.");
       MAINT = !!b.on;
       await q("INSERT INTO app_settings(key,value) VALUES('maintenance',$1) ON CONFLICT (key) DO UPDATE SET value=$1", [MAINT ? "1" : "0"]);
       console.warn(MAINT ? "Bật chế độ bảo trì" : "Tắt chế độ bảo trì");
