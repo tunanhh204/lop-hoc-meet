@@ -78,13 +78,10 @@ test("Bằng chứng không sửa, không xoá được; sửa lén thì bị ph
 test("Hết hạn hiệu lực hoặc đổi điều khoản: ngừng chụp", async () => { const p = await full("Hạn"); await hb(p); await db.query("UPDATE consent_requests SET valid_until=now()-interval '1 day' WHERE student_id=$1", [p.id]); assert.equal(await status(p), "expired"); await deny(p); });
 test("Rút rồi vào lại link: sẵn sàng lại ngay (không cần duyệt)", async () => { const p = await full("Lại"); await sWithdraw(p, ["study"]); p.tok = await enroll(true, true, p.tok); assert.equal(await status(p), "done"); await hb(p); assert.equal((await shoot(p)).s, 200); });
 test("Bằng chứng chỉ ghi hành động của học sinh (đã bỏ phụ huynh)", async () => { const p = await full("Ghi"); const h = (await teacher("history?id=" + p.id)).d.records; assert.deepEqual([...new Set(h.map(x => x.actor))], ["student"]); });
-test("Dữ liệu cũ: phụ huynh từng từ chối chụp thì vẫn không chụp, kể cả khi em đăng ký lại", async () => {
-  const p = await full("Cũ A"); await old(p, "guardian", { study: "granted", capture: "refused" });
-  for (let i = 0; i < 2; i++) { assert.equal(await status(p), "no_capture"); const h = await hb(p); assert.equal(h.s, 200); assert.equal(h.d.capture, false); await deny(p, /Phụ huynh không đồng ý/); p.tok = await enroll(true, true, p.tok); }
-});
-test("Dữ liệu cũ: phụ huynh từng rút lại thì em tự đăng ký lại cũng không được ghi nhận", async () => {
+test("Dữ liệu cũ: đã rút lại ở bản trước thì em mở link, tích lại là sẵn sàng ngay", async () => {
   const p = await full("Cũ B"); await old(p, "teacher_attest", { study: "granted", capture: "granted" }); await old(p, "teacher_for_guardian", { study: "withdrawn", capture: "withdrawn" });
-  assert.equal(await status(p), "withdrawn"); p.tok = await enroll(true, true, p.tok); assert.equal(await status(p), "declined"); assert.equal((await hb(p)).s, 403); await deny(p);
+  assert.equal(await status(p), "withdrawn"); assert.equal((await stu("state", {}, p.tok)).d.ready, false);
+  p.tok = await enroll(true, true, p.tok); assert.equal(await status(p), "done"); await hb(p); assert.equal((await shoot(p)).s, 200);
 });
 test("Dữ liệu cũ: em cô đã duyệt thì chạy tiếp bình thường, sổ bằng chứng vẫn toàn vẹn", async () => {
   const p = await full("Cũ C"); await old(p, "teacher_attest", { study: "granted", capture: "granted" }); assert.equal(await status(p), "done"); await hb(p); assert.equal((await shoot(p)).s, 200); assert.match((await teacher("export")).d, /toàn vẹn: đạt/);

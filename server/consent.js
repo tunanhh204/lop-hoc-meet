@@ -76,31 +76,29 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
   }
 
   // ---- Trạng thái hiệu lực, luôn tính từ bằng chứng ----
-  // Phụ huynh không còn phải xác nhận. Nhưng lời từ chối hoặc rút lại phụ huynh đã ghi trước đây vẫn giữ, kể cả khi em đăng ký lại.
   function evaluate(rq, recs, now = Date.now()) {
-    const mine = recs.filter(r => r.request_id === rq.id), student = mine.filter(r => r.actor === "student"), family = recs.filter(r => r.actor !== "student");
-    const last = (list, p) => { let d = null; for (const r of list) if (r.purpose === p) d = r.decision; return d; };
-    const wd = p => mine.some(r => r.purpose === p && r.decision === "withdrawn"), no = p => ["refused", "withdrawn"].includes(last(family, p));
+    const last = p => { let d = null; for (const r of recs) if (r.purpose === p && r.actor === "student") d = r.decision; return d; };
+    const wd = p => recs.some(r => r.purpose === p && r.decision === "withdrawn");
     const stale = rq.terms_version !== VERSION || (rq.valid_until && new Date(rq.valid_until) < now);
     const out = { student: {}, allowed: {}, stale };
     for (const p of ["study", "capture"]) {
-      out.student[p] = last(student, p);
-      out.allowed[p] = !stale && !wd(p) && !no(p) && out.student[p] === "granted";
+      out.student[p] = last(p);
+      out.allowed[p] = !stale && !wd(p) && out.student[p] === "granted";
     }
     if (!out.allowed.study) out.allowed.capture = false;
-    out.reason = p => wd(p) ? "Đã rút lại đồng ý" : no(p) ? "Phụ huynh không đồng ý" : !out.student[p] ? "Học sinh chưa xác nhận"
+    out.reason = p => wd(p) ? "Đã rút lại đồng ý" : !out.student[p] ? "Học sinh chưa xác nhận"
       : out.student[p] !== "granted" ? "Học sinh không đồng ý" : stale ? "Hết hiệu lực hoặc điều khoản đã đổi" : "";
-    out.withdrawn = { study: wd("study"), capture: wd("capture") }; out.refused = no("study");
+    out.withdrawn = { study: wd("study"), capture: wd("capture") };
     return out;
   }
   function status(rq, e) {
     if (e.withdrawn.study || e.withdrawn.capture) return "withdrawn";
     if (e.stale) return "expired";
     if (!rq.student_at) return "not_confirmed";
-    if (e.student.study !== "granted" || e.refused) return "declined";
+    if (e.student.study !== "granted") return "declined";
     return e.allowed.capture ? "done" : "no_capture";
   }
-  const recsOf = (t, id) => t("SELECT * FROM consent_records WHERE request_id=$1 OR (actor<>'student' AND student_id=(SELECT student_id FROM consent_requests WHERE id=$1)) ORDER BY id", [id]);
+  const recsOf = (t, id) => t("SELECT * FROM consent_records WHERE request_id=$1 ORDER BY id", [id]);
   const current = async (t, sid) => (await t("SELECT * FROM consent_requests WHERE student_id=$1 ORDER BY seq DESC LIMIT 1", [sid]))[0];
   const lock = (t, sid, mode = "UPDATE") => t(`SELECT id FROM students WHERE id=$1 FOR ${mode}`, [sid]);
 
@@ -339,14 +337,14 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
     },
     "GET /api/c/export": async () => {
       const chain = await verifyChain();
-      const rows = await q(`SELECT r.*, s.name student, coalesce(g.name, '') guardian, rq.guardian_at, rq.student_at, w.at w_at, w.actor w_actor FROM consent_records r
-        JOIN students s ON s.id=r.student_id LEFT JOIN guardians g ON g.id=r.guardian_id JOIN consent_requests rq ON rq.id=r.request_id
+      const rows = await q(`SELECT r.*, s.name student, rq.student_at, w.at w_at, w.actor w_actor FROM consent_records r
+        JOIN students s ON s.id=r.student_id JOIN consent_requests rq ON rq.id=r.request_id
         LEFT JOIN LATERAL (SELECT at,actor FROM consent_records x WHERE x.request_id=r.request_id AND x.purpose=r.purpose AND x.decision='withdrawn' ORDER BY id LIMIT 1) w ON true ORDER BY r.id`);
       const eff = {}; for (const sid of new Set(rows.map(r => r.student_id))) { const rq = await current(q, sid); eff[sid] = { rid: rq.id, e: evaluate(rq, await recsOf(q, rq.id)) }; }
       const cell = v => { v = v instanceof Date ? v.toISOString() : String(v ?? ""); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-      const head = ["STT", "Mã học sinh", "Học sinh", "Mã phụ huynh", "Phụ huynh", "Mục đích", "Trạng thái", "Người thực hiện", "Thời gian xác nhận", "Kênh", "Phiên bản điều khoản", "Mã nội dung điều khoản", "Phụ huynh xác nhận lúc", "Học sinh xác nhận lúc", "Hiệu lực hiện tại", "Rút lại lúc", "Người rút lại", "Mã băm"];
+      const head = ["STT", "Mã học sinh", "Học sinh", "Mục đích", "Trạng thái", "Người thực hiện", "Thời gian xác nhận", "Kênh", "Phiên bản điều khoản", "Mã nội dung điều khoản", "Học sinh xác nhận lúc", "Hiệu lực hiện tại", "Rút lại lúc", "Người rút lại", "Mã băm"];
       const lines = rows.map(r => { const x = eff[r.student_id], ok = r.purpose === "relationship" ? "" : x.rid === r.request_id && x.e.allowed[r.purpose] ? "Có hiệu lực" : "Không hiệu lực";
-        return [r.id, r.student_id, r.student, r.guardian_id, r.guardian, r.purpose, r.decision, r.actor, r.at, r.channel, r.terms_version, r.content_id, r.guardian_at, r.student_at, ok, r.w_at, r.w_actor, r.hash].map(cell).join(","); });
+        return [r.id, r.student_id, r.student, r.purpose, r.decision, r.actor, r.at, r.channel, r.terms_version, r.content_id, r.student_at, ok, r.w_at, r.w_actor, r.hash].map(cell).join(","); });
       const note = chain.ok ? `Kiểm tra toàn vẹn: đạt (${chain.count} bản ghi)` : `Kiểm tra toàn vẹn: KHÔNG ĐẠT từ bản ghi ${chain.at}`;
       return { raw: "\ufeff" + [cell(note), head.map(cell).join(","), ...lines].join("\r\n"), type: "text/csv; charset=utf-8" };
     }

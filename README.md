@@ -19,10 +19,10 @@ Bảng dữ liệu tự tạo khi máy chủ khởi động.
 ## Dùng hằng ngày
 - **Cô:** nhập mã phòng Meet, bấm "Chép link gửi lớp", gửi vào nhóm, bấm "Bắt đầu buổi". Hết giờ bấm "Kết thúc buổi" (quên thì tự đóng sau 4 giờ).
 - **Học sinh:** bấm link là vào Meet. Lần đầu phải có tiện ích và tích đủ điều khoản. Tên lấy từ màn chuẩn bị vào phòng của Meet; không đọc được thì cô thấy "Chưa có tên". Mỗi buổi em bấm "Chia sẻ màn hình" một lần trên thanh đó. Thanh luôn hiện khi đang giám sát và có nút "Dừng ngay"; không còn cửa sổ riêng.
-- **Không còn bước duyệt (từ 2.4):** em tích đồng ý ở link lớp là được ghi nhận ngay. Phần mềm không hỏi phụ huynh nữa, nên cô tự xin và giữ lại sự đồng ý của phụ huynh. Em nào phụ huynh đã từ chối hoặc rút lại ở bản cũ thì vẫn không bị ghi nhận hoặc chụp.
+- **Không còn bước duyệt (từ 2.4):** em tích đồng ý ở link lớp là được ghi nhận ngay. Việc trao đổi với phụ huynh làm trực tiếp, ngoài phần mềm.
 
 ## Quy tắc chụp
-Máy chủ kiểm tra trước khi cấp giấy phép và kiểm tra lại khi nhận ảnh: buổi đang mở, em đang chia sẻ và đã rời Meet, học sinh đồng ý mục chụp, phụ huynh chưa từng từ chối, còn hiệu lực, chưa rút lại. Tối đa 6 ảnh mỗi em mỗi buổi. Không kiểm tra được thì không chụp.
+Máy chủ kiểm tra trước khi cấp giấy phép và kiểm tra lại khi nhận ảnh: buổi đang mở, em đang chia sẻ và đã rời Meet, học sinh đồng ý mục chụp, còn hiệu lực, chưa rút lại. Tối đa 6 ảnh mỗi em mỗi buổi. Không kiểm tra được thì không chụp.
 
 ## Thời hạn
 Đồng ý 365 ngày · ảnh và nhật ký chụp 7 ngày. Sửa `server/terms.json` thì phiên bản điều khoản tự đổi và mọi người phải xác nhận lại.
