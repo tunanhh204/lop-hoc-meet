@@ -43,9 +43,9 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
   }
   // Tài khoản chủ = người đầu tiên có tài khoản (kích hoạt bằng TEACHER_KEY), id nhỏ nhất.
   async function isOwner(req) {
-    const me = await teacherAuth(req); if (!me) return false;
-    const [o] = await q("SELECT id FROM admin_users ORDER BY id LIMIT 1");
-    return !!(o && String(o.id) === String(me.id));
+    const me = await teacherAuth(req); if (!me || !me.id) return false;
+    const [o] = await q("SELECT 1 FROM admin_users WHERE id=$1 AND owner=true", [me.id]);
+    return !!o;
   }
   async function purge() {
     await pool.query("DELETE FROM evidence_images WHERE expires_at < now()");

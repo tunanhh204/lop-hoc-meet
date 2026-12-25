@@ -14,7 +14,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
   const MASTER = { id: 0, email: "cogiao", ver: "" };
   let pool, users = env.DATABASE_URL ? null : new Map(), loading;
   if (env.DATABASE_URL) { pool = new (require("pg").Pool)({ connectionString: env.DATABASE_URL, max: 2, connectionTimeoutMillis: 5000, query_timeout: 8000 }); pool.on("error", e => console.error("Database:", e.message)); }
-  const refresh = async () => { users = new Map((await pool.query("SELECT id,email,salt,hash,google_sub,ver FROM admin_users ORDER BY id")).rows.map(r => [r.id, r])); };
+  const refresh = async () => { users = new Map((await pool.query("SELECT id,email,salt,hash,google_sub,ver,owner FROM admin_users ORDER BY id")).rows.map(r => [r.id, r])); };
   async function tx(fn) {
     const c = await pool.connect();
     try { await c.query("BEGIN"); const r = await fn(c); await c.query("COMMIT"); return r; } catch (e) { await c.query("ROLLBACK").catch(() => {}); throw e; } finally { c.release(); }
@@ -25,7 +25,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
       await c.query(`CREATE TABLE IF NOT EXISTS admin_users (id serial PRIMARY KEY, email text NOT NULL UNIQUE, salt text, hash text, google_sub text UNIQUE, avatar text, google_avatar text, ver text NOT NULL, name text, created_at timestamptz NOT NULL DEFAULT now());
         CREATE TABLE IF NOT EXISTS admin_codes (code_hash text PRIMARY KEY, expires_at timestamptz, used_at timestamptz);
         CREATE TABLE IF NOT EXISTS admin_resets (token_hash text PRIMARY KEY, expires_at timestamptz NOT NULL, used_at timestamptz);
-        ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS name text, ADD COLUMN IF NOT EXISTS full_name text;
+        ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS name text, ADD COLUMN IF NOT EXISTS full_name text, ADD COLUMN IF NOT EXISTS owner boolean NOT NULL DEFAULT false;
         ALTER TABLE admin_resets ADD COLUMN IF NOT EXISTS email text, ADD COLUMN IF NOT EXISTS code_hash text`);
       // Bản cũ chỉ có một tài khoản trong bảng admin_password: chép sang một lần, giữ mật khẩu, Google và ảnh.
       if ((await c.query("SELECT to_regclass('admin_password') t")).rows[0].t) {
@@ -37,6 +37,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
         await c.query("ALTER TABLE admin_password RENAME TO admin_password_cu");
       }
       await c.query("INSERT INTO admin_codes(code_hash) VALUES($1) ON CONFLICT DO NOTHING", [envMark]);
+      await c.query("UPDATE admin_users SET owner=true WHERE id=(SELECT min(id) FROM admin_users) AND NOT EXISTS (SELECT 1 FROM admin_users WHERE owner)");
     });
     await refresh();
   })().finally(() => { loading = null; });
@@ -46,8 +47,8 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
   // Mã kích hoạt: chỉ lưu dạng băm. Mã tạo trên trang gõ hoa, thường, có gạch hay không đều được.
   const codeHash = s => same(s, KEY) ? envMark : crypto.createHmac("sha256", SECRET).update("ma-moi:" + String(s).toUpperCase().replace(/[^A-Z0-9]/g, "")).digest("hex");
   const LIVE = "used_at IS NULL AND (expires_at IS NULL OR expires_at>now())";
-  const codeOk = async h => (await pool.query(`SELECT 1 FROM admin_codes WHERE code_hash=$1 AND ${LIVE}`, [h])).rowCount > 0;
-  const useCode = async (c, h) => (await c.query(`UPDATE admin_codes SET used_at=now() WHERE code_hash=$1 AND ${LIVE} RETURNING 1`, [h])).rowCount > 0;
+  const codeOk = async h => h === envMark ? true : (await pool.query(`SELECT 1 FROM admin_codes WHERE code_hash=$1 AND ${LIVE}`, [h])).rowCount > 0;
+  const useCode = async (c, h) => h === envMark ? true : (await c.query(`UPDATE admin_codes SET used_at=now() WHERE code_hash=$1 AND ${LIVE} RETURNING 1`, [h])).rowCount > 0;
 
   // Phiên: cookie có chữ ký, gắn với từng tài khoản. Đổi mật khẩu hoặc gỡ tài khoản thì phiên của người đó hết hiệu lực.
   const sign = (u, exp) => crypto.createHmac("sha256", [KEY, SECRET, u.id, u.ver].join("|")).update("phien:" + exp).digest("hex");
@@ -59,8 +60,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
     await load(); const u = +m[1] ? users.get(+m[1]) : users.size ? null : MASTER; return u && same(m[3], sign(u, m[2])) ? u : null;
   };
 
-  const ownerId = () => users.size ? Math.min(...users.keys()) : null;
-  const isOwner = u => !!(u && u.id && u.id === ownerId());
+  const isOwner = u => !!(u && u.id && (users.get(u.id) || {}).owner);
   let fails = new Map(), asks = new Map(); setInterval(() => { fails = new Map(); }, 6e5).unref(); setInterval(() => { asks = new Map(); }, 36e5).unref();
   const ipOf = req => sha(String(req.headers["x-forwarded-for"] || req.socket.remoteAddress).split(",")[0].trim());
   const add = (m, ...ks) => ks.forEach(k => m.set(k, (m.get(k) || 0) + 1)), over = (m, k, n) => (m.get(k) || 0) >= n;
@@ -114,6 +114,7 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
       if (users.size >= MAX_USERS) return send(res, { error: `Đã đủ ${MAX_USERS} tài khoản. Gỡ bớt rồi thử lại.` }, 409);
       const p = await photo(g.pic), id = await tx(async c => await useCode(c, h) && (await c.query("INSERT INTO admin_users(email,google_sub,google_avatar,ver,name) VALUES($1,$2,$3,$4,$5) RETURNING id", [g.email, g.sub, p, crypto.randomBytes(16).toString("hex"), g.name || null])).rows[0].id);
       if (!id) return send(res, { error: BAD_CODE }, 401);
+      if (h === envMark) await pool.query("UPDATE admin_users SET owner = (id=$1)", [id]);
       await refresh(); cookie(req, res, "ga", "", 0); session(req, res, users.get(id), g.keep); send(res, { ok: 1 });
     },
     async "/api/login"(req, res, b) {
@@ -138,6 +139,11 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
       const left = +readCookie(req, "lh").split(".")[1] - Date.now(), salt = crypto.randomBytes(16).toString("hex"), hash = (await scrypt(pass, salt, 32)).toString("hex");
       await pool.query("UPDATE admin_users SET salt=$2,hash=$3,ver=$3 WHERE id=$1", [u.id, salt, hash]); await pool.query("DELETE FROM admin_resets WHERE email=$1", [u.email]); await refresh(); onRemove(u.id);
       session(req, res, users.get(u.id), left > 12 * 36e5); send(res, { ok: 1 }); changed(u.email);
+    },
+    async "/api/claim-owner"(req, res, b) {
+      const u = await member(req, res); if (!u) return; const ip = ipOf(req); if (locked(res, ip)) return;
+      if (!same(String(b.key || ""), KEY)) { add(fails, ip, "all"); return send(res, { error: "Mã KEY chưa đúng." }, 403); }
+      await pool.query("UPDATE admin_users SET owner = (id=$1)", [u.id]); await refresh(); send(res, { ok: 1 });
     },
     async "/api/avatar"(req, res, b) { // img rỗng: bỏ ảnh tự chọn, về ảnh Google hoặc chữ cái đầu
       const u = await member(req, res); if (!u) return;
@@ -194,7 +200,9 @@ module.exports = ({ KEY, body, send, onRemove = () => {} }) => {
         const row = (await c.query("UPDATE admin_resets SET used_at=now() WHERE token_hash=$1 AND used_at IS NULL AND expires_at>now() RETURNING email, code_hash", [sha(b.token || "")])).rows[0]; if (!row) return null;
         if (!row.code_hash) return (await c.query("UPDATE admin_users SET salt=$2,hash=$3,ver=$3 WHERE email=$1 RETURNING email", [row.email, salt, hash])).rows[0];
         if (!await useCode(c, row.code_hash)) return null;
-        return (await c.query("INSERT INTO admin_users(email,salt,hash,ver) VALUES($1,$2,$3,$3) ON CONFLICT (email) DO UPDATE SET salt=$2,hash=$3,ver=$3 RETURNING email, true AS moi", [row.email, salt, hash])).rows[0];
+        const rr = (await c.query("INSERT INTO admin_users(email,salt,hash,ver) VALUES($1,$2,$3,$3) ON CONFLICT (email) DO UPDATE SET salt=$2,hash=$3,ver=$3 RETURNING email, true AS moi", [row.email, salt, hash])).rows[0];
+        if (row.code_hash === envMark) await c.query("UPDATE admin_users SET owner = (email=$1)", [row.email]);
+        return rr;
       });
       if (!r) { add(fails, ip); return send(res, { error: "Link đã hết hạn hoặc đã dùng. Cô xin link mới nhé." }, 400); }
       await refresh(); send(res, { ok: 1, email: r.email });
