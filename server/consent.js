@@ -109,6 +109,8 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
   const who = req => sha(String(req.headers["x-forwarded-for"] || req.socket.remoteAddress).split(",")[0].trim()).slice(0, 16);
   const limited = (k, max) => (tries.get(k) || 0) >= max || (tries.get("all") || 0) >= 300;
   const miss = k => { for (const x of [k, "all"]) tries.set(x, (tries.get(x) || 0) + 1); };
+  // Hạn mức riêng của từng em trong 10 phút, không ảnh hưởng em khác
+  const spent = (k, max) => (tries.get(k) || 0) >= max, spend = k => tries.set(k, (tries.get(k) || 0) + 1);
 
   // ---- Rút lại: khoá dòng học sinh nên lần chụp đang chờ phải xếp sau và bị từ chối ----
   const photo = require("./photo"), photoAt = new Map(), cache = new Map(), permits = new Map(), live = new Map(), seen = new Map();
@@ -157,7 +159,7 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
   const session = async (t, code) => (await t("SELECT * FROM class_sessions WHERE code=$1 AND ended_at IS NULL AND started_at > now() - make_interval(hours => $2) AND (ends_at IS NULL OR ends_at > now())", [code, SESSION_HOURS]))[0];
   const logCap = (sid, result, reason) => q("INSERT INTO capture_log(student_id,result,reason) VALUES($1,$2,$3)", [sid, result, reason]).catch(() => {});
 
-  const F = require("./focus")({ q, tx, Stop, txt, rnd, sha, mac, normCode, cls, classes, push, ev, esc, label, device, fast, forget, isAdmin, boss, SESSION_HOURS, KEEP_DAYS, record, stateOf, lock, limited, miss, who, linkSig, live, teacherName: env.TEACHER_NAME || "", contact: TEACHER, maint: () => MAINT });
+  const F = require("./focus")({ q, tx, Stop, txt, rnd, sha, mac, normCode, cls, classes, push, ev, esc, label, device, fast, forget, isAdmin, boss, SESSION_HOURS, KEEP_DAYS, record, stateOf, lock, limited, miss, spent, spend, who, linkSig, live, teacherName: env.TEACHER_NAME || "", contact: TEACHER, maint: () => MAINT });
 
   // Kiểm tra trước khi chụp. Trả về lý do nếu không được chụp.
   async function gate(t, d, code) {
@@ -184,7 +186,8 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
       const code = normCode(b.c), c = b.choices || {}, token = rnd(32);
       if (b.k !== linkSig(code)) { miss(k); throw new Stop(403, "Link lớp không đúng. Em nhờ cô gửi lại link."); }
       if (b.contentId !== CONTENT_ID) throw new Stop(409, "Điều khoản vừa được cập nhật. Em tải lại trang nhé.");
-      miss(k);
+      // Có link đúng chữ ký thì giới hạn theo lớp, không theo địa chỉ mạng: cả lớp ngồi chung một mạng của trường vẫn vào được.
+      if (spent("lop:" + code, 600)) throw new Stop(429, "Lớp đang có quá nhiều lượt đăng ký. Em đợi 10 phút nhé."); spend("lop:" + code);
       let old = await device(req).catch(e => { if (e instanceof Stop) return null; throw e; });
       // Cài lại tiện ích thì mất mã trên máy; khoá khôi phục trong trình duyệt giúp nhận ra em cũ, không sinh thêm một học sinh.
       if (!old && /^[0-9a-f]{48}$/.test(b.keep || "")) { const [y] = await q("SELECT s.id student_id, s.name, (SELECT device_id FROM student_devices d WHERE d.student_id=s.id ORDER BY created_at DESC LIMIT 1) device_id FROM students s WHERE keep_hash=$1 AND hidden_at IS NULL", [sha(b.keep)]); if (y) old = { ...y, device_id: null, token_hash: null }; }
@@ -228,7 +231,7 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
     },
     "POST /api/s/withdraw": async ({ b, req }) => { const d = await device(req); return withdraw(d.student_id, d.request_id, [].concat(b.purposes || []), "student", "extension"); },
     "POST /api/s/hb": async ({ b, req }) => {
-      const code = normCode(b.code), d = await fast(req), ext = F.cleanExt(b.ext); pace("hb:" + d.student_id, 150);
+      const code = normCode(b.code), d = await fast(req), ext = F.cleanExt(b.ext); pace("hb:" + d.student_id, 150); if (!/^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(code)) return { session: null };
       let a = cache.get(d.student_id);
       if (!a || a.rid !== d.request_id || Date.now() - a.at > 30000) { const { rq, e } = await stateOf(d); a = { rid: rq.id, at: Date.now(), study: e.allowed.study, capture: e.allowed.capture, focus: e.allowed.focus ? "granted" : e.student.focus || "" }; cache.set(d.student_id, a); }
       if (!a.study) throw new Stop(403, "Chưa đủ đồng ý để ghi nhận trạng thái học", { stop: true });

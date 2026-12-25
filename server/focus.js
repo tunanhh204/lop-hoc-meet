@@ -15,7 +15,7 @@ const QUIET = new Set(["MEET_RETURNED", "WINDOW_FOCUS_RESTORED", "WINDOW_FOCUS_L
 const REASONS = ["Đi vệ sinh", "Uống nước", "Mệt", "Việc gia đình", "Máy bị lỗi", "Khác"];
 
 module.exports = x => {
-  const { q, tx, Stop, txt, rnd, sha, mac, normCode, cls, push, ev, esc, label, device, fast, forget, isAdmin, boss, SESSION_HOURS, KEEP_DAYS, record, stateOf, limited, miss, linkSig, teacherName, maint } = x;
+  const { q, tx, Stop, txt, rnd, sha, mac, normCode, cls, push, ev, esc, label, device, fast, forget, isAdmin, boss, SESSION_HOURS, KEEP_DAYS, record, stateOf, limited, miss, spent, spend, linkSig, teacherName, maint } = x;
   const DIST = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "tien-ich.json"), "utf8")); } catch { return { version: null }; } })();
   const pin = (dev, code) => mac("ma-go:" + dev + ":" + code);
 
@@ -166,7 +166,7 @@ module.exports = x => {
       const gone = rm.sites.filter(y => y.expires_at && ms(y.expires_at) <= now); if (gone.length) { rm.sites = rm.sites.filter(y => !gone.includes(y)); ev(c, `Hết giờ dùng ${gone.map(y => esc(y.label)).join(", ")}`); push(c); nudge(c.code); }
       const back = Object.values(c.students).filter(s => s.st === "break" && desired(rm, s).state !== "BREAK"); if (back.length) { back.forEach(s => settle(c, s)); ev(c, back.length === 1 ? `<b>${esc(label(back[0].name))}</b> hết giờ nghỉ` : "Hết giờ nghỉ, cả lớp quay lại học"); push(c); nudge(c.code, back.map(s => s.id)); }
     }
-    await flush();
+    if (rooms.size > 200) for (const [k, y] of rooms) if (now - y.at > 60000) rooms.delete(k); await flush();
   }
   // Kết thúc buổi: tắt mọi thứ của buổi. KHÔNG đụng tới quyền gỡ tiện ích.
   async function finish(code, text) {
@@ -230,7 +230,7 @@ module.exports = x => {
     },
     "POST /api/s/request": async ({ b, req }) => {
       const d = await device(req), code = normCode(b.code), rm = await room(code), kind = b.kind === "leave" ? "leave" : "break"; if (!rm.ses) throw new Stop(409, "Buổi học chưa mở"); if (kind === "break" && !rm.cfg.breaks) throw new Stop(403, "Buổi này cô không mở mục xin nghỉ. Em nhắn cô nhé.");
-      const k = "rq:" + d.student_id; if (limited(k, 12)) throw new Stop(429, "Em gửi nhiều lần quá. Đợi ít phút nhé."); miss(k);
+      const k = "rq:" + d.student_id; if (spent(k, 12)) throw new Stop(429, "Em gửi nhiều lần quá. Đợi ít phút nhé."); spend(k);
       const reason = txt(b.reason, 80), minutes = kind === "break" ? int(b.minutes, 1, 60, rm.cfg.breakMin) : null, id = rnd(8);
       const r = await q("INSERT INTO leave_requests(id,session_id,student_id,kind,reason,minutes) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT (session_id,student_id) WHERE status='PENDING' DO NOTHING RETURNING id", [id, rm.ses.id, d.student_id, kind, reason, minutes]); if (!r.length) throw new Stop(409, "Yêu cầu trước của em đang chờ cô trả lời.");
       const c = cls(code), s = c.students[d.student_id]; if (s) { s.req = { id, kind, reason, minutes, at: Date.now() }; s.ans = null; } ev(c, `<b>${esc(label(d.name))}</b> xin ${kind === "break" ? `nghỉ ${minutes} phút` : "rời lớp"}${reason ? ": " + esc(reason) : ""}`, 1); push(c); return { ok: 1 };
@@ -250,14 +250,14 @@ module.exports = x => {
       return { status: removal(v), until: ms(v.uninstall_until), managed: v.may_disable === false, request: r ? r.status : null };
     },
     "POST /api/s/uninstall-request": async ({ b, req }) => {
-      const d = await own(req), k = "ur:" + d.student_id; if (limited(k, 6)) throw new Stop(429, "Em gửi nhiều lần quá. Đợi ít phút nhé."); miss(k);
+      const d = await own(req), k = "ur:" + d.student_id; if (spent(k, 6)) throw new Stop(429, "Em gửi nhiều lần quá. Đợi ít phút nhé."); spend(k);
       const codes = await tx(async t => { const [v] = await t("SELECT * FROM extension_devices WHERE id=$1 FOR UPDATE", [d.device_id]); if (["UNINSTALL_ALLOWED", "POLICY_SYNC_PENDING"].includes(removal(v))) throw new Stop(409, "Cô đã cho phép em gỡ rồi.");
         const r = await t("INSERT INTO uninstall_requests(id,student_id,device_id,reason) VALUES($1,$2,$3,$4) ON CONFLICT (device_id) WHERE status='PENDING_APPROVAL' DO NOTHING RETURNING id", [rnd(8), d.student_id, d.device_id, txt(b.reason, 120)]); if (!r.length) throw new Stop(409, "Yêu cầu trước của em đang chờ cô duyệt.");
         await t("UPDATE extension_devices SET uninstall_status='PENDING_APPROVAL', uninstall_until=NULL WHERE id=$1", [d.device_id]); await audit({ role: "student", name: label(d.name) }, "UNINSTALL_REQUESTED", { ids: [d.student_id] }, t); return (await t("SELECT code FROM class_students WHERE student_id=$1", [d.student_id])).map(r => r.code); });
       for (const code of codes) { ev(cls(code), `<b>${esc(label(d.name))}</b> xin gỡ tiện ích`, 1); await syncDev(code, [d.student_id]); } return { ok: 1 };
     },
     "POST /api/s/uninstall-code": async ({ b, req }) => {
-      const d = await own(req), k = "uc:" + d.device_id, code = String(b.code || "").replace(/\D/g, ""); if (limited(k, 10)) throw new Stop(429, "Em thử nhiều lần quá. Đợi 10 phút nhé."); if (code.length !== 6) throw new Stop(400, "Mã gồm 6 chữ số");
+      const d = await own(req), k = "uc:" + d.device_id, code = String(b.code || "").replace(/\D/g, ""); if (spent(k, 10)) throw new Stop(429, "Em thử nhiều lần quá. Đợi 10 phút nhé."); if (code.length !== 6) throw new Stop(400, "Mã gồm 6 chữ số");
       const r = await tx(async t => { // trả lỗi bằng giá trị để số lần nhập sai vẫn được ghi lại
         await t("SELECT 1 FROM extension_devices WHERE id=$1 FOR UPDATE", [d.device_id]); const list = await t("SELECT * FROM uninstall_tokens WHERE device_id=$1 AND student_id=$2 ORDER BY created_at DESC LIMIT 20", [d.device_id, d.student_id]), h = pin(d.device_id, code), m = list.find(y => y.token_hash === h), live = list.find(y => !y.used_at && !y.revoked_at && ms(y.expires_at) > Date.now());
         if (m && m.used_at) return { why: "used", error: "Mã này đã được sử dụng." }; if (m && m.revoked_at) return { why: "revoked", error: m.failed_attempts >= 5 ? "Mã đã bị khoá vì nhập sai nhiều lần. Em xin cô mã mới." : "Cô đã thu hồi mã này." }; if (m && ms(m.expires_at) <= Date.now()) return { why: "expired", error: "Mã đã hết hạn. Em xin cô mã mới." };
@@ -265,7 +265,7 @@ module.exports = x => {
         await t("UPDATE uninstall_tokens SET used_at=now() WHERE id=$1", [m.id]); await t("UPDATE uninstall_requests SET status='APPROVED', decided_at=now(), decided_by=$2 WHERE device_id=$1 AND status='PENDING_APPROVAL'", [d.device_id, m.created_by]);
         const [v] = await t("UPDATE extension_devices SET uninstall_status=CASE WHEN may_disable IS FALSE THEN 'POLICY_SYNC_PENDING' ELSE 'UNINSTALL_ALLOWED' END, uninstall_until=now()+interval '30 minutes', uninstall_by=$2 WHERE id=$1 RETURNING *", [d.device_id, m.created_by]); return { v };
       });
-      if (!r.v) miss(k); await audit({ role: "student", name: label(d.name) }, r.v ? "UNINSTALL_CODE_VERIFIED" : "UNINSTALL_CODE_FAILED", { ids: [d.student_id], result: r.why || "ok" }); if (!r.v) throw new Stop(400, r.error, { why: r.why });
+      if (!r.v) spend(k); await audit({ role: "student", name: label(d.name) }, r.v ? "UNINSTALL_CODE_VERIFIED" : "UNINSTALL_CODE_FAILED", { ids: [d.student_id], result: r.why || "ok" }); if (!r.v) throw new Stop(400, r.error, { why: r.why });
       for (const { code } of await q("SELECT code FROM class_students WHERE student_id=$1", [d.student_id])) { ev(cls(code), `<b>${esc(label(d.name))}</b> nhập đúng mã gỡ tiện ích`); await syncDev(code, [d.student_id]); } return { status: removal(r.v), until: ms(r.v.uninstall_until) };
     },
 

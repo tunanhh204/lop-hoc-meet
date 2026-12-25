@@ -1,0 +1,46 @@
+# Cài đặt phần mềm
+
+Dành cho người quản trị. Học sinh chỉ cần xem trang `/cai-dat` trên website.
+
+## 1. Cần có
+
+- Node.js 18 trở lên
+- PostgreSQL (đang dùng Neon)
+- Google Chrome trên máy tính để dùng extension
+
+## 2. Chạy trên máy của bạn
+
+```bash
+npm install
+cp .env.example .env          # điền giá trị thật vào .env
+set -a; . ./.env; set +a      # Windows: đặt biến môi trường bằng tay
+npm start
+```
+
+Mở `http://localhost:8080/teacher`, bấm **Kích hoạt tài khoản**, nhập email admin và giá trị `TEACHER_KEY`.
+
+Database tự tạo bảng khi máy chủ khởi động. Chạy lại nhiều lần không mất dữ liệu.
+
+## 3. Các lệnh
+
+| Lệnh | Việc |
+| --- | --- |
+| `npm start` | Chạy máy chủ |
+| `npm run build` | Đóng gói `extension/` thành `server/tien-ich.zip`. **Chạy mỗi khi sửa extension** |
+| `npm test` | Thử hàm lõi, tài khoản, đồng ý, API (cần `TEST_DATABASE_URL` trỏ vào database trống) |
+| `npm run test:ui` | Thử trang của cô trên Chrome |
+| `npm run test:e2e` | Thử extension trên Chrome thật (Linux) |
+| `npm run test:load` | Thử tải tại chỗ |
+
+**Không bao giờ** trỏ `TEST_DATABASE_URL` vào database đang dùng thật: bài thử xoá và sửa dữ liệu.
+
+## 4. Phân quyền
+
+| Vai trò | Làm được gì |
+| --- | --- |
+| Admin (`ADMIN_EMAIL`) | Mọi lớp, tài khoản, phân quyền, phiên bản extension, bảo trì, nhật ký quản trị |
+| Người quản lý | Mọi lớp, tạo mã mời cô giáo, đổi cô phụ trách lớp |
+| Cô giáo | Lớp mình phụ trách và lớp "dùng chung" |
+| Học sinh | Không cần tài khoản, vào bằng link lớp |
+
+Lớp tạo từ trước bản 3.0 chưa có người phụ trách nên là "dùng chung", mọi tài khoản vẫn thấy như cũ. Muốn giao cho một cô: trang chủ → **Chỉnh sửa** lớp → **Cô phụ trách**.

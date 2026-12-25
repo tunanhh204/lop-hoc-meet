@@ -1,0 +1,86 @@
+# API
+
+Giữ quy ước có sẵn của dự án: đường `/api/s/*` cho extension học sinh, `/api/c/*` và `/api/t/*` cho trang của cô, `/api/*` còn lại cho tài khoản.
+
+- **Học sinh**: `Authorization: Bearer <mã 64 ký tự>`, lấy khi đồng ý ở link lớp. Database chỉ lưu dạng băm.
+- **Cô giáo**: cookie `lh` (HttpOnly, SameSite=Strict). Lệnh POST phải xuất phát từ chính trang web.
+- Mọi đường `/api/c/*` có `code` (mã phòng) hoặc `id` (học sinh) đều được kiểm tra quyền với lớp ngay ở cửa vào.
+- Lỗi trả `{ "error": "câu tiếng Việt" }` kèm mã HTTP. `stop: true`: extension dừng hẳn. `update`: thông tin phiên bản cần cập nhật.
+
+## Đối chiếu với danh sách trong yêu cầu
+
+| Yêu cầu | Đường thật |
+| --- | --- |
+| `extension/register`, `check-version`, `report-version`, `version` | `POST /api/s/version` |
+| `extension/connect`, `heartbeat`, `status`, `config`, `focus/status`, `focus/events` | `POST /api/s/hb` (một nhịp tim mang đủ, đỡ gọi nhiều lần) |
+| `extension/update-status` | `POST /api/s/update` |
+| `admin/extension/releases` GET, POST, PUT | `GET /api/c/releases`, `POST /api/c/release` (có `id` là sửa) |
+| `releases/:id/publish`, `version-policy` | `POST /api/c/release-act` |
+| `teacher/extension/versions` | `GET /api/c/list` (mục `dev`) |
+| `teacher/extension/request-update`, `remind-update` | `POST /api/c/version-check`, `POST /api/c/update-remind` |
+| `focus/start`, `stop`, `pause`, `resume` | `POST /api/c/focus` |
+| `focus/allowlist` GET, POST, DELETE | `GET /api/c/focus`, `POST /api/c/site`, `POST /api/c/site-remove` |
+| `break/request` | `POST /api/s/request` |
+| `break/approve`, `reject`, `end` | `POST /api/c/leave`, `POST /api/c/break` |
+| `uninstall/request`, `verify-code`, `status` | `POST /api/s/uninstall-request`, `uninstall-code`, `uninstall` |
+| `uninstall/generate-code` | `POST /api/c/uninstall-code` |
+| `uninstall/approve`, `reject`, `revoke` | `POST /api/c/unlock` |
+| `uninstall/history` | `GET /api/c/uninstall` |
+
+## Học sinh (`/api/s/`)
+
+| Đường | Gửi | Nhận |
+| --- | --- | --- |
+| `POST terms` | | Điều khoản và ba mục đồng ý |
+| `POST class` | `c`, `k` (chữ ký trong link) | Tên lớp, môn, cô, thời lượng, giới hạn, website |
+| `POST enroll` | `c`, `k`, `contentId`, `choices{study,capture,focus}`, `keep?` | `token`, `keep` |
+| `POST state` | `code?`, `c?`+`k?` (ghi em vào lớp mới) | Trạng thái đồng ý, buổi đang mở, `out` |
+| `POST version` | `ext{id,v,it,md}`, `c?` | `status`, `block`, `latest`, `minimum`, `required`, `notes`, `updateUrl` |
+| `POST hb` | `code`, `meet`, `away`, `total`, `sharing`, `ext`, `n`, `f{rev,state,full}`, `ev[]`, `ack[]` | `session`, `capture`, `paused`, `focus{rev,state,until,cfg,sites…}`, `cmds[]` |
+| `GET stream?code=` | | SSE, mỗi tin `data:` là một tiếng gõ cửa |
+| `POST focus` | `ok` | Đồng ý hoặc từ chối chế độ tập trung |
+| `POST request`, `request-cancel` | `code`, `kind: break\|leave`, `reason`, `minutes` | |
+| `POST exit` | `code`, `on`, `reason` | Thoát khẩn cấp, hoặc quay lại lớp khi `on=false` |
+| `POST withdraw` | `purposes[]` | Số ảnh đã xoá |
+| `POST permit`, `shot` | Xin phép chụp, gửi ảnh | Máy chủ kiểm tra lại cả hai lần |
+| `POST uninstall`, `uninstall-request`, `uninstall-code` | `ext`; `reason`; `code` | Trạng thái quyền gỡ. Mã sai kèm `why: wrong\|expired\|used\|revoked\|none` |
+| `POST update` | `status`, `error?` | |
+| `POST name`, `photo` | Tên, ảnh đọc từ Meet | |
+
+`meet`: `visible` đang ở Meet, `allowed` ở trang cô cho phép, `hidden` sang tab khác, `unfocused` rời cửa sổ, `closed` đã đóng phòng.
+
+## Cô giáo (`/api/c/`)
+
+| Đường | Gửi |
+| --- | --- |
+| `POST session` | `code`, `action: start\|end\|update`, `paused?` |
+| `POST focus` | `code`, `action: on\|off\|pause\|resume\|auto`, `ids?` (trống là cả lớp) |
+| `POST focus-cfg` | `code`, `cfg` |
+| `GET focus?code=` | Cài đặt, website, mẫu có sẵn, bản yêu cầu |
+| `POST site`, `site-remove` | `code`, `url` hoặc `preset`, `minutes?`, `ids?`; sửa: `id`, `enabled` |
+| `POST break` | `code`, `minutes` (0 là kết thúc), `ids?` |
+| `POST leave` | `code`, `id`, `ok`, `minutes?` |
+| `POST unlock` | `code`, `action: allow\|reject\|revoke`, `ids?`, `minutes?` |
+| `POST uninstall-code`, `uninstall-code-revoke` | `code`, `id` |
+| `GET uninstall?code=` | Máy, yêu cầu, mã |
+| `POST update-remind`, `version-check` | `code`, `ids?` |
+| `GET log?code=&id=` | Nhật ký lớp hoặc một em |
+| `GET classes`, `POST class`, `class-remove`, `class-link` | Quản lý lớp, có `owner_id` |
+| `GET list`, `history`, `images`, `image`, `avatar`, `export`; `POST remove`, `image-delete` | Như trước |
+
+`GET /api/t/stream?code=` là SSE trạng thái lớp. `POST /api/t/remind?code=` gửi `ids` hoặc `id: "all"`.
+
+## Admin
+
+| Đường | Gửi |
+| --- | --- |
+| `GET releases` | Lịch sử, bản đang áp dụng, thống kê |
+| `POST release` | `version`, `minimum_version`, `required_version`, `extension_id`, `notes[]`, `update_url`, `dist_ok`, `force_update`, `exact_required`, `released_on` |
+| `POST release-act` | `id`, `act: publish\|force-on\|force-off\|postpone\|resume\|restore\|delete`, `at?` |
+| `POST release-check` | Yêu cầu mọi máy đang học kiểm tra lại |
+| `GET audit` | 200 thao tác gần nhất |
+| `POST maintenance` | `on` |
+
+## Trang công khai
+
+`/join` vào lớp, `/cai-dat` hướng dẫn, `/tai-tien-ich` file ZIP, `/da-go?d=` trang Chrome tự mở sau khi gỡ.

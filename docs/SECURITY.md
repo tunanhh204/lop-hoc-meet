@@ -1,0 +1,58 @@
+# Bảo mật và quyền riêng tư
+
+## Học sinh được bảo vệ thế nào
+
+- Ba mục đồng ý **tách riêng**: giám sát, chụp màn hình, chế độ tập trung. Em từ chối hoặc rút lại từng mục được, có hiệu lực ngay.
+- Trong giờ học luôn có thanh trạng thái trên Meet, chữ REC ở biểu tượng, và thông báo mỗi lần bị chụp. Extension không ẩn mình.
+- **Thoát khẩn cấp** luôn có, chạy cả khi mất mạng: gỡ giới hạn trên máy trước, báo cô sau. Cô không kéo em vào lại được, chỉ em tự quay lại.
+- Chỉ hoạt động khi cô đang mở buổi. Hết buổi extension không gửi gì về máy chủ (đã kiểm tra bằng cách đếm yêu cầu mạng).
+- Địa chỉ trang em mở được so ngay trên máy, **không gửi đi, không lưu**. Không ghi phím gõ, mật khẩu, nội dung biểu mẫu, âm thanh.
+- Tab em mở từ trước không bị đóng, không bị chuyển trang.
+
+## Không bao giờ nhốt em trong trình duyệt
+
+| Tình huống | Điều xảy ra |
+| --- | --- |
+| Cô tắt, cô kết thúc buổi, em rút đồng ý | Gỡ ngay |
+| Hết giờ buổi học (tối đa 4 giờ) | Tự gỡ theo giờ lưu trên máy em, không cần máy chủ |
+| Mất kết nối máy chủ 3 phút | Tự gỡ |
+| Đóng Chrome | Mở lại là sạch |
+| Nền extension bị Chrome tắt | Chuông 30 giây vẫn kiểm tra hạn |
+
+## Phía máy chủ
+
+- Quyền với lớp kiểm tra ở một chỗ cho mọi đường. Cô khác gọi thẳng API cũng bị từ chối.
+- Mã gỡ 6 chữ số: sinh bằng `crypto.randomInt`, dùng một lần, gắn đúng em và đúng máy, mặc định 10 phút, sai 5 lần là khoá, chỉ lưu dạng băm có khoá (HMAC).
+- Mã đăng nhập của học sinh, khoá khôi phục, mã kích hoạt: chỉ lưu dạng băm.
+- Chống gửi lại: giấy phép chụp dùng một lần, sự kiện có mã riêng, nhịp tim có số thứ tự.
+- Giới hạn tần suất theo em, theo lớp, theo địa chỉ mạng (chỉ đếm lần sai).
+- Cookie HttpOnly, SameSite=Strict; lệnh từ trang khác bị chặn; đường của cô không mở CORS.
+- Không tin số liệu máy em tự khai: kẹp thời gian, lọc loại sự kiện, giới hạn số lượng.
+- Extension không chứa mật khẩu hay khoá bí mật, không tải mã từ xa.
+
+## Thời hạn lưu
+
+| Dữ liệu | Giữ |
+| --- | --- |
+| Ảnh chụp, nhật ký chụp, sự kiện tập trung | 7 ngày |
+| Số liệu từng buổi, yêu cầu nghỉ | 30 ngày |
+| Mã gỡ (dạng băm) | 30 ngày sau khi hết hạn |
+| Nhật ký cập nhật | 90 ngày |
+| Nhật ký thao tác, yêu cầu gỡ đã xử lý | 180 ngày |
+| Bằng chứng đồng ý | Giữ, chỉ ghi thêm, có chuỗi băm chống sửa |
+
+Em rút mục giám sát: xoá ngay ảnh, ảnh đại diện và sự kiện của em.
+
+## Điều phần mềm không làm được
+
+- Chrome không cho chặn hẳn Ctrl+T, Ctrl+N, Alt+Tab, Windows+D, Task Manager, ứng dụng khác, trình duyệt khác hay cửa sổ ẩn danh. Phần mềm phát hiện, phản ứng và báo cô.
+- Khi cửa sổ Meet mất tiêu điểm, phần mềm chỉ biết "em rời cửa sổ", không biết em dùng gì.
+- Trên máy cá nhân, em luôn gỡ hoặc tắt extension được.
+- ID và phiên bản do máy em tự khai, không chứng minh extension chưa bị sửa.
+- Chrome bắt buộc em tự chọn màn hình để chia sẻ mỗi buổi. Phần mềm mở sẵn hộp chọn, không bỏ qua được.
+
+## Việc cần làm định kỳ
+
+- Lộ khoá nào thì tạo lại khoá đó, không chỉ xoá chỗ bị lộ.
+- `CONSENT_SECRET` giữ cố định. Đổi là link lớp cũ hỏng, mã gỡ chưa dùng hỏng và bằng chứng cũ báo không khớp.
+- Sao lưu database trước mỗi lần deploy.

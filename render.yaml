@@ -8,6 +8,9 @@ services:
     envVars:
       - key: TEACHER_KEY
         sync: false
+      # Email của tài khoản admin (mặc định nằm trong server/auth.js nếu để trống)
+      - key: ADMIN_EMAIL
+        sync: false
       # Hệ thống đồng ý điện tử. Thiếu một biến bất kỳ thì không chụp ảnh học sinh nào.
       - key: DATABASE_URL
         sync: false

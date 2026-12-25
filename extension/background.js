@@ -18,7 +18,7 @@ async function tick() {
     await startMonitor(code);
   } catch { badge("", "Lớp học Meet (chưa kết nối, không ghi nhận)"); } finally { busy = false; }
 }
-chrome.alarms.create("check", { periodInMinutes: 0.5 });
+tick(); // nền vừa được Chrome đánh thức: có mở phòng Meet thì đặt chuông 30 giây, không thì thôi
 chrome.alarms.onAlarm.addListener(a => a.name === "focus" ? Focus.guard() : tick());
 chrome.runtime.onStartup.addListener(async () => { await Focus.guard(); tick(); Update.check().catch(() => {}); }); // mở lại Chrome: gỡ giới hạn còn sót, rồi hỏi máy chủ buổi học còn không
 chrome.runtime.onInstalled.addListener(async () => {

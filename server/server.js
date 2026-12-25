@@ -44,6 +44,8 @@ setInterval(() => Object.values(classes).forEach(c => {
 }), 3000).unref();
 // Hết giờ buổi, hết giờ nghỉ, website hết hạn. Và giữ kết nối realtime không bị cắt khi im lâu.
 let sweeping = false; setInterval(async () => { if (sweeping) return; sweeping = true; try { await consent.sweep(); } catch (e) { console.error("Việc định kỳ:", e.message); } sweeping = false; }, 3000).unref();
+// Lớp không còn ai mở và đã hết buổi thì bỏ khỏi RAM, máy chủ chạy lâu ngày không phình ra
+setInterval(() => { for (const c of Object.values(classes)) if (!c.sse.size && !(c.room && c.room.ses) && Object.values(c.students).every(s => Date.now() - s.seen > 36e5)) delete classes[c.code]; }, 6e5).unref();
 setInterval(() => { for (const c of Object.values(classes)) c.sse.forEach(r => r.write(": p\n\n")); consent.ping(); }, 25000).unref();
 // Lệnh gửi bằng cookie phải xuất phát từ chính trang này (thêm một lớp ngoài SameSite=Strict).
 const foreign = req => { const o = req.headers.origin; if (!o || o === "null" && !req.headers.cookie) return false; try { const h = new URL(o).host; return h !== req.headers.host && h !== new URL(process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "http://" + req.headers.host).host; } catch { return true; } };
@@ -62,7 +64,7 @@ http.createServer(async (req, res) => {
   }
   if (await consent(req, res, u)) return;
   if (u.pathname === "/") { res.writeHead(302, { Location: "/teacher" }); return res.end(); }
-  if (u.pathname === "/ui.css" || u.pathname === "/ui.js") { res.writeHead(200, { "Content-Type": (u.pathname === "/ui.js" ? "text/javascript" : "text/css") + "; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(path.join(__dirname, u.pathname))); }
+  if (/^\/(focus-)?ui\.(css|js)$/.test(u.pathname)) { res.writeHead(200, { "Content-Type": (u.pathname.endsWith(".js") ? "text/javascript" : "text/css") + "; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(path.join(__dirname, u.pathname))); }
   const font = /^\/fonts\/((?:nunito-latin|nunito-vietnamese|(?:latin|vietnamese)-(?:400|600|700))\.woff2)$/.exec(u.pathname);
   if (font) { res.writeHead(200, { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=31536000, immutable" }); return res.end(fs.readFileSync(path.join(__dirname, "fonts", font[1]))); }
   const ico = /^\/(favicon\.ico|favicon\.svg|icon-(?:180|192|512)\.png)$/.exec(u.pathname);
