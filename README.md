@@ -18,15 +18,14 @@ Bảng dữ liệu tự tạo khi máy chủ khởi động.
 
 ## Dùng hằng ngày
 - **Cô:** nhập mã phòng Meet, bấm "Chép link gửi lớp", gửi vào nhóm, bấm "Bắt đầu buổi". Hết giờ bấm "Kết thúc buổi" (quên thì tự đóng sau 4 giờ).
-- **Học sinh:** bấm link là vào Meet. Lần đầu phải có tiện ích và tích đủ điều khoản. Tên lấy từ màn chuẩn bị vào phòng của Meet; không đọc được thì thanh nhỏ trên Meet hỏi tên. Mỗi buổi em bấm "Chia sẻ màn hình" một lần trên thanh đó. Thanh luôn hiện khi đang giám sát và có nút "Dừng ngay"; không còn cửa sổ riêng.
-- **Duyệt một lần cho mỗi em:** cô xác nhận phụ huynh đã đồng ý. Chưa duyệt thì chưa ghi nhận, chưa chụp. Bằng chứng ghi là "cô xác nhận", nên cô giữ lại tin nhắn đồng ý của phụ huynh.
-- Phụ huynh muốn tự xem, tự xác nhận hoặc rút lại: Học sinh > Chi tiết > Chép link cho phụ huynh.
+- **Học sinh:** bấm link là vào Meet. Lần đầu phải có tiện ích và tích đủ điều khoản. Tên lấy từ màn chuẩn bị vào phòng của Meet; không đọc được thì cô thấy "Học sinh chưa có tên". Mỗi buổi em bấm "Chia sẻ màn hình" một lần trên thanh đó. Thanh luôn hiện khi đang giám sát và có nút "Dừng ngay"; không còn cửa sổ riêng.
+- **Không còn bước duyệt (từ 2.4):** em tích đồng ý ở link lớp là được ghi nhận ngay. Phần mềm không hỏi phụ huynh nữa, nên cô tự xin và giữ lại sự đồng ý của phụ huynh. Em nào phụ huynh đã từ chối hoặc rút lại ở bản cũ thì vẫn không bị ghi nhận hoặc chụp.
 
 ## Quy tắc chụp
-Máy chủ kiểm tra trước khi cấp giấy phép và kiểm tra lại khi nhận ảnh: buổi đang mở, em đang chia sẻ và đã rời Meet, phụ huynh và học sinh đều đồng ý mục chụp, còn hiệu lực, chưa rút lại. Tối đa 6 ảnh mỗi em mỗi buổi. Không kiểm tra được thì không chụp.
+Máy chủ kiểm tra trước khi cấp giấy phép và kiểm tra lại khi nhận ảnh: buổi đang mở, em đang chia sẻ và đã rời Meet, học sinh đồng ý mục chụp, phụ huynh chưa từng từ chối, còn hiệu lực, chưa rút lại. Tối đa 6 ảnh mỗi em mỗi buổi. Không kiểm tra được thì không chụp.
 
 ## Thời hạn
-Link phụ huynh chưa xác nhận 7 ngày · đồng ý 365 ngày · ảnh và nhật ký chụp 7 ngày. Sửa `server/terms.json` thì phiên bản điều khoản tự đổi và mọi người phải xác nhận lại.
+Đồng ý 365 ngày · ảnh và nhật ký chụp 7 ngày. Sửa `server/terms.json` thì phiên bản điều khoản tự đổi và mọi người phải xác nhận lại.
 
 ## Sao lưu
 Bản sao lưu do nhà cung cấp database giữ. Ảnh đã xoá có thể còn trong bản sao lưu cho tới khi hết thời hạn của gói đang dùng; cần kiểm tra thời hạn đó. "Xuất lịch sử xác nhận" tải bằng chứng về máy, không kèm ảnh.

@@ -76,29 +76,31 @@ module.exports = ({ teacherAuth, normCode, cls, push, ev, esc, body, send, html 
   }
 
   // ---- Trạng thái hiệu lực, luôn tính từ bằng chứng ----
+  // Phụ huynh không còn phải xác nhận. Nhưng lời từ chối hoặc rút lại phụ huynh đã ghi trước đây vẫn giữ, kể cả khi em đăng ký lại.
   function evaluate(rq, recs, now = Date.now()) {
-    const last = p => { let d = null; for (const r of recs) if (r.purpose === p && r.actor === "student") d = r.decision; return d; };
-    const wd = p => recs.some(r => r.purpose === p && r.decision === "withdrawn");
+    const mine = recs.filter(r => r.request_id === rq.id), student = mine.filter(r => r.actor === "student"), family = recs.filter(r => r.actor !== "student");
+    const last = (list, p) => { let d = null; for (const r of list) if (r.purpose === p) d = r.decision; return d; };
+    const wd = p => mine.some(r => r.purpose === p && r.decision === "withdrawn"), no = p => ["refused", "withdrawn"].includes(last(family, p));
     const stale = rq.terms_version !== VERSION || (rq.valid_until && new Date(rq.valid_until) < now);
     const out = { student: {}, allowed: {}, stale };
     for (const p of ["study", "capture"]) {
-      out.student[p] = last(p);
-      out.allowed[p] = !stale && !wd(p) && out.student[p] === "granted";
+      out.student[p] = last(student, p);
+      out.allowed[p] = !stale && !wd(p) && !no(p) && out.student[p] === "granted";
     }
     if (!out.allowed.study) out.allowed.capture = false;
-    out.reason = p => wd(p) ? "Đã rút lại đồng ý" : !out.student[p] ? "Học sinh chưa xác nhận"
+    out.reason = p => wd(p) ? "Đã rút lại đồng ý" : no(p) ? "Phụ huynh không đồng ý" : !out.student[p] ? "Học sinh chưa xác nhận"
       : out.student[p] !== "granted" ? "Học sinh không đồng ý" : stale ? "Hết hiệu lực hoặc điều khoản đã đổi" : "";
-    out.withdrawn = { study: wd("study"), capture: wd("capture") };
+    out.withdrawn = { study: wd("study"), capture: wd("capture") }; out.refused = no("study");
     return out;
   }
   function status(rq, e) {
     if (e.withdrawn.study || e.withdrawn.capture) return "withdrawn";
     if (e.stale) return "expired";
     if (!rq.student_at) return "not_confirmed";
-    if (e.student.study !== "granted") return "declined";
+    if (e.student.study !== "granted" || e.refused) return "declined";
     return e.allowed.capture ? "done" : "no_capture";
   }
-  const recsOf = (t, id) => t("SELECT * FROM consent_records WHERE request_id=$1 ORDER BY id", [id]);
+  const recsOf = (t, id) => t("SELECT * FROM consent_records WHERE request_id=$1 OR (actor<>'student' AND student_id=(SELECT student_id FROM consent_requests WHERE id=$1)) ORDER BY id", [id]);
   const current = async (t, sid) => (await t("SELECT * FROM consent_requests WHERE student_id=$1 ORDER BY seq DESC LIMIT 1", [sid]))[0];
   const lock = (t, sid, mode = "UPDATE") => t(`SELECT id FROM students WHERE id=$1 FOR ${mode}`, [sid]);
 

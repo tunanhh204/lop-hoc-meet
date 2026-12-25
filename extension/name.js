@@ -12,26 +12,20 @@
     }
     return null;
   };
-  const UIWORD = /máy ảnh|micrô|camera|microphone|trình bày|present|tham gia|join|sẵn sàng|ready|bật|tắt|cài đặt|settings|đang|chờ|khác|loa|speaker/i;
-  const isName = t => t.length >= 2 && t.length <= 60 && !t.includes("@") && !/\d{2,}/.test(t) && !UIWORD.test(t);
+  // So nguyên từ, không so từng mẩu: "loa" không được loại mất bạn tên Loan.
+  const UIWORD = /(?<!\p{L})(máy ảnh|micrô|camera|microphone|trình bày|present|tham gia|join|sẵn sàng|ready|bật|tắt|cài đặt|settings|đang|chờ|khác|loa|speaker|tài khoản|account|cuộc họp|meeting)(?!\p{L})/iu;
+  const isName = t => t.length >= 2 && t.length <= 60 && /\p{L}{2}/u.test(t) && !t.includes("@") && !/\d{1,2}:\d{2}/.test(t) && !UIWORD.test(t);
   const skip = e => e.closest("button,[role=button],a,i,[role=tooltip],[role=heading],h1,h2,[aria-live],[role=status],[role=dialog],header");
-  // Tên nằm ngay cạnh email tài khoản ở góc trên: bám vào khối tài khoản cho chắc, ít lấy nhầm.
-  const nearEmail = () => {
-    const mails = [...document.querySelectorAll("div,span")].filter(e => !e.children.length && e.offsetParent && /^\S+@\S+\.\S+$/.test(e.textContent.trim()));
-    if (mails.length !== 1) return null;
-    for (let e = mails[0].parentElement, i = 0; e && e !== document.body && i < 5; e = e.parentElement, i++) {
-      const names = [...new Set([...e.querySelectorAll("div,span")].filter(x => !x.children.length && x.offsetParent && !skip(x) && isName(x.textContent.trim())).map(x => x.textContent.trim()))];
-      if (names.length) return names.length === 1 ? names[0] : null; // nhiều ứng viên trong khối: dừng, tránh nhầm
+  // Tên nằm trên khung xem trước camera, cùng khối với nút micrô. Chỉ tìm trong khối đó nên chữ khác trên trang
+  // (dòng quảng cáo Gemini, tên bạn đang ở trong phòng) không lẫn vào. Đã xem trên Meet thật ngày 25/12/2026.
+  const read = () => {
+    const mic = document.querySelector("[data-is-muted]") || [...document.querySelectorAll("button,[role=button]")].find(b => /micrô|microphone/i.test(b.getAttribute("aria-label") || ""));
+    for (let e = mic, i = 0; e && e !== document.body && i < 10; e = e.parentElement, i++) {
+      const names = new Set([...e.querySelectorAll("div,span")].filter(x => !x.children.length && x.offsetParent && !skip(x) && isName(x.textContent.trim())).map(x => x.textContent.trim()));
+      if (names.size) return names.size === 1 ? [...names][0] : null; // nhiều đoạn giống tên: không chắc thì thôi
     }
     return null;
   };
-  // Dự phòng: cả màn chuẩn bị chỉ có đúng một đoạn chữ trông giống tên.
-  const onlyOne = () => {
-    const found = new Set();
-    for (const e of document.querySelectorAll("div,span")) { if (e.children.length || !e.offsetParent || skip(e)) continue; const t = e.textContent.trim(); if (isName(t)) found.add(t); }
-    return found.size === 1 ? [...found][0] : null;
-  };
-  const read = () => nearEmail() || onlyOne(); // không chắc thì thôi; em vẫn vào Meet bình thường, cô có thể thấy "Học sinh chưa có tên"
   let last = "", lastPic = "", named = false, pictured = false, n = 0;
   const send = m => chrome.runtime.sendMessage(m).catch(() => {});
   const timer = setInterval(() => {

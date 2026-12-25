@@ -1,7 +1,7 @@
 // Chạy: TEST_DATABASE_URL=postgres://... npm test   (dùng database TRỐNG chỉ để thử, bài thử tạo và sửa dữ liệu)
 // Mô hình 2.4: chỉ cần HỌC SINH đồng ý (đã bỏ luồng phụ huynh và bước cô duyệt).
 const { test, before, after } = require("node:test"), assert = require("node:assert"), { spawn } = require("node:child_process"), net = require("node:net"), path = require("node:path");
-const { Pool } = require("pg");
+const { Pool } = require("pg"), crypto = require("node:crypto");
 const DB = process.env.TEST_DATABASE_URL; if (!DB) throw new Error("Thiếu TEST_DATABASE_URL");
 const KEY = "mat khẩu cô", CODE = "abc-defg-hij", JPG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//2Q==";
 let cookie = "", port, srv, db, proxy, proxyPort, up = true; const socks = new Set();
@@ -33,6 +33,15 @@ const shoot = async p => { const a = await permit(p); return a.s === 200 ? stu("
 const sWithdraw = (p, purposes) => stu("withdraw", { purposes }, p.tok);
 const images = async p => (await teacher("images?id=" + p.id)).d.images.length;
 const status = async p => (await teacher("list")).d.students.find(s => s.id === p.id).status;
+// Dòng do phụ huynh hoặc cô ghi ở bản trước 2.4 vẫn nằm trong sổ. Ghi thẳng vào sổ, đúng chuỗi băm, để thử dữ liệu cũ.
+async function old(p, actor, choices) {
+  const mac = s => crypto.createHmac("sha256", "bi-mat-chi-de-thu-nghiem").update(s).digest("hex"), rq = (await db.query("SELECT * FROM consent_requests WHERE student_id=$1 ORDER BY seq DESC LIMIT 1", [p.id])).rows[0], cid = (await T()).contentId;
+  for (const [purpose, decision] of Object.entries(choices)) {
+    const l = (await db.query("SELECT id,hash FROM consent_records ORDER BY id DESC LIMIT 1")).rows[0], id = Number(l.id) + 1, at = new Date();
+    const hash = mac(l.hash + JSON.stringify([String(id), rq.id, p.id, null, purpose, decision, actor, "parent_link", rq.terms_version, cid, at.toISOString()]));
+    await db.query("INSERT INTO consent_records VALUES($1,$2,$3,NULL,$4,$5,$6,$7,$8,$9,$10,$11,$12)", [id, rq.id, p.id, purpose, decision, actor, "parent_link", rq.terms_version, cid, at, l.hash, hash]);
+  }
+}
 const deny = async (p, why) => { const r = await shoot(p); assert.equal(r.s, 403); if (why) assert.match(r.d.error, why); assert.equal(await images(p), 0); };
 
 test("1. Học sinh đồng ý đủ: sẵn sàng và chụp được ngay (không cần duyệt)", async () => { const p = await full("Một"); assert.equal(await status(p), "done"); await hb(p); assert.equal((await shoot(p)).s, 200); assert.equal(await images(p), 1); });
@@ -69,6 +78,17 @@ test("Bằng chứng không sửa, không xoá được; sửa lén thì bị ph
 test("Hết hạn hiệu lực hoặc đổi điều khoản: ngừng chụp", async () => { const p = await full("Hạn"); await hb(p); await db.query("UPDATE consent_requests SET valid_until=now()-interval '1 day' WHERE student_id=$1", [p.id]); assert.equal(await status(p), "expired"); await deny(p); });
 test("Rút rồi vào lại link: sẵn sàng lại ngay (không cần duyệt)", async () => { const p = await full("Lại"); await sWithdraw(p, ["study"]); p.tok = await enroll(true, true, p.tok); assert.equal(await status(p), "done"); await hb(p); assert.equal((await shoot(p)).s, 200); });
 test("Bằng chứng chỉ ghi hành động của học sinh (đã bỏ phụ huynh)", async () => { const p = await full("Ghi"); const h = (await teacher("history?id=" + p.id)).d.records; assert.deepEqual([...new Set(h.map(x => x.actor))], ["student"]); });
+test("Dữ liệu cũ: phụ huynh từng từ chối chụp thì vẫn không chụp, kể cả khi em đăng ký lại", async () => {
+  const p = await full("Cũ A"); await old(p, "guardian", { study: "granted", capture: "refused" });
+  for (let i = 0; i < 2; i++) { assert.equal(await status(p), "no_capture"); const h = await hb(p); assert.equal(h.s, 200); assert.equal(h.d.capture, false); await deny(p, /Phụ huynh không đồng ý/); p.tok = await enroll(true, true, p.tok); }
+});
+test("Dữ liệu cũ: phụ huynh từng rút lại thì em tự đăng ký lại cũng không được ghi nhận", async () => {
+  const p = await full("Cũ B"); await old(p, "teacher_attest", { study: "granted", capture: "granted" }); await old(p, "teacher_for_guardian", { study: "withdrawn", capture: "withdrawn" });
+  assert.equal(await status(p), "withdrawn"); p.tok = await enroll(true, true, p.tok); assert.equal(await status(p), "declined"); assert.equal((await hb(p)).s, 403); await deny(p);
+});
+test("Dữ liệu cũ: em cô đã duyệt thì chạy tiếp bình thường, sổ bằng chứng vẫn toàn vẹn", async () => {
+  const p = await full("Cũ C"); await old(p, "teacher_attest", { study: "granted", capture: "granted" }); assert.equal(await status(p), "done"); await hb(p); assert.equal((await shoot(p)).s, 200); assert.match((await teacher("export")).d, /toàn vẹn: đạt/);
+});
 test("Xoá học sinh: mất quyền, xoá ảnh, giữ bằng chứng", async () => { const p = await full("Xoá"); await hb(p); await shoot(p); await teacher("remove", { id: p.id }); assert.equal((await permit(p)).s, 401); assert.equal(await images(p), 0); assert.ok((await teacher("history?id=" + p.id)).d.records.length); });
 test("Luồng phụ huynh đã gỡ hẳn; không có đường nào để cô tự bật quyền chụp", async () => {
   assert.equal((await call("/api/c/list")).s, 401);

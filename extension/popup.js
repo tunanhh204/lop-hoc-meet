@@ -4,7 +4,7 @@ const button = (text, cls, fn) => { const b = el("button", text, cls); b.onclick
 function openLink(msg) { app.replaceChildren(el("h1", "Lớp học Meet"), el("p", msg || "Em mở link lớp cô gửi để bắt đầu. Em không cần nhập gì ở đây.")); }
 function status(s, ui) {
   const st = s.withdrawn.study ? "Đã rút lại đồng ý. Tiện ích không ghi nhận gì." : !s.ready ? "Em cần mở lại link lớp để xác nhận. Tiện ích không ghi nhận gì."
-    : s.pending ? "Đang chờ cô duyệt. Chưa ghi nhận gì." : s.allowed.capture ? "Trong giờ học, cô biết khi em rời Meet. Rời quá lâu thì màn hình được chụp." : s.allowed.study ? "Trong giờ học, cô biết khi em rời Meet. Màn hình của em không bị chụp." : "Tiện ích không ghi nhận gì.";
+    : s.allowed.capture ? "Trong giờ học, cô biết khi em rời Meet. Rời quá lâu thì màn hình được chụp." : s.allowed.study ? "Trong giờ học, cô biết khi em rời Meet. Màn hình của em không bị chụp." : "Tiện ích không ghi nhận gì.";
   app.replaceChildren(el("h1", s.name || "Lớp học Meet"), el("div", st, "card"));
   if (!s.ready) return;
   const go = (what, text, cls) => button(text, cls, async () => { const r = await chrome.runtime.sendMessage({ to: "control", do: what }); if (r?.error) throw Error(r.error); window.close(); });
