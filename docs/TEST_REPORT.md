@@ -1,0 +1,153 @@
+# Báo cáo kiểm thử 3.0
+
+Ngày 25/12/2026. Môi trường: Linux, Chrome for Testing 159, Node 22, PostgreSQL 16.
+
+## Đọc trước
+
+**Chưa có trường hợp nào của bản 3.0 được thử trong một cuộc gọi Google Meet thật.** Môi trường thử không có tài khoản Google, nên trang Meet là trang giả lập. Extension, Chrome, máy chủ và database trong bài thử đều là thật. Cũng chưa thử trên Windows và macOS. Cô nên thử với một hai máy trước khi dùng cho cả lớp, theo các bước ở [HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md#thử-trước-với-một-máy).
+
+| Nhãn | Nghĩa |
+| --- | --- |
+| **Chrome** | Tự động, extension thật chạy trên Chrome thật, bấm phím và chuột thật. Trang Meet giả lập |
+| **Trang** | Tự động, trang của cô mở trên Chrome thật |
+| **API** | Tự động, máy chủ và PostgreSQL thật, bài thử đóng vai extension |
+| **Mock** | Điều kiện chưa có thật nên được giả lập |
+| **Chưa** | Chưa kiểm thử vì thiếu môi trường |
+| **Giới hạn** | Chưa triển khai vì nền tảng không cho, hoặc cần quyền chưa có |
+
+## Tổng hợp
+
+| Bộ thử | Kết quả |
+| --- | --- |
+| Hàm lõi (`unit`) | 8/8 |
+| Tài khoản, phân quyền (`auth`) | 12/12 |
+| Đồng ý, chụp ảnh, dữ liệu cũ (`consent`) | 27/27 |
+| Tập trung, website, nghỉ, phiên bản, quyền gỡ (`focus`) | 27/27 |
+| Diễn tập nâng cấp và lùi bản (`upgrade`) | 6/6 |
+| Trang của cô và admin (`ui`) | 15/15 |
+| Extension trên Chrome (`e2e`) | 24/24 |
+| Cập nhật extension trên Chrome (`e2e-update`) | 7/7 |
+| Nâng từ extension 2.4 thật (`e2e-24`) | 3/3 |
+
+## 75 trường hợp
+
+| # | Trường hợp | Kết quả | Cách thử |
+| --- | --- | --- | --- |
+| 01 | Chưa cài extension | Đạt | Chrome |
+| 02 | Đã cài extension | Đạt | Chrome |
+| 03 | Extension không phản hồi | Đạt, không kết luận em gỡ | Chrome |
+| 04 | Extension mất kết nối | Đạt | Chrome, API |
+| 05 | Từ chối chế độ tập trung | Đạt | API |
+| 06 | Đồng ý chế độ tập trung | Đạt | Chrome, API |
+| 07 | Bật toàn lớp | Đạt | Chrome, Trang, API |
+| 08 | Bật từng em | Đạt | Trang, API |
+| 09 | Chuyển tab | Đạt | Chrome |
+| 10 | Mở tab mới | Đạt: phát hiện rồi đóng, không chặn được phím | Chrome |
+| 11 | Mở cửa sổ mới | Đạt: như trên | Chrome |
+| 12 | Vào website bị giới hạn | Đạt, trang không tải gì | Chrome |
+| 13 | Vào website được phép | Đạt | Chrome |
+| 14 | Đóng Google Meet | Đạt | Chrome |
+| 15 | Sang phòng Meet khác | Đạt | Chrome |
+| 16 | Thoát toàn màn hình | Đạt | Chrome |
+| 17 | Cho nghỉ giải lao | Đạt | Chrome, Trang, API |
+| 18 | Kết thúc buổi học | Đạt | Chrome, Trang, API |
+| 19 | Buổi học tự hết hạn | Đạt, cả khi mất mạng | Chrome, API |
+| 20 | Học sinh mất mạng | Đạt. Rút ngắn 3 phút chờ để thử nhanh | Chrome |
+| 21 | Giáo viên mất mạng | Đạt | Trang |
+| 22 | Máy chủ khởi động lại | Đạt | Chrome, Trang, API |
+| 23 | Chrome khởi động lại | Đạt | Chrome |
+| 24 | Service Worker bị dừng | Đạt | Chrome |
+| 25 | Gửi yêu cầu gỡ | Đạt | Chrome, API |
+| 26 | Nhập sai mã | Đạt | Chrome, API |
+| 27 | Nhập đúng mã | Đạt | Chrome, API |
+| 28 | Mã hết hạn | Đạt | API |
+| 29 | Mã đã dùng | Đạt | API |
+| 30 | Mã bị thu hồi | Đạt | Trang, API |
+| 31 | Cho gỡ từng em | Đạt | Chrome, Trang, API |
+| 32 | Cho gỡ toàn lớp | Đạt | Trang, API |
+| 33 | Hết buổi, chính sách cài đặt giữ nguyên | Phần mềm: đạt. Chính sách thật của Chrome: chưa | Chrome, API, **Chưa** |
+| 34 | Chrome cá nhân không quản trị | Đạt, nói rõ là không khoá được | Chrome, API |
+| 35 | Một em dùng nhiều máy | Đạt: máy cũ hết quyền, tên trùng có nhãn | Trang, API |
+| 36 | Cô vào lớp không thuộc quyền | Đạt, bị từ chối | API |
+| 37 | Nhiều lớp cùng lúc | Đạt | API, thử tải |
+| 38 | Nhiều học sinh cùng lúc | Đạt tới 300 em, kể cả gửi ảnh cùng lúc | Thử tải |
+| 39 | Thoát khẩn cấp | Đạt, cả khi mất mạng | Chrome, API |
+| 40 | Không còn dữ liệu sau giờ học | Đạt: đếm yêu cầu mạng bằng 0 | Chrome, API |
+| 41 | Chính sách quản trị chưa đồng bộ | Đạt | **Mock** |
+| 42 | Chính sách quản trị cập nhật thất bại | Hết hạn, không bao giờ báo "được gỡ". Lỗi từ Google Admin: phần mềm chưa gọi nên chưa có | **Mock**, **Giới hạn** |
+| 43 | Camera và micro | Đạt với thiết bị giả. Meet thật: chưa | Chrome, **Chưa** |
+| 44 | Trình chiếu | Đạt. Meet thật: chưa | Chrome, **Chưa** |
+| 45 | Chức năng cũ | Đạt | Chrome, Trang, API |
+| 46 | Đang dùng bản mới nhất | Đạt | Chrome, API |
+| 47 | Bản cũ còn được hỗ trợ | Đạt | Chrome, API |
+| 48 | Thấp hơn bản tối thiểu | Đạt | Chrome, API |
+| 49 | Không đúng bản chỉ định | Đạt | API |
+| 50 | Mới hơn bản máy chủ | Đạt | API |
+| 51 | Sai ID | Đạt | API |
+| 52 | Không phát hiện extension | Đạt | Chrome |
+| 53 | Kiểm tra phiên bản khi mất kết nối | Đạt, không nói extension cũ | Chrome |
+| 54 | Admin phát hành bản mới | Đạt | Trang, API |
+| 55 | Bật bắt buộc cập nhật | Đạt | Trang, API |
+| 56 | Tắt bắt buộc cập nhật | Đạt | Trang, API |
+| 57 | Cập nhật thành công | Đạt | Chrome, API |
+| 58 | Cập nhật thất bại | Đạt | Chrome, API |
+| 59 | Chrome giới hạn tần suất kiểm tra | Đạt phần xử lý | **Mock** |
+| 60 | Cửa hàng chưa phân phối bản mới | Đạt phần xử lý | **Mock**, API |
+| 61 | Có bản mới khi đang học | Đạt, không ngắt | Chrome |
+| 62 | Nạp lại sau khi hết buổi | Đạt phần chờ. Tín hiệu có bản mới: giả lập | Chrome, **Mock** |
+| 63 | Chính sách phiên bản đổi realtime | Đạt | API |
+| 64 | So 1.10.0 với 1.9.0 | Đạt | Hàm lõi |
+| 65 | Load unpacked cập nhật thủ công | Đạt, cả từ bản 2.4 thật | Chrome |
+| 66 | Enterprise chờ đồng bộ phiên bản | Chỉ báo xong khi thấy đúng bản đang chạy. Enterprise thật: chưa | API, **Chưa** |
+| 67 | Cập nhật xong vào lớp tiếp | Đạt | Chrome |
+| 68 | Cập nhật không mất liên kết học sinh | Đạt | Chrome, API |
+| 69 | Cập nhật không đổi chính sách quản trị | Đạt | API |
+| 70 | Máy chủ từ chối bản không hỗ trợ | Đạt | API |
+| 71 | Website hết thời hạn | Đạt, bài đang làm không mất | Chrome, API |
+| 72 | Rút lại đồng ý | Đạt | Chrome, API |
+| 73 | Cô quên kết thúc buổi | Đạt | API |
+| 74 | Mất kết nối rồi nối lại | Đạt | Chrome, API |
+| 75 | Dữ liệu không mất sau migration | Đạt: so từng dòng trước và sau | API |
+
+## Diễn tập nâng cấp
+
+Chạy đúng máy chủ 2.4 đang dùng thật, tạo một lớp 14 em có ảnh và một buổi đang mở, rồi:
+
+1. Bật máy chủ 3.0 trên cùng database: mọi dòng cũ còn nguyên, cô không phải đăng nhập lại, buổi đang mở vẫn mở.
+2. Em tích lại một lần: vẫn là em cũ, tổng số học sinh không đổi.
+3. Lùi về 2.4: chạy bình thường, không phải gỡ gì khỏi database.
+4. Lên lại 3.0: em mới vào lúc lùi bản vẫn đúng lớp, em đã xoá không hiện lại.
+5. Chạy file gỡ hẳn phần mới: dữ liệu cũ còn đủ.
+
+## Thử tải
+
+Chạy tại chỗ, **không** đụng tới máy chủ thật. Mỗi em một kênh realtime và gửi nhịp 8 giây một lần, có em rời Meet ngẫu nhiên. Hai cột cuối là lúc nặng nhất: mọi em rời Meet và gửi ảnh **cùng một lúc**.
+
+| Số em | Nhịp/giây | Lỗi | Trả lời, 95% dưới | Lệnh tới máy em, 95% dưới | CPU một lõi | RAM | Ảnh cùng lúc: em chờ lâu nhất | RAM đỉnh |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 30 | 3,9 | 0 | 5,9 ms | 9 ms | 0,5% | 90 MB | 0,2 giây | 111 MB |
+| 50 | 6,5 | 0 | 4,5 ms | 13 ms | 0,8% | 101 MB | 0,4 giây | 126 MB |
+| 100 | 13,3 | 0 | 3,9 ms | 15 ms | 1,3% | 109 MB | 0,5 giây | 185 MB |
+| 300 (3 lớp) | 39,5 | 0 | 4,0 ms | 36 ms | 3,3% | 145 MB | 1,6 giây | 296 MB |
+
+Mọi em đều nhận được lệnh, không ảnh nào lỗi. Lúc không có buổi học, trang của cô vẫn mở: trong 90 giây máy chủ chỉ hỏi database một lần để chốt số liệu.
+
+**So với Render.** Gói miễn phí có 512 MB RAM và 0,1 CPU, ngủ sau 15 phút không ai truy cập và mất khoảng một phút để dậy. Theo số đo trên, 100 em còn dư nhiều. 300 em thì RAM đỉnh đã quá nửa và CPU khoảng một phần ba phần được cấp, nên lên gói trả phí khi vượt mức đó. Số đo này là khi máy chủ, database và "học sinh" nằm chung một máy; trên Render và Neon thời gian trả lời sẽ dài hơn do đường mạng.
+
+## Lỗi tìm được khi thử và đã sửa
+
+- Kết thúc buổi mà luật chặn website còn sót lại trên máy em.
+- Cả lớp ngồi chung một mạng của trường có thể bị chặn đăng ký vì tính theo địa chỉ mạng.
+- Hộp chọn màn hình của Chrome đang mở bị tính là em rời Meet.
+- Ảnh chụp bị bỏ lỡ khi nhịp tim đang gửi dở.
+- Buổi hết giờ khi máy chủ vừa khởi động lại thì không tự đóng.
+- Trang của cô tràn ngang trên máy tính bảng.
+
+## Chạy lại
+
+```bash
+export TEST_DATABASE_URL=postgres://...   # database TRỐNG, chỉ để thử
+npm test && npm run test:upgrade && npm run test:ui
+TEST_PG=postgres://... npm run test:e2e    # Linux
+npm run test:load
+```

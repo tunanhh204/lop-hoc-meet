@@ -1,6 +1,7 @@
 // Thử tải TẠI CHỖ (không bao giờ trỏ vào máy chủ thật): nhiều em gửi nhịp tim như tiện ích thật, có kênh realtime và trang của cô mở sẵn.
 // Chạy: TEST_DATABASE_URL=... node test/load.js 30 50 100x3     (100x3 = 3 lớp, mỗi lớp 100 em)
 const lib = require("./lib"), fs = require("fs"), sleep = t => new Promise(r => setTimeout(r, t)), pct = (a, p) => a.length ? a.sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * p))] : 0;
+const ANH = "data:image/jpeg;base64," + Buffer.concat([Buffer.from([0xff, 0xd8]), require("crypto").randomBytes(150e3)]).toString("base64"); // cỡ một ảnh chụp màn hình 1280 px
 const cpu = pid => { const s = fs.readFileSync(`/proc/${pid}/stat`, "utf8").split(") ")[1].split(" "); return (+s[11] + +s[12]) / 100; }, ram = pid => +/VmRSS:\s+(\d+)/.exec(fs.readFileSync(`/proc/${pid}/status`, "utf8"))[1] / 1024;
 (async () => {
   const L = await lib({ PGAPPNAME: "tai" }), ad = await L.account(L.ADMIN), out = [], SEC = +process.env.SEC || 40, pid = (await L.call("/api/maint"), require("child_process").execSync(`fuser ${L.port}/tcp 2>/dev/null || ss -ltnp | grep :${L.port} | sed 's/.*pid=\\([0-9]*\\).*/\\1/'`).toString().trim().split(/\s+/)[0]);
@@ -16,7 +17,11 @@ const cpu = pid => { const s = fs.readFileSync(`/proc/${pid}/stat`, "utf8").spli
     const loops = all.map(async s => { await sleep(Math.random() * 8000); while (!stop) { const away = Math.random() < .06; await hb(s, away ? { meet: "hidden", away: 5, ev: [{ id: "t" + Math.random().toString(36).slice(2, 14) + "00", type: "TAB_CHANGED", at: Date.now(), ses: s.sid }] } : {}); await sleep(away ? 2500 : 8000); } });
     await sleep(SEC * 500); for (const c of rooms) { for (const s of all) if (s.code === c) s.t0 = performance.now(); await ad.c("focus", { code: c, action: "pause" }); } const t1 = performance.now(); await sleep(SEC * 500); stop = true;
     const sec = (Date.now() - t0) / 1000, q1 = +(await L.db.query("SELECT xact_commit n FROM pg_stat_database WHERE datname=current_database()")).rows[0].n, hbs = lat.length; out.push({ "Số em": k > 1 ? `${n} x ${k} lớp` : n, "Nhịp/giây": (hbs / sec).toFixed(1), "Lỗi": fail, "Trễ giữa (ms)": pct(lat, .5).toFixed(1), "Trễ 95% (ms)": pct(lat, .95).toFixed(1), "Lệnh tới máy em 95% (ms)": pct(push, .95).toFixed(0), "Em nhận lệnh": `${push.length}/${all.length}`, "Giao dịch DB/giây": ((q1 - q0) / sec).toFixed(1), "CPU 1 lõi (%)": ((cpu(pid) - c0) / sec * 100).toFixed(1), "RAM (MB)": ram(pid).toFixed(0), "Tin tới trang cô/giây": ((w.reduce((m, x) => m + x.n, 0) - msgs) / sec / k).toFixed(2) });
-    streams.forEach(a => a.abort()); w.forEach(x => x.close()); await Promise.all(loops); for (const c of rooms) await ad.c("session", { code: c, action: "end" });
+    // Trường hợp nặng nhất: mọi em rời Meet và gửi ảnh cùng một lúc
+    await Promise.all(loops); let top = ram(pid), bad = 0; const peek = setInterval(() => top = Math.max(top, ram(pid)), 40), g = [], cs = cpu(pid), ts = performance.now(); for (const c of rooms) await ad.c("focus", { code: c, action: "off" });
+    await Promise.all(all.map(async s => { const t = performance.now(); try { await s.hb({ meet: "hidden", away: 9 }); const a = await s.s("permit", { code: s.code }), r = a.s === 200 ? await s.s("shot", { permit: a.d.permit, img: ANH, away: 9 }) : a; if (r.s !== 200) { bad++; if (bad === 1) console.error("ảnh:", r.s, r.d); } } catch { bad++; } g.push(performance.now() - t); }));
+    clearInterval(peek); Object.assign(out.at(-1), { "Ảnh cùng lúc: lỗi": bad, "Ảnh: em chờ lâu nhất (s)": (pct(g, 1) / 1000).toFixed(1), "Ảnh: giây CPU": (cpu(pid) - cs).toFixed(2), "Ảnh: RAM đỉnh (MB)": top.toFixed(0) });
+    streams.forEach(a => a.abort()); w.forEach(x => x.close()); for (const c of rooms) await ad.c("session", { code: c, action: "end" });
   }
   console.table(out); console.log("XONG"); await L.end(); process.exit(0);
 })().catch(e => { console.error("LỖI", e); process.exit(1); });

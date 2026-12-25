@@ -28,6 +28,7 @@ Database tự tạo bảng khi máy chủ khởi động. Chạy lại nhiều l
 | `npm start` | Chạy máy chủ |
 | `npm run build` | Đóng gói `extension/` thành `server/tien-ich.zip`. **Chạy mỗi khi sửa extension** |
 | `npm test` | Thử hàm lõi, tài khoản, đồng ý, API (cần `TEST_DATABASE_URL` trỏ vào database trống) |
+| `npm run test:upgrade` | Diễn tập nâng từ 2.4 lên 3.0 rồi lùi lại, trên cùng một database |
 | `npm run test:ui` | Thử trang của cô trên Chrome |
 | `npm run test:e2e` | Thử extension trên Chrome thật (Linux) |
 | `npm run test:load` | Thử tải tại chỗ |

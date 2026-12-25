@@ -1,0 +1,35 @@
+# Thay đổi
+
+## 3.0.0 (25/12/2026) · chưa deploy
+
+### Mới
+- **Chế độ tập trung.** Cô bật cho cả lớp hoặc từng em. Extension giữ em ở phòng Meet, đóng tab và cửa sổ trống vừa mở, chặn trang ngoài danh sách. Tab em mở từ trước không bị đóng.
+- **Website được phép.** Có sẵn Google Drive, Docs, Sheets, Forms, Classroom, YouTube; thêm trang khác bằng tay; cho cả lớp hoặc một em; đặt số phút.
+- **Nghỉ giải lao và xin rời lớp.** Em xin ngay trên thanh ở Meet, cô trả lời một cú bấm.
+- **Thoát khẩn cấp** thay cho "Dừng ngay": gỡ mọi giới hạn trước, báo cô sau, chạy cả khi mất mạng.
+- **Quản lý phiên bản extension** cho admin: công bố, bản tối thiểu, bắt buộc, hẹn giờ, khôi phục, thống kê.
+- **Quản lý quyền gỡ**: em xin, cô duyệt từ xa hoặc đưa mã 6 số dùng một lần. Tách hẳn khỏi buổi học.
+- **Nhật ký** thao tác của cô và admin, lưu trong database.
+- **Lớp có cô phụ trách.** Lớp cũ chưa gán ai vẫn dùng chung như trước.
+- Trang vào lớp mới: nhận biết extension, phiên bản, hướng dẫn cập nhật, cho em đọc giới hạn trước khi đồng ý.
+- Hộp chọn màn hình của Chrome tự hiện khi vào lớp, em không phải bấm "Chia sẻ" trên thanh.
+
+### Đổi
+- Đồng ý tách thành ba mục riêng: giám sát, chụp màn hình, chế độ tập trung. **Mỗi em phải tích lại một lần.**
+- Buổi học có thời lượng, mặc định 4 giờ, tự đóng khi hết giờ.
+- Máy chủ khởi động lại giữa buổi không mất số liệu.
+- Giới hạn đăng ký tính theo lớp, không theo địa chỉ mạng, để cả lớp ngồi chung một mạng vẫn vào được.
+- Extension thêm hai quyền của Chrome: `tabs` và `declarativeNetRequest`.
+
+### Sửa
+- Buổi quá giờ không tự đóng nếu máy chủ vừa khởi động lại.
+- Trang của cô tràn ngang trên máy tính bảng.
+- Lệnh gửi từ trang web khác bằng cookie của cô bị chặn.
+
+## 2.4.0
+- Bỏ bước cô duyệt và luồng phụ huynh: học sinh đồng ý là được ghi nhận.
+- Tên học sinh lấy từ Meet, bỏ ô nhập tay.
+
+## Trước đó
+- 2.3: nhiều lớp, mỗi lớp một phòng Meet. Chế độ bảo trì. Phân quyền admin, người quản lý, cô giáo.
+- 2.0: đồng ý điện tử có bằng chứng, chụp màn hình khi rời Meet.

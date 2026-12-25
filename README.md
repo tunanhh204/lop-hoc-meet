@@ -1,43 +1,66 @@
-# Lớp học Meet 🎀 – giám sát có đồng ý
+# Lớp học Meet 🎀
 
-## Cài đặt (làm một lần)
-1. Tạo database PostgreSQL trống (ví dụ Neon), lấy chuỗi kết nối.
-2. Trên Render, đặt các biến sau. Thiếu một biến thì lớp vẫn chạy nhưng **không chụp ảnh em nào**.
+Giúp cô giáo theo dõi và giữ lớp Google Meet tập trung, có sự đồng ý của học sinh. Gồm trang web cho cô và một extension Chrome cho học sinh. Cô không cần cài gì.
+
+- Cô: https://lop-hoc-meet.onrender.com/teacher
+- Học sinh: link lớp cô gửi
+
+## Làm được gì
+
+- Nhiều lớp, mỗi lớp một phòng Meet; mỗi lớp có cô phụ trách.
+- Thấy ngay em nào đang học, rời Meet, mất kết nối, đang nghỉ.
+- Chế độ tập trung: giữ em ở phòng Meet, chỉ mở trang cô cho phép. Bật cho cả lớp hoặc từng em.
+- Nghỉ giải lao, xin rời lớp, nhắc nhở, thoát khẩn cấp.
+- Chụp màn hình khi em rời Meet, chỉ với em đã đồng ý mục này.
+- Quản lý phiên bản extension và quyền gỡ extension.
+
+## Chạy nhanh
+
+```bash
+npm install
+cp .env.example .env     # điền giá trị thật
+set -a; . ./.env; set +a
+npm start                # http://localhost:8080/teacher
+```
+
+Sửa gì trong `extension/` thì chạy `npm run build` để đóng gói lại `server/tien-ich.zip`.
+
+## Tài liệu
+
+| Cần gì | Xem |
+| --- | --- |
+| Dùng hằng ngày | [Hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG.md) |
+| Cài phần mềm | [INSTALLATION](docs/INSTALLATION.md) |
+| Cài và cập nhật extension | [EXTENSION_SETUP](docs/EXTENSION_SETUP.md) · [EXTENSION_UPDATE](docs/EXTENSION_UPDATE.md) |
+| Công bố phiên bản | [VERSION_MANAGEMENT](docs/VERSION_MANAGEMENT.md) |
+| Máy do trường quản trị | [CHROME_ENTERPRISE_SETUP](docs/CHROME_ENTERPRISE_SETUP.md) |
+| Deploy, quay lại bản cũ | [DEPLOYMENT](docs/DEPLOYMENT.md) |
+| Kiến trúc, API, realtime | [KIEN_TRUC](docs/KIEN_TRUC.md) · [API](docs/API_DOCUMENTATION.md) · [REALTIME](docs/REALTIME_EVENTS.md) |
+| Bảo mật, thời hạn lưu | [SECURITY](docs/SECURITY.md) |
+| Kiểm thử, tiến độ, thay đổi | [TEST_REPORT](docs/TEST_REPORT.md) · [TIEN_DO](docs/TIEN_DO.md) · [CHANGELOG](docs/CHANGELOG.md) |
+
+## Biến môi trường
+
+Mẫu đầy đủ ở [.env.example](.env.example). Thiếu một trong bốn biến `DATABASE_URL`, `CONSENT_SECRET`, `TEACHER_NAME`, `TEACHER_CONTACT` thì phần đồng ý, tập trung và chụp ảnh không chạy.
 
 | Biến | Ý nghĩa |
 | --- | --- |
-| `TEACHER_KEY` | Mã kích hoạt cho tài khoản đầu tiên, nên dài. Đổi thì mọi máy phải đăng nhập lại |
-| `BREVO_API_KEY`, `MAIL_FROM` | Để "Quên mật khẩu" gửi được email. `MAIL_FROM` là địa chỉ gửi đã xác minh trên Brevo. |
-| `DATABASE_URL` | Chuỗi kết nối PostgreSQL |
-| `CONSENT_SECRET` | Khoá bảo vệ bằng chứng, từ 16 ký tự. **Giữ cố định**: đổi khoá thì kiểm tra toàn vẹn báo không đạt và link lớp cũ hết tác dụng |
-| `TEACHER_NAME`, `TEACHER_CONTACT` | Điền vào chỗ [tên cô, số liên hệ] trong điều khoản |
+| `DATABASE_URL` | PostgreSQL. Bảng tự tạo khi khởi động |
+| `CONSENT_SECRET` | Khoá bảo vệ bằng chứng, link lớp và mã gỡ. **Giữ cố định** |
+| `TEACHER_KEY` | Mã kích hoạt dự phòng của admin, dùng lại được. Đổi thì mọi máy phải đăng nhập lại |
+| `ADMIN_EMAIL` | Tài khoản có quyền admin |
+| `TEACHER_NAME`, `TEACHER_CONTACT` | Điền vào điều khoản học sinh đọc |
+| `BREVO_API_KEY`, `MAIL_FROM` | Gửi email quên mật khẩu |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Đăng nhập bằng Google. Redirect URI: `<địa chỉ trang>/api/google/callback` |
 
-Bảng dữ liệu tự tạo khi máy chủ khởi động.
+## Tài khoản
 
-3. Sửa địa chỉ máy chủ trong `extension/config.js`, rồi đăng thư mục `extension/` lên Chrome Web Store.
-
-## Dùng hằng ngày
-- **Cô:** nhập mã phòng Meet, bấm "Chép link gửi lớp", gửi vào nhóm, bấm "Bắt đầu buổi". Hết giờ bấm "Kết thúc buổi" (quên thì tự đóng sau 4 giờ).
-- **Học sinh:** bấm link là vào Meet. Lần đầu phải có tiện ích và tích đủ điều khoản. Tên lấy từ màn chuẩn bị vào phòng của Meet; không đọc được thì cô thấy "Chưa có tên". Mỗi buổi em bấm "Chia sẻ màn hình" một lần trên thanh đó. Thanh luôn hiện khi đang giám sát và có nút "Dừng ngay"; không còn cửa sổ riêng.
-- **Không còn bước duyệt (từ 2.4):** em tích đồng ý ở link lớp là được ghi nhận ngay. Việc trao đổi với phụ huynh làm trực tiếp, ngoài phần mềm.
+- **Admin** tạo mã mời ở Tài khoản → Tạo mã kích hoạt. Mã dùng một lần, hết hạn sau 24 giờ. Người quản lý cũng tạo được mã cho cô giáo.
+- Người bị gỡ bị đăng xuất ngay. Lớp của người đó chuyển cho admin.
+- Mất hết lối vào: đổi `TEACHER_KEY` trên Render rồi kích hoạt lại bằng giá trị mới.
 
 ## Quy tắc chụp
-Máy chủ kiểm tra trước khi cấp giấy phép và kiểm tra lại khi nhận ảnh: buổi đang mở, em đang chia sẻ và đã rời Meet, học sinh đồng ý mục chụp, còn hiệu lực, chưa rút lại. Tối đa 6 ảnh mỗi em mỗi buổi. Không kiểm tra được thì không chụp.
 
-## Thời hạn
-Đồng ý 365 ngày · ảnh và nhật ký chụp 7 ngày. Sửa `server/terms.json` thì phiên bản điều khoản tự đổi và mọi người phải xác nhận lại.
+Máy chủ kiểm tra trước khi cấp giấy phép và kiểm tra lại khi nhận ảnh: buổi đang mở, em đang chia sẻ và đã rời Meet, em đồng ý mục chụp, còn hiệu lực, chưa rút, không trong giờ nghỉ. Tối đa 6 ảnh mỗi em mỗi buổi. Không kiểm tra được thì không chụp. Ảnh tự xoá sau 7 ngày, đồng ý có hiệu lực 365 ngày.
 
-## Sao lưu
-Bản sao lưu do nhà cung cấp database giữ. Ảnh đã xoá có thể còn trong bản sao lưu cho tới khi hết thời hạn của gói đang dùng; cần kiểm tra thời hạn đó. "Xuất lịch sử xác nhận" tải bằng chứng về máy, không kèm ảnh.
-
-## Kiểm thử
-`TEST_DATABASE_URL=postgres://... npm test` – chỉ dùng database trống để thử.
-
-## Tài khoản vào trang quản lý
-Học sinh không cần tài khoản. Mỗi người quản lý có một tài khoản riêng và thấy chung lớp, học sinh, ảnh.
-- **Người đầu tiên:** bấm "Kích hoạt tài khoản", nhập email và mã kích hoạt là giá trị `TEACHER_KEY`. Hoặc bấm "Đăng nhập bằng Google" rồi nhập mã đó.
-- **Người tiếp theo:** người đang có tài khoản bấm ảnh đại diện → "Quản lý tài khoản" → "Tạo mã kích hoạt". Mã dùng một lần, hết hạn sau 24 giờ.
-- **Gỡ người không dùng nữa:** cũng ở "Quản lý tài khoản". Người bị gỡ bị đăng xuất ngay. Mọi tài khoản có quyền như nhau.
-- **Quên mật khẩu:** cần `BREVO_API_KEY` và `MAIL_FROM`.
-- **Mất hết lối vào:** đổi `TEACHER_KEY` trên Render. Giá trị mới thành một mã kích hoạt dùng một lần; mọi máy phải đăng nhập lại.
-- **Google:** cần `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` (Google Cloud → OAuth client loại Web, redirect URI `<địa chỉ trang>/api/google/callback`).
+Sửa `server/terms.json` thì phiên bản điều khoản tự đổi và **mọi em phải tích lại**.

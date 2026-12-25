@@ -65,7 +65,7 @@ Giữ quy ước có sẵn của dự án: đường `/api/s/*` cho extension h�
 | `GET uninstall?code=` | Máy, yêu cầu, mã |
 | `POST update-remind`, `version-check` | `code`, `ids?` |
 | `GET log?code=&id=` | Nhật ký lớp hoặc một em |
-| `GET classes`, `POST class`, `class-remove`, `class-link` | Quản lý lớp, có `owner_id` |
+| `GET classes`, `GET class`, `POST class`, `class-remove`, `class-link`, `class-name` | Quản lý lớp, có `owner_id` |
 | `GET list`, `history`, `images`, `image`, `avatar`, `export`; `POST remove`, `image-delete` | Như trước |
 
 `GET /api/t/stream?code=` là SSE trạng thái lớp. `POST /api/t/remind?code=` gửi `ids` hoặc `id: "all"`.

@@ -28,6 +28,7 @@ Không cần thêm biến môi trường nào.
 
 ## Giới hạn của gói Render miễn phí
 
+- 512 MB RAM và 0,1 CPU. Render có thể khởi động lại máy chủ miễn phí bất cứ lúc nào.
 - Không ai truy cập khoảng 15 phút thì máy chủ ngủ. Lần mở đầu tiên chờ chừng một phút. Trong giờ học nhịp báo của extension giữ máy chủ thức.
 - Chỉ một máy chủ chạy (trạng thái đang học nằm trong RAM). Khởi động lại giữa buổi thì các máy tự nối lại và số liệu được nạp lại từ database. **Không bật nhiều máy chủ song song** khi chưa chuyển phần RAM sang nơi dùng chung.
 - Kết quả thử tải ở [TEST_REPORT.md](TEST_REPORT.md).

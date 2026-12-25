@@ -99,6 +99,13 @@ test("(25,31,33,34) Xin gỡ, cô duyệt, thu hồi; kết thúc buổi không 
 test("(32,41,42) Mở khoá cả lớp; máy được quản trị chỉ báo gỡ được khi Chrome xác nhận chính sách đã đổi", async () => {
   const p = await L.student(t1, A, "Máy trường", FULL, { ext: { ...L.EXT, it: "admin", md: false } }), o = await L.student(t1, A, "Máy nhà"), st = async (x, ext = x.ext) => (await x.s("uninstall", { ext })).d.status; eq(await st(p), "MANAGED_REQUIRED"); const r = await ok(t1.c("unlock", { code: A, action: "allow" })); assert.ok(r.n >= 2 && r.managed >= 1);
   eq(await st(p), "POLICY_SYNC_PENDING"); eq(await st(o), "UNINSTALL_ALLOWED"); eq(await st(p), "POLICY_SYNC_PENDING"); eq(await st(p, { ...p.ext, md: true }), "UNINSTALL_ALLOWED"); await ok(t1.c("unlock", { code: A, action: "revoke" })); eq(await st(p, { ...p.ext, md: false }), "REVOKED");
+  await ok(t1.c("unlock", { code: A, action: "allow", ids: [p.id] })); eq(await st(p), "POLICY_SYNC_PENDING"); await sql("UPDATE extension_devices SET uninstall_until=now()-interval '1 minute' WHERE student_id=$1", [p.id]); eq(await st(p), "EXPIRED"); // quản trị viên không đổi được chính sách: hết hạn, không bao giờ báo "được gỡ"
+});
+test("(69) Cập nhật phiên bản không làm đổi kiểu quản trị hay quyền gỡ của máy", async () => {
+  for (const [x, act, want] of [[{ it: "admin", md: false }, "", "MANAGED_REQUIRED"], [{ it: "admin", md: false }, "allow", "POLICY_SYNC_PENDING"], [{}, "allow", "UNINSTALL_ALLOWED"], [{}, "", "UNMANAGED"]]) {
+    const p = await L.student(t1, A, "Máy vừa cập nhật", FULL, { ext: { ...L.EXT, ...x } }); if (act) await ok(t1.c("unlock", { code: A, action: act, ids: [p.id] })); eq((await p.s("uninstall", { ext: p.ext })).d.status, want);
+    p.ext.v = "3.0.1"; const r = await p.s("version", { ext: p.ext, c: A }); eq(r.d.current, "3.0.1"); eq(r.d.un, want); eq((await p.s("uninstall", { ext: p.ext })).d.status, want);
+  }
 });
 test("(26-30) Mã gỡ: sai, đúng, dùng lại, hết hạn, thu hồi, khoá sau 5 lần sai, đúng máy; không lưu mã thật", async () => {
   const p = await L.student(t1, A, "Mã"), o = await L.student(t1, A, "Mã khác"), make = async (x = p) => (await ok(t1.c("uninstall-code", { code: A, id: x.id }))).code, go = (code, x = p) => x.s("uninstall-code", { code }), bad = c => String((+c + 1) % 1e6).padStart(6, "0"); let c = await make(); assert.match(c, /^\d{6}$/); eq((await sql("SELECT count(*)::int n FROM uninstall_tokens WHERE token_hash LIKE '%'||$1||'%'", [c]))[0].n, 0); eq((await sql("SELECT round(extract(epoch FROM expires_at-created_at)/60)::int m FROM uninstall_tokens ORDER BY created_at DESC LIMIT 1"))[0].m, 10);
