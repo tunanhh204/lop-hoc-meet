@@ -85,3 +85,5 @@ Giữ quy ước có sẵn của dự án: đường `/api/s/*` cho extension h�
 ## Trang công khai
 
 `/join` vào lớp, `/cai-dat` hướng dẫn, `/tai-tien-ich` file ZIP, `/da-go?d=` trang Chrome tự mở sau khi gỡ.
+
+Phần mềm máy tính (`server/phan-mem.js`): `/phan-mem` trang tải, `/tai-phan-mem` file cài cho Windows, `GET /api/phan-mem` trả `{ windows: { version, size, sha256, notes, sig, signer, date } }` hoặc `{ windows: null }` nếu chưa phát hành. Phần mềm trong máy hỏi đường này để biết có bản mới. File cài không khớp với `phan-mem.json` thì máy chủ không phát.

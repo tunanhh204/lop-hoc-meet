@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tải phần mềm Lớp học Meet cho máy tính</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff8f8;color:#422833;font:16px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif}
+.wrap{max-width:660px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:24px;line-height:1.3;margin:14px 0 4px;display:flex;align-items:center;gap:12px}h1 img{width:44px;height:44px;flex:none;border-radius:11px}h2{font-size:21px;margin:36px 0 4px}
+.sub{color:#7a5560;margin:0 0 18px;font-size:15px}
+.dl{display:block;text-align:center;text-decoration:none;background:#d92c65;color:#fff;font-weight:700;font-size:19px;padding:15px;border-radius:15px;box-shadow:0 6px 18px #d92c6540}.dl:hover{background:#bf2055}
+.dln{text-align:center;color:#7a5560;font-size:14px;margin:8px 0 22px}
+ol{counter-reset:s;list-style:none;padding:0;margin:14px 0 0;display:grid;gap:14px}
+ol li{counter-increment:s;background:#fff;border:1px solid #f3d3dc;border-radius:14px;padding:15px 16px 15px 56px;position:relative}
+ol li::before{content:counter(s);position:absolute;left:16px;top:15px;width:30px;height:30px;border-radius:50%;background:#feebf1;color:#b22651;font-weight:700;display:grid;place-items:center}
+li b.h{display:block;font-size:17px;margin-bottom:3px}a{color:#ab2350}
+ul{background:#fff;border:1px solid #f3d3dc;border-radius:14px;margin:12px 0 0;padding:14px 18px 14px 36px;display:grid;gap:6px}
+.box{font-size:15px;color:#1c4fb8;background:#eef4ff;border-radius:12px;padding:12px 14px;margin:0 0 18px}.box.w{color:#7a4800;background:#fff0d1}
+.sum{overflow-wrap:anywhere;font:13px/1.5 ui-monospace,Consolas,monospace;color:#7a5560}:is(a,button,summary):focus-visible{outline:3px solid #7aa7ff;outline-offset:2px}
+details{background:#fff;border:1px solid #f3d3dc;border-radius:14px;padding:13px 16px;margin-top:14px}summary{font-weight:600;cursor:pointer}details p{margin:8px 0 0}[hidden]{display:none!important}
+</style></head><body><div class="wrap">
+<h1><img src="/icon-192.png" alt="">Phần mềm Lớp học Meet cho máy tính</h1>
+<p class="sub">Cài một lần. Có bản mới thì phần mềm tự báo, bấm Cập nhật là xong.</p>
+<p class="box w"><b>Đây là bản thử, chưa nối với lớp học.</b> Khi vào lớp, các em vẫn dùng <a href="/cai-dat">tiện ích trên trình duyệt</a> như bình thường.</p>
+<p class="box" id="no" role="status" hidden></p>
+<div id="win"><a class="dl" id="dl" href="/tai-phan-mem">⬇ Tải cho Windows</a>
+<p class="dln">Windows 10 và 11. File: lop-hoc-meet.exe<span id="v"></span></p></div>
+
+<h2>Cách cài</h2>
+<ol>
+<li><b class="h">Mở file vừa tải</b>Trình duyệt nhắc file này ít người tải thì chọn <b>Giữ lại</b> (Keep).</li>
+<li><b class="h">Windows hỏi thì chọn Vẫn chạy</b>Bấm <b>Thông tin thêm</b> (More info), rồi bấm <b>Vẫn chạy</b> (Run anyway). Windows hỏi vì phần mềm chưa mua chứng chỉ của họ. Chỉ làm vậy với file tải từ đúng trang này.</li>
+<li><b class="h">Đặt mã gỡ, bấm Cài đặt</b>Khi Windows hỏi có cho phép thay đổi máy không, bấm <b>Có</b>. Cài xong phần mềm tự mở.</li>
+</ol>
+
+<h2>Phần mềm làm gì trong máy</h2>
+<ul>
+<li>Nhận biết lúc ở Meet và lúc rời Meet, dùng trình duyệt nào cũng được.</li>
+<li>Thấy tên ứng dụng đang mở. Không đọc nội dung, không đọc tin nhắn.</li>
+<li>Chỉ chụp màn hình khi người dùng bấm nút, ảnh nằm trong máy.</li>
+<li>Chỉ hỏi trang web này xem có bản mới không, không gửi thông tin nào của người dùng.</li>
+<li>Khi đang chạy luôn có biểu tượng cạnh đồng hồ.</li>
+</ul>
+
+<h2>Gỡ phần mềm</h2>
+<p class="sub">Mở Cài đặt của Windows, vào Ứng dụng, chọn Lớp học Meet, bấm Gỡ cài đặt rồi nhập mã gỡ. Quên mã thì sau 3 ngày bản thử tự cho gỡ.</p>
+
+<details id="ma" hidden><summary>Dành cho người muốn kiểm tra file</summary><p>Mã SHA-256 của file cài:</p><p class="sum" id="h"></p></details>
+</div><script>
+(function(){
+var $=function(i){return document.getElementById(i)},u=navigator.userAgent,no=$("no");
+var phone=/Android|iPhone|iPad|iPod|Mobile/i.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1,mac=!phone&&/Macintosh/.test(u);
+function say(h){no.innerHTML=h;no.hidden=false}
+if(phone)say("<b>Mở trang này trên máy tính nhé.</b> Phần mềm chỉ chạy trên máy tính.");
+else if(mac)say("<b>Bản cho máy Mac đang làm.</b> Trong lúc chờ, bạn dùng <a href=\"/cai-dat\">tiện ích trên trình duyệt</a>.");
+fetch("/api/phan-mem").then(function(r){return r.json()}).then(function(d){var w=d.windows;
+if(!w){$("win").hidden=true;return say("Chưa có bản cài nào. Bạn quay lại sau nhé.")}
+$("v").textContent=", bản "+w.version+", "+(w.size/1048576).toFixed(1).replace(".",",")+" MB";$("h").textContent=w.sha256;$("ma").hidden=false}).catch(function(){});
+})();
+</script></body></html>

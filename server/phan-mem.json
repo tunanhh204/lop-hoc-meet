@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "size": 7726080,
+  "sha256": "25aa72deb89e0c4de14556394dfa8f00918f44c24ce95a33434535c153c7835a",
+  "notes": [
+    "Tự báo khi có bản mới, bấm Cập nhật là xong."
+  ],
+  "sig": "bhCgTb6178QIgCQ4GjLuKUEQeg2NWlxqj3hylU86PYIYAfFsP/iln7FcoDv+yWMoUdUa1SEfhJCC+70s5eCgAA==",
+  "signer": "H/hJy4umV+TL8kFuf61TDQvu60wDFfAhASl8mjXvsuU=",
+  "date": "2026-12-26"
+}

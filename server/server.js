@@ -34,6 +34,7 @@ const esc = s => String(s).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", 
 const html = (res, f) => { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache" }); res.end(fs.readFileSync(path.join(__dirname, f))); };
 const auth = require("./auth")({ KEY, body, send, audit: (u, action, result) => consent.audit(u, action, result),
   onRemove: id => Object.values(classes).forEach(c => c.sse.forEach(r => { if (r.uid === id) r.end(); })) }), teacherAuth = req => auth.who(req).catch(() => null); // gỡ tài khoản: cắt luôn trang đang mở
+const desktop = require("./phan-mem")();
 const consent = require("./consent")({ teacherAuth, auth, normCode, cls, classes: () => Object.values(classes), push, ev, esc, body, send });
 
 // Quá 25 giây không có tín hiệu: báo mất kết nối ngay, không đợi em khác gửi tin. Hết buổi thì chỉ đổi trạng thái, không ghi nhật ký.
@@ -71,6 +72,7 @@ http.createServer(async (req, res) => {
   if (ico) { res.writeHead(200, { "Content-Type": { ico: "image/x-icon", svg: "image/svg+xml", png: "image/png" }[ico[1].split(".")[1]], "Cache-Control": "public, max-age=86400" }); return res.end(fs.readFileSync(path.join(__dirname, ico[1]))); }
   if (/^\/huong-dan(-cap-nhat)?\.png$/.test(u.pathname)) { res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" }); return res.end(fs.readFileSync(path.join(__dirname, u.pathname))); }
   if (u.pathname === "/nen.webp" || u.pathname === "/tho.webp") { const f = path.join(__dirname, u.pathname); if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); } res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "public, max-age=86400" }); return res.end(fs.readFileSync(f)); }
+  if (desktop(req, res, u)) return; // phần mềm cho máy tính: /phan-mem, /tai-phan-mem, /api/phan-mem
   if (u.pathname === "/cai-dat") return html(res, "guide.html");
   if (u.pathname === "/da-go") { await Promise.resolve(consent.bye(u.searchParams.get("d"))).catch(e => console.error("Ghi nhận gỡ:", e.message)); return html(res, "removed.html"); }
   if (u.pathname === "/tai-tien-ich") { res.writeHead(200, { "Content-Type": "application/zip", "Content-Disposition": "attachment; filename=\"tien-ich-lop-hoc-meet.zip\"", "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(path.join(__dirname, "tien-ich.zip"))); }

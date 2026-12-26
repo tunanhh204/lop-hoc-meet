@@ -21,6 +21,16 @@ Không cần thêm biến môi trường nào.
 - Extension 2.4 vẫn vào lớp được cho tới khi admin công bố bản tối thiểu 3.0.0.
 - Em nào lên 3.0 thì xoá thẻ 2.4 rồi kéo thả file mới, chỉ lần này. Trang vào lớp dẫn từng bước và nối lại đúng em cũ. Xem [EXTENSION_UPDATE.md](EXTENSION_UPDATE.md).
 
+## Phát hành bản mới của phần mềm máy tính
+
+1. Tăng số phiên bản trong `desktop/windows/ban.go`, chạy `desktop/build.sh` để có `desktop/dist/lop-hoc-meet.exe`.
+2. Ký và chép vào thư mục server: `node scripts/phat-hanh-phan-mem.js desktop/dist/lop-hoc-meet.exe <file khóa> "Có gì mới"`.
+3. Chạy `npm run test:unit`, commit `server/phan-mem.exe` và `server/phan-mem.json`, rồi deploy như bình thường.
+
+Deploy xong là trang `/phan-mem` phát bản mới và các máy đã cài tự báo. Không cần làm gì thêm.
+
+**File khóa** là bí mật, do chủ phần mềm giữ. Không đưa lên GitHub, không đưa lên Render, không gửi cho ai. Có nó mới ký được bản cập nhật; mất nó thì các máy đã cài không nhận bản mới nữa, phải tải lại từ trang web. Mã nguồn phần mềm máy tính (`desktop/`) hiện chưa đưa lên kho này vì kho đang công khai.
+
 ## Quay lại bản cũ
 
 1. Render → **Events** → chọn lần deploy trước → **Rollback**. Bản 2.4 chạy được trên database đã nâng cấp, không cần gỡ gì.

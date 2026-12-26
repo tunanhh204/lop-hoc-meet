@@ -1,6 +1,12 @@
 # Thay đổi
 
-## 3.0.0 (25/12/2026) · chưa deploy
+## Phần mềm máy tính 0.2.0 (26/12/2026) · bản thử
+
+- Trang `/phan-mem` để tải file cài cho Windows. Chưa gắn vào trang vào lớp, vì phần mềm chưa nối với lớp học.
+- Phần mềm tự hỏi trang web khi mở lên và 4 giờ một lần. Có bản mới thì báo trong cửa sổ và cạnh đồng hồ, bấm Cập nhật là thay xong, mã gỡ giữ nguyên.
+- Bản cập nhật phải có chữ ký đúng mới được cài.
+
+## 3.0.0 (deploy 26/12/2026)
 
 ### Mới
 - **Chế độ tập trung.** Cô bật cho cả lớp hoặc từng em. Extension giữ em ở phòng Meet, đóng tab và cửa sổ trống vừa mở, chặn trang ngoài danh sách. Tab em mở từ trước không bị đóng.
