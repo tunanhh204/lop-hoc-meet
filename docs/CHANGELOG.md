@@ -1,6 +1,6 @@
 # Thay đổi
 
-## Phần mềm máy tính 0.2.0 (26/12/2026) · bản thử
+## Phần mềm máy tính 0.2.1 (26/12/2026) · bản thử
 
 - Trang `/phan-mem` để tải file cài cho Windows. Chưa gắn vào trang vào lớp, vì phần mềm chưa nối với lớp học.
 - Phần mềm tự hỏi trang web khi mở lên và 4 giờ một lần. Có bản mới thì báo trong cửa sổ và cạnh đồng hồ, bấm Cập nhật là thay xong, mã gỡ giữ nguyên.

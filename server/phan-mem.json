@@ -1,11 +1,11 @@
 {
-  "version": "0.2.0",
-  "size": 7726080,
-  "sha256": "25aa72deb89e0c4de14556394dfa8f00918f44c24ce95a33434535c153c7835a",
+  "version": "0.2.1",
+  "size": 7727104,
+  "sha256": "341b457f103cc19d5fcfb299c608247bf4a7aa37909d07efadc4861ddeee4b60",
   "notes": [
-    "Tự báo khi có bản mới, bấm Cập nhật là xong."
+    "Sửa lỗi hiển thị khi có bản mới."
   ],
-  "sig": "bhCgTb6178QIgCQ4GjLuKUEQeg2NWlxqj3hylU86PYIYAfFsP/iln7FcoDv+yWMoUdUa1SEfhJCC+70s5eCgAA==",
+  "sig": "i8PqXl2Byn8KBlAAY+zjVLmIfQrW8cX6qetcwsiZqHyzHScvSrX4XWtGe4JrRaj7tJ/Sh2Yc0rgD7tSrMK2gBw==",
   "signer": "H/hJy4umV+TL8kFuf61TDQvu60wDFfAhASl8mjXvsuU=",
   "date": "2026-12-26"
 }
