@@ -35,7 +35,7 @@ const ExamSplit = (() => {
     }
     to([]); return clean(out);
   }
-  const clean = s => { for (let i = 0; i < 3; i++) s = s.replace(/<(b|i|u|sub|sup)>(\s*)<\/\1>/g, "$2").replace(/<\/(b|i|u|sub|sup)>(\s*)<\1>/g, "$2"); return s.replace(/<(b|i|u)>(\s+)/g, "$2<$1>").replace(/(\s+)<\/(b|i|u)>/g, "</$2>$1").replace(/(\d)<sup>o<\/sup>/gi, "$1°").replace(/[ \u00a0]+\n/g, "\n").replace(/\n[ ]+/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/^\s+|\s+$/g, ""); };
+  const clean = s => { for (let i = 0; i < 3; i++) s = s.replace(/<(b|i|u|sub|sup)>(\s*)<\/\1>/g, "$2").replace(/<\/(b|i|sub|sup)>(\s*)<\1>/g, "$2").replace(/<\/u><u>/g, ""); /* hai chỗ gạch chân rời nhau thì để rời: câu tìm lỗi sai Tiếng Anh cần vậy */ return s.replace(/<(b|i|u)>(\s+)/g, "$2<$1>").replace(/(\s+)<\/(b|i|u)>/g, "</$2>$1").replace(/(\d)<sup>o<\/sup>/gi, "$1°").replace(/[ \u00a0]+\n/g, "\n").replace(/\n[ ]+/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/^\s+|\s+$/g, ""); };
   const table = (t, o) => "[[bang]]\n" + t.map(r => "| " + r.map(c => { const d = flatIn(c); return mark(d, 0, d.s.length, o).replace(/\\?\|/g, "\\|").replace(/\n+/g, "<br>"); }).join(" | ") + " |").join("\n") + "\n[[/bang]]";
   const flatIn = c => { let s = ""; const f = []; for (const b of c) { if (b.p) for (const r of b.p) { const x = r.t !== undefined ? r.t : r.br ? "\n" : r.tab ? "\t" : OBJ; s += x; for (let i = 0; i < x.length; i++) f.push(r); } else for (const x of b.t.flat()) { const y = flatIn(x); s += y.s + "\t"; f.push(...y.f, null); } s += "\n"; f.push(null); } return { s: nb(s), f }; };
 

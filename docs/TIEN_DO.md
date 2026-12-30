@@ -7,6 +7,7 @@ Cập nhật 30/12/2026. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 | Nhánh | Là gì |
 | --- | --- |
 | `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX, đáp án và cách chấm tự luận cùng ngày). Làm tiếp thì tạo nhánh mới từ đây |
+| `quet-anh-de` | Quét ảnh đề thành câu hỏi: đã xong và đã thử, **chờ chủ dự án nói deploy** |
 
 ## Bài thi trực tuyến
 
@@ -15,6 +16,7 @@ Cập nhật 30/12/2026. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 | Phần | Ở đâu |
 | --- | --- |
 | Đọc file: Word mới và cũ, PDF, Excel, PowerPoint, LaTeX, OpenOffice, RTF, web, Markdown, ảnh, Moodle XML, GIFT; công thức Word và MathType; hình WMF, EMF | `server/exam-read.js`, `exam-math.js`, `exam-tex.js`, `exam-pdf.js`, `exam-old.js`, `exam-quiz.js`, `exam-gdi.js` |
+| Quét ảnh đề, PDF bản quét: làm sạch ảnh, tìm dòng, đọc chữ và công thức, ghép thành đề. Chạy trong trình duyệt của cô | `server/exam-scan.js`, `exam-scan-worker.js`, bộ quét ở `server/lib/quet/1/` |
 | Tách câu, nhận đáp án đánh dấu, đọc file đáp án, đáp án gõ tay | `server/exam-split.js` |
 | Máy chủ: lưu đề, nhận bài, giờ làm, ảnh, chấm lại | `server/exam.js`, `exam-grade.js`, `migrations/004_bai_thi.sql` (chỉ thêm bảng) |
 | So công thức trong đáp án với bài làm | `server/exam-formula.js` |
@@ -26,11 +28,12 @@ Cập nhật 30/12/2026. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 - File đề đọc trong trình duyệt của cô, vì máy chủ miễn phí quá yếu.
 - Câu tự luận máy chỉ **gợi ý** điểm, cô bấm Chốt.
 - Kết quả đúng mà thiếu bước thì không trừ điểm, chỉ nhắc cô. Đổi cách chấm thì tăng `VER` trong `exam-grade.js` để bài cũ được chấm lại.
-- PDF có công thức thì cắt mỗi câu thành hình để không sai. Bản chụp thì giữ nguyên trang và làm phiếu trả lời.
+- PDF có công thức thì cắt mỗi câu thành hình để không sai. Ảnh và PDF bản quét thì quét thành chữ, luôn kèm ảnh gốc từng câu để cô so; máy không tách được câu nào thì mới giữ nguyên trang.
+- Quét ảnh không dùng dịch vụ ngoài: không mất phí, không gửi đề của cô đi đâu. Mô hình tự dạy thêm từ bộ PaddleOCR (giấy phép Apache 2.0), ghi công ở `server/lib/quet/1/GIAY_PHEP.txt`.
 
 ### Còn lại, theo thứ tự
 
-1. Chủ dự án tải lại đúng file LaTeX đã bị đọc sai (ra 7 câu là lời giải; đúng ra phải đủ 12 câu trắc nghiệm và 7 bài tự luận).
+1. Chủ dự án thử quét vài đề thật chụp bằng điện thoại. Chỗ nào máy hay đọc sai thì gửi lại ảnh đó để dạy thêm.
 2. Chủ dự án thử với một đề thật của cô giáo: tải đề, soát, giao bài, làm thử, chấm. Sửa những chỗ đọc chưa đúng.
 3. Bấm thử nút dịch trên Chrome hoặc Edge thật. Chrome 159 trên máy chủ dự án báo có bộ dịch Việt - Anh, lần đầu phải tải về.
 4. Thử chụp bài viết tay bằng điện thoại thật.
@@ -42,7 +45,7 @@ Cập nhật 30/12/2026. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 
 ### Chưa làm được
 
-- Đọc chữ viết tay trong ảnh. Hình vẽ bằng TikZ trong LaTeX: trang báo đúng câu để cô dán hình vào.
+- Đọc chữ viết tay trong ảnh. Bảng số liệu trong ảnh: giữ thành hình. Hình vẽ bằng TikZ trong LaTeX: trang báo đúng câu để cô dán hình vào.
 - Chấm tự luận bằng AI: chưa làm, vì cần khoá API riêng và phải gửi bài của học sinh ra ngoài.
 - Máy không hiểu lập luận. Bài chứng minh hình học chỉ so được các quan hệ và từ khoá, cô vẫn phải đọc.
 

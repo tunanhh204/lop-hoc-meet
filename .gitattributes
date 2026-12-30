@@ -1,0 +1,4 @@
+# Mô hình quét đề và file nén: đừng để git đổi dấu xuống dòng, sai một byte là hỏng
+*.onnx binary
+*.wasm binary
+*.gz binary

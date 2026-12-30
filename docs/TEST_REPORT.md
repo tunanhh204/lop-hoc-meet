@@ -12,8 +12,9 @@ Chạy lại ngày 30/12/2026 (Linux, Node 22, PostgreSQL 16, Chromium thật):
 | Đọc file đề, tách câu, chấm (`exam-read`), **mới** | 16/16 |
 | Các kiểu soạn LaTeX, phân biệt đề với đáp án (`exam-tex`), **mới** | 13/13 |
 | So công thức khi chấm tự luận (`exam-formula`), **mới** | 10/10 |
+| Quét ảnh đề (`exam-scan`), **mới** | 8/8 |
 | Bài thi, API (`exam`), **mới** | 15/15 |
-| Bài thi trên trình duyệt, từ tải đề tới chấm (`exam-ui`), **mới** | 12/12 |
+| Bài thi trên trình duyệt, từ tải đề tới chấm (`exam-ui`), **mới** | 13/13 |
 | Bài thi với extension thật trong Meet giả lập (`e2e-thi`), **mới** | 3/3 |
 | Tài khoản, đồng ý, tập trung, nâng cấp (`auth`, `consent`, `focus`, `upgrade`) | 75/75 |
 | Trang của cô, trang vào lớp (`ui`, `browser`) | 27/27 |
@@ -39,6 +40,21 @@ Khi chạy nhiều bộ cùng lúc trên một máy, bộ kéo thả (`e2e-keo`)
 - Môn chỉ có chữ (Văn, Sử, Sinh, Anh): 205 lượt chấm, 200 lượt y hệt bản cũ, 5 lượt khác là đáp án có số hoặc công thức.
 - Diễn tập đổi bản trên cùng database: gợi ý cũ được tính lại, điểm cô đã chốt không đổi, quay về bản cũ vẫn mở được.
 
+**Quét ảnh đề (30/12, chiều tối).** Chủ dự án gửi ảnh đề thi vào lớp 10 Hà Nội 2023 - 2024, phần mềm cũ chỉ giữ nguyên trang. Đã làm bộ quét chạy trong trình duyệt và thử:
+
+- Ảnh đề đó: đủ 5 câu, đúng điểm từng câu (2; 2; 2,5; 3; 0,5) và 120 phút. So từng dòng bằng mắt với ảnh: chữ và công thức đúng hết, kể cả chỗ con dấu đỏ đè lên. Trên Chrome có một công thức góc máy không đủ chắc nên giữ thành hình, đúng như thiết kế.
+- Cùng đề đó giả làm ảnh điện thoại: có bóng, mặt bàn lấm tấm, nghiêng, giấy cong, xoay ngang, lộn ngược. Cả 5 ảnh ra đủ 5 câu.
+- 34 trang đề tự dựng bằng nhiều phông chữ rồi cố ý làm mờ, nhiễu, nén: chữ thường đúng khoảng 99%. Chữ nằm trong bảng thì không tính vì bảng giữ thành hình.
+- 588 công thức trên 22 trang trong số đó: 92,7% đúng từng ký hiệu. Khi máy báo chắc trên 90% (493 công thức) thì đúng 99%. Dưới 70% thì trang giữ hình cắt từ ảnh.
+- PDF bản quét 5 trang: đủ 37 câu, cắt được hình chóp và bảng số liệu, lời giải tách khỏi đề.
+- Đáp án chụp ảnh, kiểu bảng và kiểu `1.A 2.C`: 10/10 và 20/20.
+- Bộ quét không tải được, hoặc ảnh không phải đề: giữ nguyên trang như bản cũ, không báo lỗi khó hiểu, không bịa ra câu.
+- Lúc quét, trình duyệt không gửi ảnh lên máy chủ (đo lượng dữ liệu gửi đi trong bài thử).
+
+Lỗi tự tìm ra khi thử và đã sửa: mặt bàn gỗ nâu đỏ bị tưởng là con dấu nên mất dấu thanh; phông mặc định của LaTeX nét quá mảnh, chỉ đọc đúng 41% số từ; dấu nặng, dấu "−", "=" nhạt bị bỏ; dấu "≥" mất gạch dưới.
+
+**Thời gian quét:** 30 đến 60 giây một trang đề Toán trên máy thử yếu, chỉ có 2 nhân. Máy từ 4 nhân chạy nhiều phần cùng lúc nên sẽ nhanh hơn, nhưng chưa đo trên máy thật.
+
 **File đề đã đọc thử.** 55 đề LaTeX thật đang công khai trên GitHub (1.169 câu, không công thức nào lỗi), 15 file Word thật của giáo viên, 2 đề PDF thật (22/22 câu mỗi đề, đề có file đáp án thì ghép đủ 22), 43 công thức MathType, 84 hình WMF, EMF trong bộ thử của LibreOffice so bằng mắt với hình LibreOffice vẽ. Các file này chỉ dùng để thử, không đưa vào kho. File mẫu tự soạn nằm ở `test/de-mau/`.
 
 **Tải.** 100 em cùng mở bài 40 câu: 0,4 giây. Lưu bài mỗi 5 giây: trả lời giữa 4 ms, CPU 3% một nhân, RAM 104 MB. Cùng nộp một lúc: 0,3 giây. Đo khi máy chủ và database nằm chung một máy; trên Render sẽ chậm hơn.
@@ -47,7 +63,7 @@ Khi chạy nhiều bộ cùng lúc trên một máy, bộ kéo thả (`e2e-keo`)
 
 **Chưa thử được:** bộ dịch thật của Chrome, Edge (mới thử bằng bản giả), camera điện thoại thật, phòng Meet thật, Windows thật, Cốc Cốc.
 
-**Không làm được:** đọc chữ viết tay trong ảnh; hiện hình vẽ TikZ trong LaTeX và hình chỉ chứa lệnh EMF+ (hiếm gặp). Trang báo đúng câu để cô dán hình.
+**Không làm được:** đọc chữ viết tay trong ảnh; tách bảng số liệu trong ảnh thành chữ (giữ thành hình); hiện hình vẽ TikZ trong LaTeX và hình chỉ chứa lệnh EMF+ (hiếm gặp). Trang báo đúng câu để cô dán hình.
 
 ## Đọc trước
 

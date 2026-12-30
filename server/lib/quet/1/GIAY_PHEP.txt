@@ -1,0 +1,41 @@
+BỘ QUÉT ẢNH ĐỀ: NGUỒN GỐC VÀ GIẤY PHÉP
+========================================
+
+1) chu.onnx, ct1.onnx, ct2.onnx
+   Phát triển từ hai mô hình của PaddleOCR: latin_PP-OCRv5_mobile_rec và PP-FormulaNet_plus-S.
+   Copyright (c) PaddlePaddle Authors. https://github.com/PaddlePaddle/PaddleOCR
+   Giấy phép Apache 2.0, toàn văn ở file APACHE-2.0.txt cùng thư mục.
+   ĐÃ SỬA ĐỔI (modified) so với bản gốc:
+   - chu.onnx: thay bảng ký tự bằng 269 ký tự có đủ dấu tiếng Việt, dạy thêm trên chữ in tự dựng, nén trọng số còn 8 bit.
+   - ct1.onnx, ct2.onnx: giữ phần nhìn ảnh, thay bảng ký hiệu của phần viết công thức, dạy thêm trên công thức tự dựng, nén trọng số còn 8 bit.
+
+2) tach.onnx
+   Tự xây và tự dạy cho dự án này.
+
+3) ort.wasm.min.js, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm.gz
+   ONNX Runtime Web 1.31.1. https://github.com/microsoft/onnxruntime
+
+   MIT License
+
+   Copyright (c) Microsoft Corporation
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+4) tu.json.gz
+   Bảng đếm số lần các từ tiếng Việt đứng cạnh nhau, lập từ câu chữ trong đề thi và từ danh sách từ của pyvi (Trung Tran, giấy phép MIT, https://pypi.org/project/pyvi/).

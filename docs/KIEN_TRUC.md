@@ -78,6 +78,7 @@ stateDiagram-v2
 | `server/exam-read.js`, `exam-math.js`, `exam-split.js`, `exam-tex.js`, `exam-pdf.js` | Đọc file, đổi công thức sang LaTeX, tách câu và ghép đáp án. Chạy trong trình duyệt của cô, Node dùng lại để thử. `exam-tex.js` thay lệnh tự đặt bằng nội dung, chạy bộ đếm và rẽ nhánh theo thứ tự, rồi mới đổi ra chữ |
 | `server/exam-old.js`, `exam-quiz.js`, `exam-gdi.js` | Chỉ nạp khi cần: file Office đời cũ; Moodle XML, GIFT; hình WMF, EMF |
 | `server/exam-view.js`, `exam.css` | Hiện câu hỏi: chữ, công thức, bảng, hình. Dùng chung cho cô và học sinh |
+| `server/exam-scan.js`, `exam-scan-worker.js`, `lib/quet/` | Quét ảnh đề trong trình duyệt của cô: phần xử lý hình, thợ đọc chạy nền, mô hình đọc chữ và công thức |
 | `server/exam.html`, `exam-photo.html` | Trang làm bài, trang gửi ảnh bằng điện thoại |
 | `server/lib/` | Thư viện mở để sẵn tại chỗ: KaTeX (MIT), pdf.js (Apache 2.0), qrcode-generator (MIT) |
 | `extension/background.js` | Nền: nhận lệnh, gửi nhịp tim, thoát khẩn cấp |

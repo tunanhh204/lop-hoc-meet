@@ -1,5 +1,23 @@
 # Thay đổi
 
+## Quét ảnh đề thành câu hỏi (30/12/2026)
+
+### Mới
+- **Tải ảnh đề lên là ra từng câu.** Trước đây ảnh chỉ được giữ nguyên trang kèm phiếu trả lời. Nay máy đọc chữ tiếng Việt, đọc công thức, cắt hình vẽ, rồi tách câu, chia ý, lấy số điểm ghi trong đề và thời gian làm bài.
+- Đọc được ảnh chụp bằng điện thoại: có bóng tối, chụp trên mặt bàn, hơi nghiêng, giấy cong, xoay ngang hoặc lộn ngược. Dấu đỏ của trường đè lên chữ được lọc bỏ.
+- **PDF bản quét** và nhiều ảnh cùng lúc cũng được đọc như vậy. Ảnh đáp án dùng được ở mục Đáp án.
+- Đề Tiếng Anh giữ được phần gạch chân và chỗ trống `______`; phương án gạch chân sẵn trong ảnh được hiểu là đáp án.
+- Dưới mỗi câu quét được có **Ảnh gốc** để cô so. Chữ nào máy đọc chưa chắc thì trang ghi rõ. Công thức nào máy không đọc nổi thì giữ thành hình, không đoán bừa.
+- Đề Word có hai chỗ gạch chân rời nhau không còn bị nối thành một.
+- Cột bên phải có nút **Giữ nguyên cả trang** nếu cô thích cách cũ, và **Quét thành chữ và công thức** để quay lại.
+
+### Cách chạy
+- Việc quét chạy ngay trong trình duyệt của cô: không mất phí, không cần khoá, ảnh đề không gửi đi đâu, kể cả máy chủ của mình.
+- Lần đầu trình duyệt tải bộ quét về máy (khoảng 26 MB), các lần sau dùng lại. Máy chủ chỉ phát file.
+
+### Chưa làm được
+- Chữ viết tay. Bảng số liệu và hình vẽ được giữ thành hình. Ảnh quá mờ thì vẫn giữ nguyên trang như trước.
+
 ## Chấm tự luận: so công thức theo nghĩa (30/12/2026)
 
 ### Sửa
