@@ -74,7 +74,7 @@ stateDiagram-v2
 | `server/exam.js`, `exam-grade.js` | Bài thi: lưu đề, nhận bài làm; chấm |
 | `server/files.js` | Phát tệp tĩnh của phần bài thi, có nén |
 | `server/exam-ui.js`, `exam-tool.js`, `exam-ui.css` | Mục Bài thi trong trang của cô |
-| `server/exam-read.js`, `exam-math.js`, `exam-split.js`, `exam-tex.js`, `exam-pdf.js` | Đọc file, đổi công thức sang LaTeX, tách câu và ghép đáp án. Chạy trong trình duyệt của cô, Node dùng lại để thử |
+| `server/exam-read.js`, `exam-math.js`, `exam-split.js`, `exam-tex.js`, `exam-pdf.js` | Đọc file, đổi công thức sang LaTeX, tách câu và ghép đáp án. Chạy trong trình duyệt của cô, Node dùng lại để thử. `exam-tex.js` thay lệnh tự đặt bằng nội dung, chạy bộ đếm và rẽ nhánh theo thứ tự, rồi mới đổi ra chữ |
 | `server/exam-old.js`, `exam-quiz.js`, `exam-gdi.js` | Chỉ nạp khi cần: file Office đời cũ; Moodle XML, GIFT; hình WMF, EMF |
 | `server/exam-view.js`, `exam.css` | Hiện câu hỏi: chữ, công thức, bảng, hình. Dùng chung cho cô và học sinh |
 | `server/exam.html`, `exam-photo.html` | Trang làm bài, trang gửi ảnh bằng điện thoại |

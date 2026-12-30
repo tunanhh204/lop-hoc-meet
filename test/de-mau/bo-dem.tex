@@ -1,0 +1,71 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{vietnam}
+\usepackage{amsmath,amssymb,enumitem,geometry,multicol,tabularx}
+\geometry{top=2cm,bottom=2cm,left=2cm,right=2cm}
+\setlength{\parindent}{0pt}
+\newcounter{cau}
+\newcounter{bai}
+\newcommand{\cau}[1]{\refstepcounter{cau}\par\medskip\textbf{Câu \thecau.} #1\par}
+\newcommand{\pa}[4]{\begin{tabularx}{\textwidth}{XXXX}\textbf{A.} #1 & \textbf{B.} #2 & \textbf{C.} #3 & \textbf{D.} #4\end{tabularx}}
+\newcommand{\bai}[1]{\refstepcounter{bai}\par\medskip\textbf{Bài \thebai\ (#1 điểm).} }
+\begin{document}
+\begin{center}
+{\large\textbf{ĐỀ KIỂM TRA GIỮA HỌC KÌ I - TOÁN 8}}\\
+Thời gian làm bài: 60 phút (không kể thời gian phát đề)
+\end{center}
+Họ và tên: \dotfill\ Lớp: \dotfill
+
+\textbf{PHẦN I. TRẮC NGHIỆM (3,0 điểm).} Mỗi câu đúng được 0,5 điểm.
+
+\cau{Bậc của đa thức $x^2y+3xy^3$ là}
+\pa{$2$}{$3$}{$4$}{$7$}
+\cau{Kết quả của $(x-2)^2$ là}
+\pa{$x^2-4x+4$}{$x^2+4$}{$x^2-4$}{$x^2-2x+4$}
+\cau{Tứ giác có hai đường chéo cắt nhau tại trung điểm mỗi đường là}
+\pa{hình thang}{hình thang cân}{hình bình hành}{hình vuông}
+\cau{Giá trị của $x^3$ tại $x=-2$ bằng}
+\pa{$8$}{$6$}{$-6$}{$-8$}
+\cau{Tổng các góc của một tứ giác bằng}
+\pa{$180^\circ$}{$360^\circ$}{$540^\circ$}{$90^\circ$}
+\cau{Phân tích $x^2-9$ thành nhân tử được}
+\pa{$(x-3)(x+3)$}{$(x-3)^2$}{$(x-9)(x+1)$}{$(x+3)^2$}
+
+\textbf{PHẦN II. TỰ LUẬN (7,0 điểm).}
+
+\bai{2,0} Thực hiện phép tính:
+\begin{enumerate}[label=\alph*)]
+\item $3x(x^2-2x+1)$
+\item $(x+1)(x^2-x+1)$
+\end{enumerate}
+\bai{2,0} Cho biểu thức
+\[Q=(x+3)^2-(x-3)^2.\]
+\begin{enumerate}[label=\alph*)]
+\item Rút gọn $Q$.
+\item Tính $Q$ khi $x=5$.
+\end{enumerate}
+\bai{3,0} Cho tam giác $ABC$ vuông tại $A$, trung tuyến $AM$. Gọi $D$, $E$ là hình chiếu của $M$ trên $AB$, $AC$.
+\begin{enumerate}[label=\alph*)]
+\item Chứng minh $ADME$ là hình chữ nhật.
+\item Tính $DE$ biết $BC=10$ cm.
+\end{enumerate}
+
+\begin{center}\textbf{--------- HẾT ---------}\end{center}
+\newpage
+\begin{center}\textbf{ĐÁP ÁN TÓM TẮT}\end{center}
+\textbf{I. Trắc nghiệm}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline Câu & 1 & 2 & 3 & 4 & 5 & 6\\\hline
+Đáp án & C & A & C & D & B & A\\\hline
+\end{tabular}
+\end{center}
+\textbf{II. Tự luận}
+
+\textbf{Bài 1.} a) $3x^3-6x^2+3x$. b) $x^3+1$.
+
+\textbf{Bài 2.} a) $Q=12x$. b) $Q=60$.
+
+\textbf{Bài 3.} a) Tứ giác $ADME$ có ba góc vuông nên là hình chữ nhật.\\
+b) $DE=AM=\dfrac{BC}{2}=5$ cm.
+\end{document}

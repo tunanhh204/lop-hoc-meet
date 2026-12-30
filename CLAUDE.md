@@ -47,6 +47,7 @@ export TEST_DATABASE_URL=postgres://postgres:$MK@127.0.0.1:5432/postgres
 ## Dễ sai
 
 - Mục Bài thi: file đề đọc trong trình duyệt của cô (`server/exam-*.js`), máy chủ chỉ nhận kết quả. Đáp án ở cột riêng, không được lọt sang trang học sinh.
+- Đọc đề: không bao giờ được lấy lời giải làm câu hỏi. Sửa `exam-split.js`, `exam-tex.js` thì chạy `npm run test:unit`, và thử thêm file Word, vì hai loại dùng chung cách tách câu.
 - Nội dung câu hỏi hiện bằng `ExamView`, không dùng `innerHTML`.
 - Trang của cô có `zoom` trong CSS, tính toạ độ và `vh` phải chia lại.
 - Extension 3.0 không cần sửa cho phần bài thi: nút Làm bài đi qua danh sách "Trang cô cho phép".

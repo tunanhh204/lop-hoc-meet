@@ -1,5 +1,21 @@
 # Thay đổi
 
+## Đọc đề LaTeX và đáp án chắc hơn (30/12/2026) · chưa deploy
+
+### Sửa
+- **Đề LaTeX tự đặt lệnh đánh số câu** (`\newcounter`, `\thecau`…) bị mất số câu, nên phần mềm lấy lời giải ở cuối file làm đề. Nay đếm đúng như LaTeX.
+- **Không bao giờ lấy lời giải làm đề.** Phần đề không tách được câu thì phần mềm báo, không tự dùng phần đáp án. Tải nhầm file đáp án làm đề cũng được nhắc.
+- Bảng đáp án dọc `Câu | Đáp án` bị hiểu nhầm thành Đúng/Sai (cả file Word).
+- Đề có dòng `Đáp án:` để trống dưới mỗi câu bị mất các câu phía sau.
+- Đáp án là công thức nằm trong bảng bị mất. Hình trong file đáp án không hiện.
+- Bài "Tính: a) b) c) d)" không còn bị đoán là câu đúng sai.
+
+### Mới
+- LaTeX: môi trường và danh sách tự đặt, số câu nối tiếp, tự chia cột phương án, công tắc hiện lời giải, phương án tô màu, đề và đáp án là hai file `.tex`.
+- Phần "II. LÀM VĂN" không ghi số câu thành một câu tự luận. Bảng hướng dẫn chấm nằm ngay trong file đề được ghép vào từng câu.
+- Tiếng Anh: tên phần `I. Choose the best answer`, phương án chữ thường `a. b. c. d.`, câu True/False từng câu một.
+- Phương án viết `(A) (B) (C) (D)`; đáp án ghi `(Đáp án: B)` ngay sau câu, hoặc ghi cùng dòng với tên phần.
+
 ## Bài thi trực tuyến (30/12/2026)
 
 ### Mới

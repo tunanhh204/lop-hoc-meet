@@ -29,6 +29,8 @@ Bấm **Kết thúc buổi**. Máy các em trở lại bình thường, extensio
 4. Chỉnh thời gian, điểm, giờ mở và giờ đóng. Bấm **Xem thử** để thấy đúng trang học sinh sẽ làm.
 5. Bấm **Giao bài** rồi gửi link. Em đang trong Meet tự thấy nút **Làm bài** trên thanh Lớp học.
 
+File có cả đề lẫn đáp án cũng được: phần đáp án ở cuối được tách riêng và ghép vào từng câu, học sinh không thấy. Cô vẫn nên lướt qua các câu trước khi giao.
+
 Bật chế độ tập trung trước khi giao bài thì em chỉ mở được Meet và trang bài thi.
 
 | Loại đề | Phần mềm làm gì |

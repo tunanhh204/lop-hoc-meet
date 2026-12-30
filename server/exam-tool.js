@@ -36,6 +36,9 @@ const ExamTool = (() => {
     for (const x of e.items) { x.text = fix(x.text, x); x.opts = x.opts.map(o => fix(o, x)); x.sol = fix(x.sol, x); (x.rubric || []).forEach(r => { r.t = fix(r.t); }); } e.ctxs = e.ctxs.map(t => fix(t));
   }
 
+  // Hình trong lời giải của file đáp án: chuyển xong mới tách, vì đáp án được đọc lại mỗi khi cô đổi mã đề
+  async function place(blocks, list, say) { const done = new Map(), go = async bs => { const o = []; for (const b of bs || []) { if (b.t) { const t = []; for (const r of b.t) { const c = []; for (const x of r) c.push(await go(x)); t.push(c); } o.push({ ...b, t }); continue; } const p = []; for (const r of b.p) { if (r.img === undefined) { p.push(r); continue; } if (!done.has(r.img)) { say("Đang chuyển hình trong đáp án…"); done.set(r.img, await picture((list || [])[r.img] || {}, r.w || 0)); } const x = done.get(r.img); if (x) p.push({ ...r, img: x.id, w: x.w }); } o.push({ ...b, p }); } return o; }; return go(blocks); }
+
   // ---- Đọc file đề ----
   const KEYNAME = /đáp\s*án|dap[\s_-]*an|\bkey\b|answer|hướng\s*dẫn\s*chấm|huong[\s_-]*dan[\s_-]*cham|\bhdc\b|lời\s*giải|loi[\s_-]*giai/iu, pics = /^(png|jpe?g|webp|gif|bmp)$/;
   async function bytes(files) { const o = []; for (const f of files) { if (f.size > 8e7) throw Error(`File ${f.name} quá lớn (tối đa 80 MB).`); o.push({ name: f.name.normalize("NFC"), bytes: new Uint8Array(await f.arrayBuffer()) }); } return o; }
@@ -60,8 +63,8 @@ const ExamTool = (() => {
   async function readExam(files, say = () => {}) {
     say("Đang mở file…"); await base(); let list = await unpack(await bytes(files)); if (!list.length) throw Error("Không có file nào."); const isPic = f => pics.test(extOf(f.name)), docs = list.filter(f => !isPic(f) && !/\.(sty|cls|aux|log|out|toc|synctex.*|bib|bak)$/i.test(f.name));
     if (!docs.length) { const e = await scan(list.filter(isPic).sort((a, b) => a.name.localeCompare(b.name, "vi", { numeric: true })).map(f => ({ kind: ExamRead.kindOf(f.bytes), bytes: f.bytes })), say); return { exam: finish(e), key: null, name: list[0].name }; }
-    const tex = docs.filter(f => extOf(f.name) === "tex"), main = tex.length ? tex.find(f => /\\begin\{document\}/.test(new TextDecoder().decode(f.bytes))) || tex.sort((a, b) => b.bytes.length - a.bytes.length)[0] : docs.find(f => !KEYNAME.test(f.name.split("/").pop())) || docs[0], key = docs.find(f => f !== main && !(tex.length && extOf(f.name) === "tex") && KEYNAME.test(f.name.split("/").pop())) || null;
-    const e = await one(main, list.filter(f => f !== main), say), others = docs.filter(f => f !== main && f !== key && !tex.length); if (others.length) e.notes.push(`Cô chọn nhiều file, phần mềm lấy ${main.name} làm đề.`); return { exam: finish(e), key: key ? new File([key.bytes], key.name) : null, name: main.name.split("/").pop(), src: e.pdf ? main : null };
+    const isKey = f => KEYNAME.test(f.name.split("/").pop()), full = f => /\\begin\s*\{document\}/.test(new TextDecoder().decode(f.bytes)), tex = docs.filter(f => extOf(f.name) === "tex"), main = tex.length ? tex.find(f => full(f) && !isKey(f)) || tex.find(full) || [...tex].sort((a, b) => b.bytes.length - a.bytes.length)[0] : docs.find(f => !isKey(f)) || docs[0], key = docs.find(f => f !== main && isKey(f) && (extOf(f.name) !== "tex" || full(f))) || null; /* file .tex không có \\begin{document} là phần được \\input vào đề */
+    const e = await one(main, list.filter(f => f !== main && f !== key), say), others = docs.filter(f => f !== main && f !== key && !tex.length); if (others.length) e.notes.push(`Cô chọn nhiều file, phần mềm lấy ${main.name} làm đề.`); return { exam: finish(e), key: key ? new File([key.bytes], key.name) : null, name: main.name.split("/").pop(), src: e.pdf ? main : null };
   }
   async function again(src, mode, say) { await base(); return finish(await fromPdf(src.bytes, say, mode)); } // đổi cách đọc PDF: lấy chữ, giữ hình, nguyên trang
 
@@ -86,8 +89,8 @@ const ExamTool = (() => {
   async function readKey(src, o, say = () => {}) { // src: File hoặc chữ cô gõ. Trả về hàm lấy đáp án theo mã đề
     await base(); let doc; if (typeof src === "string") { const a = ExamSplit.quick(src), b = ExamSplit.read({ blocks: ExamRead.lines(src) }, { parts: o.parts }, {}); return () => a.n >= b.n ? a : b; } else {
       const [f] = await unpack(await bytes([src])); say("Đang đọc đáp án…"); await more(f); const d = await ExamRead.read(f); if (d.kind === "img") throw Error("Ảnh thì phần mềm chưa đọc được chữ. Cô gõ nhanh dạng 1A 2B 3C nhé.");
-      if (d.tex || d.quiz) { const e = d.quiz || ExamTex.read(d.tex); await images(e, d.quiz ? d.images : e.images, say); return () => asGroups(e); } if (d.kind === "pdf") { const s = await ExamPdf.open(await pdf(), d.pdf); if (s.scan) throw Error("Đáp án là bản chụp nên không đọc được chữ. Cô gõ nhanh dạng 1A 2B 3C nhé."); doc = { blocks: ExamPdf.paragraphs(s.pages) }; }
-      else if (d.sheets) { const e = ExamSplit.sheet(d.sheets); if (e.items.length && e.items.some(x => x.ans && x.text)) return () => asGroups(e); doc = d; } else doc = d;
+      if (d.tex || d.quiz) { const e = d.quiz || ExamTex.read(d.tex); if (e.blocks && e.items.filter(x => x.ans || x.sol).length < e.items.length / 2 || e.blocks && !e.items.length) doc = { blocks: await place(e.blocks, e.images, say) }; else { await images(e, d.quiz ? d.images : e.images, say); return () => asGroups(e); } } else if (d.kind === "pdf") { const s = await ExamPdf.open(await pdf(), d.pdf); if (s.scan) throw Error("Đáp án là bản chụp nên không đọc được chữ. Cô gõ nhanh dạng 1A 2B 3C nhé."); doc = { blocks: ExamPdf.paragraphs(s.pages) }; }
+      else if (d.sheets) { const e = ExamSplit.sheet(d.sheets); if (e.items.length && e.items.some(x => x.ans && x.text)) return () => asGroups(e); doc = d; } else doc = { ...d, blocks: await place(d.blocks, d.images, say) };
     }
     return code => ExamSplit.read(doc, { parts: o.parts }, { code });
   }
