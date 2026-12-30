@@ -6,8 +6,7 @@ Cập nhật 30/12/2026. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 
 | Nhánh | Là gì |
 | --- | --- |
-| `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX, đáp án và cách chấm tự luận cùng ngày). Làm tiếp thì tạo nhánh mới từ đây |
-| `quet-anh-de` | Quét ảnh đề thành câu hỏi: đã xong và đã thử, **chờ chủ dự án nói deploy** |
+| `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX, đáp án, cách chấm tự luận và thêm quét ảnh đề cùng ngày). Làm tiếp thì tạo nhánh mới từ đây |
 
 ## Bài thi trực tuyến
 
