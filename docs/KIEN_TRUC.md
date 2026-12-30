@@ -71,7 +71,8 @@ stateDiagram-v2
 | `server/auth.js` | Tài khoản và vai trò |
 | `server/dashboard.html`, `focus-ui.js`, `focus-ui.css` | Trang của cô và admin |
 | `server/join.html`, `guide.html`, `removed.html` | Vào lớp, hướng dẫn, trang sau khi gỡ |
-| `server/exam.js`, `exam-grade.js` | Bài thi: lưu đề, nhận bài làm; chấm |
+| `server/exam.js`, `exam-grade.js` | Bài thi: lưu đề, nhận bài làm; chấm. `VER` trong `exam-grade.js` là phiên bản cách chấm, ghi kèm từng bài (`marks["#"]`); bài có phiên bản cũ được chấm lại, trừ điểm cô đã chốt |
+| `server/exam-formula.js` | So công thức theo nghĩa. Đổi LaTeX và chữ gõ về một dạng, cắt thành từng mẩu công thức, dựng cây, rồi tính thử với vài bộ số để biết hai vế có bằng nhau. Dựng lại thành LaTeX để hiện chỗ còn thiếu |
 | `server/files.js` | Phát tệp tĩnh của phần bài thi, có nén |
 | `server/exam-ui.js`, `exam-tool.js`, `exam-ui.css` | Mục Bài thi trong trang của cô |
 | `server/exam-read.js`, `exam-math.js`, `exam-split.js`, `exam-tex.js`, `exam-pdf.js` | Đọc file, đổi công thức sang LaTeX, tách câu và ghép đáp án. Chạy trong trình duyệt của cô, Node dùng lại để thử. `exam-tex.js` thay lệnh tự đặt bằng nội dung, chạy bộ đếm và rẽ nhánh theo thứ tự, rồi mới đổi ra chữ |

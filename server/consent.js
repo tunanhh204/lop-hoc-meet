@@ -34,7 +34,7 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
   const init = () => initing ||= (async () => {
     for (const f of ["schema.sql", "migrations/003_meet_focus.sql", "migrations/004_bai_thi.sql"]) await pool.query(fs.readFileSync(path.join(__dirname, f), "utf8"));
     await pool.query("INSERT INTO terms_versions(content_id,version,content) VALUES($1,$2,$3) ON CONFLICT DO NOTHING", [CONTENT_ID, VERSION, JSON.stringify(filled)]);
-    await purge();
+    await purge(); E.renewAll().catch(e => console.error("Chấm lại bài cũ:", e.message));
   })().catch(e => { initing = null; throw e; });
   const q = async (sql, p) => (await pool.query(sql, p)).rows;
   async function tx(fn) {

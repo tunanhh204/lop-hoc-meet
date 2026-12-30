@@ -11,8 +11,9 @@ Chạy lại ngày 30/12/2026 (Linux, Node 22, PostgreSQL 16, Chromium thật):
 | Hàm lõi, phần mềm máy tính (`unit`, `phan-mem`) | 15/15 |
 | Đọc file đề, tách câu, chấm (`exam-read`), **mới** | 16/16 |
 | Các kiểu soạn LaTeX, phân biệt đề với đáp án (`exam-tex`), **mới** | 13/13 |
-| Bài thi, API (`exam`), **mới** | 14/14 |
-| Bài thi trên trình duyệt, từ tải đề tới chấm (`exam-ui`), **mới** | 11/11 |
+| So công thức khi chấm tự luận (`exam-formula`), **mới** | 10/10 |
+| Bài thi, API (`exam`), **mới** | 15/15 |
+| Bài thi trên trình duyệt, từ tải đề tới chấm (`exam-ui`), **mới** | 12/12 |
 | Bài thi với extension thật trong Meet giả lập (`e2e-thi`), **mới** | 3/3 |
 | Tài khoản, đồng ý, tập trung, nâng cấp (`auth`, `consent`, `focus`, `upgrade`) | 75/75 |
 | Trang của cô, trang vào lớp (`ui`, `browser`) | 27/27 |
@@ -27,6 +28,16 @@ Khi chạy nhiều bộ cùng lúc trên một máy, bộ kéo thả (`e2e-keo`)
 - 2.555 lần đưa file bị cắt ngang, mất ngoặc: không lần nào văng lỗi, lâu nhất 38 ms.
 - 13 bài của `exam-tex` chạy trên bản cũ đều trượt.
 - Bộ thử extension (41 bài) không chạy lại vì extension không đổi.
+
+**Lỗi chấm tự luận chủ dự án báo (30/12, 15:08).** Câu 3 làm đúng "x = 3 hoặc x = -5/2" chỉ được 0,75/1đ, "Chưa thấy: dfrac 52". Dựng lại được đúng lỗi, rồi kiểm thêm:
+
+- Bài sai dấu cũng được 0,75, vì cách cũ bỏ qua dấu âm. Đổi mã LaTeX thành chữ là chưa đủ, phải so giá trị.
+- Bảy câu tự luận của đề đó, 35 bài đúng gõ theo nhiều kiểu: 34 bài được trọn điểm, một bài 0,75 vì thiếu điều kiện x, y ∈ ℕ*.
+- 1.244 lời giải thật trong các đề mẫu, gõ lại bằng chữ thường: trọn điểm 1.238 (bản cũ 963). Chép lại nguyên đề mà được từ nửa điểm trở lên: 29 (bản cũ 119).
+- Hơn 10.000 công thức máy dựng lại cho dòng "Chưa thấy" đều hiện được. Ba công thức lạ hiện bằng chữ.
+- 6.376 bài gõ lung tung, có bài dài 20.000 ký tự: không lỗi. Chậm nhất 0,8 giây, bài thường 3 ms.
+- Môn chỉ có chữ (Văn, Sử, Sinh, Anh): 205 lượt chấm, 200 lượt y hệt bản cũ, 5 lượt khác là đáp án có số hoặc công thức.
+- Diễn tập đổi bản trên cùng database: gợi ý cũ được tính lại, điểm cô đã chốt không đổi, quay về bản cũ vẫn mở được.
 
 **File đề đã đọc thử.** 55 đề LaTeX thật đang công khai trên GitHub (1.169 câu, không công thức nào lỗi), 15 file Word thật của giáo viên, 2 đề PDF thật (22/22 câu mỗi đề, đề có file đáp án thì ghép đủ 22), 43 công thức MathType, 84 hình WMF, EMF trong bộ thử của LibreOffice so bằng mắt với hình LibreOffice vẽ. Các file này chỉ dùng để thử, không đưa vào kho. File mẫu tự soạn nằm ở `test/de-mau/`.
 

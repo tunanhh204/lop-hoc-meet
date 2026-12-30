@@ -43,6 +43,10 @@ Bật chế độ tập trung trước khi giao bài thì em chỉ mở được
 
 Đáp án tự luận viết mỗi ý một dòng thì máy so đúng hơn.
 
+Em gõ công thức kiểu nào cũng được: `-5/2`, `−2,5`, `căn 3`, `x thuộc N*`, `x <= 6`. Dưới mỗi ý, máy ghi thêm:
+- **Chưa thấy**: kết quả hoặc điều kiện em chưa có, đã trừ điểm.
+- **Em không ghi bước**: kết quả đúng nhưng thiếu bước giữa, máy không trừ. Cô muốn trừ thì sửa số điểm.
+
 ### Hai việc dễ nhầm
 - **Tắt tập trung**: em được tự do chuyển tab, buổi học vẫn tiếp tục.
 - **Cho phép gỡ extension**: em được gỡ hẳn extension khỏi máy.

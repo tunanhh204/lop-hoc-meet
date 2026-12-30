@@ -1,5 +1,23 @@
 # Thay đổi
 
+## Chấm tự luận: so công thức theo nghĩa (30/12/2026) · chưa deploy
+
+### Sửa
+- **Làm đúng mà bị trừ điểm.** Đáp án viết `\dfrac52`, em gõ `5/2`, máy lấy chữ "dfrac52" làm từ khoá nên báo thiếu. Nay máy đọc công thức rồi so giá trị: `\dfrac52`, `\frac{5}{2}`, `5/2`, `2,5` là một; `\in` và ∈, `\mathbb N` và ℕ, dấu − và - cũng vậy.
+- **Làm sai mà vẫn được điểm.** Trước đây dấu âm bị bỏ qua, nên `x = 5/2` thay cho `x = -5/2`, `x > 6` thay cho `x < 6`, cặp `(1;3)` thay cho `(3;1)` vẫn được 0,75 trên 1.
+- Dòng **Chưa thấy** hiện công thức đã dựng, không còn mã LaTeX.
+- Câu **trả lời ngắn** có đáp án viết LaTeX cũng bị lỗi này, đã sửa cùng cách.
+- Đáp án viết một dòng `a) … b) … c) …` được tách thành từng ý. Dấu trừ đầu dòng `-5/2` không bị coi là gạch đầu dòng.
+
+### Đổi
+- Kết quả đúng mà em không ghi bước trung gian thì không trừ điểm; trang chấm ghi thêm **Em không ghi bước** để cô quyết định. Nếu cô ghi điểm riêng cho bước đó trong thang điểm thì vẫn trừ.
+- Làm cách khác mà đúng vẫn được điểm: đặt ẩn tên khác, lập phương trình kiểu khác nhưng nghiệm thoả mãn.
+- Chép lại đề, hoặc dừng ở biểu thức chưa rút gọn, thì chưa có điểm kết quả.
+- Đáp án không ghi thang điểm: ý có kết quả nặng hơn câu dẫn.
+
+### Bài đã chấm
+- Bài cũ được tính lại điểm gợi ý khi máy chủ khởi động hoặc khi cô mở kết quả. Điểm cô đã chốt giữ nguyên. Bài cô đã chốt đủ mọi câu thì để yên cả bài.
+
 ## Đọc đề LaTeX và đáp án chắc hơn (30/12/2026)
 
 ### Sửa
