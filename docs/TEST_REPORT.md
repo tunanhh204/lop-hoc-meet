@@ -20,7 +20,7 @@ Chạy lại ngày 30/12/2026 (Linux, Node 22, PostgreSQL 16, Chromium thật):
 
 Khi chạy nhiều bộ cùng lúc trên một máy, bộ kéo thả (`e2e-keo`) hai lần trượt một bài vì chờ tải file quá 12 giây, và bộ `ui` một lần trượt một bài vì dòng bảng vừa vẽ lại. Chạy riêng thì đạt hết. Đừng chạy các bộ song song.
 
-**Lỗi gặp khi thử thật (30/12, 14:22).** File LaTeX đầu tiên chủ dự án tải lên tự đặt lệnh đánh số câu. Phần mềm mất số câu, lấy 7 lời giải làm 7 câu hỏi. 55 đề LaTeX thử trước đó đều dùng gói `ex_test` nên không lộ ra. Đã sửa trên nhánh `sua-doc-latex`:
+**Lỗi gặp khi thử thật (30/12, 14:22).** File LaTeX đầu tiên chủ dự án tải lên tự đặt lệnh đánh số câu. Phần mềm mất số câu, lấy 7 lời giải làm 7 câu hỏi. 55 đề LaTeX thử trước đó đều dùng gói `ex_test` nên không lộ ra. Đã sửa cùng ngày:
 
 - Soạn 34 file LaTeX và 8 file Word, cố ý theo những kiểu trình bày dễ đọc sai. Bản cũ ra sai số câu ở 18 file LaTeX và 5 file Word. Bản sửa đúng số câu cả 42 file.
 - Chạy cả hai bản trên 194 file có sẵn (phần lớn là đề thật): số câu và đáp án y hệt nhau. 12 file khác ở chữ đậm và khoảng trắng.

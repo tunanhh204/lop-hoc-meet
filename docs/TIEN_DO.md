@@ -6,8 +6,7 @@ Cập nhật 30/12/2026. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 
 | Nhánh | Là gì |
 | --- | --- |
-| `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026). Làm tiếp thì tạo nhánh mới từ đây |
-| `sua-doc-latex` | Sửa phần đọc đề LaTeX và đọc đáp án, phát hiện khi chủ dự án thử file thật. Đã thử, **chưa deploy** |
+| `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX và đáp án cùng ngày). Làm tiếp thì tạo nhánh mới từ đây |
 
 ## Bài thi trực tuyến
 
@@ -29,7 +28,7 @@ Cập nhật 30/12/2026. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 
 ### Còn lại, theo thứ tự
 
-1. Deploy nhánh `sua-doc-latex`, rồi chủ dự án tải lại đúng file LaTeX đã bị đọc sai (ra 7 câu là lời giải; đúng ra phải đủ 12 câu trắc nghiệm và 7 bài tự luận).
+1. Chủ dự án tải lại đúng file LaTeX đã bị đọc sai (ra 7 câu là lời giải; đúng ra phải đủ 12 câu trắc nghiệm và 7 bài tự luận).
 2. Chủ dự án thử với một đề thật của cô giáo: tải đề, soát, giao bài, làm thử, chấm. Sửa những chỗ đọc chưa đúng.
 3. Bấm thử nút dịch trên Chrome hoặc Edge thật. Chrome 159 trên máy chủ dự án báo có bộ dịch Việt - Anh, lần đầu phải tải về.
 4. Thử chụp bài viết tay bằng điện thoại thật.

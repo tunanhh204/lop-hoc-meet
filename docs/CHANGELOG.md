@@ -1,6 +1,6 @@
 # Thay đổi
 
-## Đọc đề LaTeX và đáp án chắc hơn (30/12/2026) · chưa deploy
+## Đọc đề LaTeX và đáp án chắc hơn (30/12/2026)
 
 ### Sửa
 - **Đề LaTeX tự đặt lệnh đánh số câu** (`\newcounter`, `\thecau`…) bị mất số câu, nên phần mềm lấy lời giải ở cuối file làm đề. Nay đếm đúng như LaTeX.
