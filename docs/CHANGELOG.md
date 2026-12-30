@@ -1,6 +1,6 @@
 # Thay đổi
 
-## Chấm tự luận: so công thức theo nghĩa (30/12/2026) · chưa deploy
+## Chấm tự luận: so công thức theo nghĩa (30/12/2026)
 
 ### Sửa
 - **Làm đúng mà bị trừ điểm.** Đáp án viết `\dfrac52`, em gõ `5/2`, máy lấy chữ "dfrac52" làm từ khoá nên báo thiếu. Nay máy đọc công thức rồi so giá trị: `\dfrac52`, `\frac{5}{2}`, `5/2`, `2,5` là một; `\in` và ∈, `\mathbb N` và ℕ, dấu − và - cũng vậy.
