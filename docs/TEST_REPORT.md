@@ -23,6 +23,8 @@ Khi chạy nhiều bộ cùng lúc trên một máy, bộ kéo thả (`e2e-keo`)
 
 **Tải.** 100 em cùng mở bài 40 câu: 0,4 giây. Lưu bài mỗi 5 giây: trả lời giữa 4 ms, CPU 3% một nhân, RAM 104 MB. Cùng nộp một lúc: 0,3 giây. Đo khi máy chủ và database nằm chung một máy; trên Render sẽ chậm hơn.
 
+**Nâng cấp từ bản đang chạy.** Chạy bản `main` với lớp, học sinh và một buổi học đang mở, đổi sang bản có bài thi rồi quay lại bản cũ, trên cùng một database thử. Số lớp, số em, số lần đồng ý không đổi. Máy em cũ tự nối tiếp, không phải tích lại.
+
 **Chưa thử được:** bộ dịch thật của Chrome, Edge (mới thử bằng bản giả), camera điện thoại thật, phòng Meet thật, Windows thật, Cốc Cốc.
 
 **Không làm được:** đọc chữ viết tay trong ảnh; hiện hình vẽ TikZ trong LaTeX và hình chỉ chứa lệnh EMF+ (hiếm gặp). Trang báo đúng câu để cô dán hình.
