@@ -2,6 +2,8 @@
 //   tach: chỗ nào là chữ, công thức, hình, đường kẻ     chu: đọc một dòng chữ Việt     ct1 + ct2: đọc một công thức ra LaTeX
 /* global ort */
 const DIR = "/lib/quet/1/", KEEP = "quet-de-1"; // đổi mô hình thì đổi số này để trình duyệt tải lại
+// Bộ tính toán xin giữ chỗ tới 4 GB, iPhone không cho nhiều thế. Trang to nhất chỉ dùng chừng 500 MB nên xin 1 GB, bị từ chối thì xin 512 MB
+{ const Mem = WebAssembly.Memory; WebAssembly.Memory = function (o) { const max = Math.min(o.maximum || 65536, 16384); try { return new Mem({ ...o, maximum: max }); } catch { return new Mem({ ...o, maximum: Math.min(max, 8192) }); } }; WebAssembly.Memory.prototype = Mem.prototype; }
 importScripts(DIR + "ort.wasm.min.js"); ort.env.wasm.wasmPaths = DIR; ort.env.wasm.numThreads = 1; ort.env.logLevel = "error";
 
 // Tải một lần rồi cất trong trình duyệt. tell(số byte vừa về) để trang hiện phần trăm

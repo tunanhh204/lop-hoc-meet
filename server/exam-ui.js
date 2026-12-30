@@ -16,7 +16,7 @@ const Thi = (() => {
   addEventListener("beforeunload", e => { if (dirty && at === "edit" && E && E.qs.length) e.preventDefault(); });
 
   // ---- Danh sách bài của lớp ----
-  async function open() { if (at === "edit" && E && E.cls === CLS.id && root().childNodes.length) return; await list(); }
+  async function open() { if (at === "edit" && E && E.cls === CLS.id && root().childNodes.length) return; await list(); if (ExamTool.crashed()) note("Lần trước đang quét đề thì trang bị tải lại, thường là do điện thoại thiếu bộ nhớ. Cô mở trang này trên máy tính để quét nhé.", 12000); }
   const STT = { draft: ["", "Bản nháp"], open: ["ok", "Đang mở"], soon: ["warn", "Chưa tới giờ"], closed: ["", "Đã đóng"] };
   async function list() {
     stop(); at = "list"; E = null; src = null; const r = LIST = await json("exams?class=" + encodeURIComponent(CLS.id)); if (at !== "list") return; const rows = r.exams.map(e => {

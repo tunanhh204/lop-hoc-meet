@@ -1,5 +1,15 @@
 # Thay đổi
 
+## Quét ảnh đề trên iPhone (30/12/2026)
+
+### Sửa
+- Tải ảnh đề bằng iPhone bị báo "Trình duyệt không đọc được loại ảnh này" dù ảnh bình thường. Nay cách mở ảnh thường dùng mà hỏng thì trang mở bằng cách khác. iPhone đưa ảnh HEIC cũng mở được, vì Safari tự đọc được loại này.
+- Trên điện thoại, bộ quét chỉ dùng một thợ đọc và xin 1 GB bộ nhớ thay vì 4 GB, đọc xong thì trả lại ngay. Màn hình được giữ sáng trong lúc quét.
+- Ảnh được mở thử trước khi tải bộ quét 26 MB, hỏng thì báo ngay. Lời báo nói rõ vì sao và có mã lỗi để dễ tìm chỗ sửa.
+- Trang bị điện thoại tải lại giữa chừng thì lần mở sau có lời giải thích.
+- Dòng "Câu I (2,0 điểm)" bị dấu đỏ đè lên làm mất trọn câu 1 mà không báo gì. Nay máy tìm lại chỗ câu bắt đầu, đặt đúng số và nhắc cô xem lại câu đó.
+- Trên điện thoại, nút Hỗ trợ không còn đè lên lời báo.
+
 ## Quét ảnh đề: đọc đúng chỉ số dưới (30/12/2026)
 
 ### Sửa
