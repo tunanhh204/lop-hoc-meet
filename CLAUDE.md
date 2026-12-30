@@ -50,6 +50,7 @@ export TEST_DATABASE_URL=postgres://postgres:$MK@127.0.0.1:5432/postgres
 - Đọc đề: không bao giờ được lấy lời giải làm câu hỏi. Sửa `exam-split.js`, `exam-tex.js` thì chạy `npm run test:unit`, và thử thêm file Word, vì hai loại dùng chung cách tách câu.
 - Quét ảnh đề (`exam-scan.js`) chạy trong trình duyệt của cô, ảnh không được gửi đi đâu. Đổi file nào trong `server/lib/quet/1/` thì chép sang thư mục số mới, sửa `DIR` và `KEEP` trong `exam-scan-worker.js`, vì trình duyệt giữ bản cũ cả năm. Sửa cách tách dòng thì chạy `npm run test:unit` và thử lại vài ảnh chụp thật.
 - Mở ảnh trong trang của cô thì gọi `bitmap()` ở `exam-tool.js`, đừng gọi thẳng `createImageBitmap`: iPhone có lúc từ chối. Điện thoại chỉ được dùng một thợ đọc và 1 GB bộ nhớ. Muốn thử bộ máy Safari trên Linux thì cài `libwebkit2gtk-4.1-0` và `webkit2gtk-driver`.
+- Số nhỏ trong ảnh (CH₃, 10⁸, cm³) nhận ra bằng vị trí và cỡ nét, ở `tiny()` trong `exam-scan.js`. Sửa chỗ này thì thử lại đề Hoá, Lý lẫn chữ Việt có dấu, vì mẩu vỡ của chữ và dấu thanh trông rất giống số nhỏ.
 - Công thức máy không chắc thì giữ hình cắt từ ảnh, đừng hạ ngưỡng này: hiện sai công thức nguy hiểm hơn hiện hình.
 - Đổi cách chấm (`exam-grade.js`, `exam-formula.js`) thì tăng `VER` để bài cũ được chấm lại. Không đụng điểm cô đã chốt (`manual`).
 - Nội dung câu hỏi hiện bằng `ExamView`, không dùng `innerHTML`.

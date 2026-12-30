@@ -50,6 +50,13 @@ test("Dòng \"Câu I\" bị dấu đỏ đè mất: vẫn đủ câu, đúng s�
   eq(so(...T, "Câu I (2,0 điểm)", A, "Câu II (2,0 điểm)", B), "1,2"); eq(so(...T, "À, Câu I(2.0 điểm)", A, "Câu II (2,0 điểm)", B), "1!,2"); eq(so(...T, "~ - , đếm)", A, "Câu II (2,0 điểm)", B), "1!,2"); eq(so(...T, "s", A, "Câu II (2,0 điểm)", B), "1!,2"); eq(doc(...T, "s", A, "Câu II (2,0 điểm)", B)[0].text.trim(), A);
   eq(so(...T, "Câu 1 (2,0 điểm)", A, "§âu Z(2,0 điểm)", B, "Câu 3 (2,5 điểm)", C), "1,2!,3"); eq(so(...T, "Câu 1 (2,0 điểm)", A, "Câu 2 (2,0 điểm)", B, "§âu 3 (2,5 điểm)", C), "1,2,3!"); eq(so(...T, "Câu 1 (2,0 điểm)", "a) Rút gọn A (1,0 điểm)", "Câu 2 (2,0 điểm)", B, "1) (0,5 điểm)", "a) (0,5 điểm)", "Ý 3 (0,5 điểm)"), "1,2"); eq(so("tiếp theo của câu trước còn dở dang", "Câu 5 (2,0 điểm)", B), "5");
 });
+test("Đề Hoá, Lý: công thức hoá học, số mũ, đơn vị, chữ Hy Lạp đọc đúng, không lẫn chỉ số với dấu phẩy", { timeout: 120000 }, async () => {
+  const im = png(path.join(__dirname, "de-mau/hoa-ly.png")), e = X.compose([await X.read(rgba(im), im.W, im.H, worker())], S, () => true).exam, T = e.items.map(q => [q.text, ...q.opts].join(" | ")).join("\n"); eq(e.items.map(q => q.type).join(), "mc,mc,mc,mc,mc");
+  for (const s of ["$\\mathrm{CH_3COOH}$", "$\\mathrm{CH_3COOC_2H_5}$", "$\\mathrm{C_2H_5OH}$", "$\\mathrm{CH_3CHO}$", "$\\mathrm{H_2SO_4}$ loãng", "$3,00.10^8$ m/s", "20 $\\Omega$ và 30 $\\Omega$", "50 $\\Omega$", "600 $\\Omega$", "$4\\pi$ rad/s"]) assert.ok(T.includes(s), `thiếu "${s}" trong:\n${T}`); assert.match(T, /200 (?:\$\\mathrm\{cm\}\^3\$|cm³)/); assert.doesNotMatch(T, /CH,|,H|\.10\d/);
+});
+test("Công thức đọc ra thiếu dấu trừ hay số mũ thấy rõ trên ảnh thì hạ độ tin để giữ hình", async () => {
+  const E0 = worker(), im = png(path.join(__dirname, "de-mau/hoa-ly.png")), E = { ...E0, ct: async (l, f) => (await E0.ct(l, f)).map(r => ({ p: 0.99, tok: r.tok.filter(t => t !== "^" && t !== "_") })) }, { pics } = X.compose([await X.read(rgba(im), im.W, im.H, E)], S, () => true); assert.ok(pics.filter(p => p.k === "ct").length >= 8, "giữ hình " + pics.length);
+});
 test("Đề Tiếng Anh: giữ phần gạch chân, chỗ trống để điền, đáp án gạch sẵn trong đề", { timeout: 120000 }, async () => {
   const im = png(path.join(__dirname, "de-mau/de-tieng-anh.png")), R = await X.read(rgba(im), im.W, im.H, worker()), e = X.compose([R], S, () => true).exam; eq(e.items.slice(0, 4).map(q => q.type).join(), "mc,mc,mc,mc"); eq(e.items[0].opts[0], "w<u>a</u>tch"); eq(e.items[1].opts[3], "call<u>ed</u>"); eq(e.items.map(q => q.ans || "-").join(" "), "- C C - -"); assert.match(e.items[2].text, /She <u>has lived<\/u> <u>in<\/u> this city/); eq(e.items[3].text, "My father ______ to work every day."); eq(e.items[3].opts.join(), "go,goes,going,gone");
 });

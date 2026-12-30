@@ -12,7 +12,7 @@ Chạy lại ngày 30/12/2026 (Linux, Node 22, PostgreSQL 16, Chromium thật):
 | Đọc file đề, tách câu, chấm (`exam-read`), **mới** | 16/16 |
 | Các kiểu soạn LaTeX, phân biệt đề với đáp án (`exam-tex`), **mới** | 13/13 |
 | So công thức khi chấm tự luận (`exam-formula`), **mới** | 10/10 |
-| Quét ảnh đề (`exam-scan`), **mới** | 10/10 |
+| Quét ảnh đề (`exam-scan`), **mới** | 12/12 |
 | Bài thi, API (`exam`), **mới** | 15/15 |
 | Bài thi trên trình duyệt, từ tải đề tới chấm (`exam-ui`), **mới** | 14/14 |
 | Bài thi với extension thật trong Meet giả lập (`e2e-thi`), **mới** | 3/3 |
@@ -50,6 +50,7 @@ Khi chạy nhiều bộ cùng lúc trên một máy, bộ kéo thả (`e2e-keo`)
 - Đáp án chụp ảnh, kiểu bảng và kiểu `1.A 2.C`: 10/10 và 20/20.
 - Cùng đề đó, ảnh lưu lại ở cỡ khác (21 giờ): lộ ra 3 chỗ sai là "x₁, x₂" thành "x,", "đường tròn" thành "đường ườn", "rằng" mất chữ "r". Đã sửa, tải lại bằng Chrome thật thì khớp ảnh gốc. So bản trước với bản sửa trên 34 trang mẫu và 13 ảnh (kể cả ảnh này): không từ nào đang đúng bị đổi thành sai.
 - Trên điện thoại (21 giờ 30): chủ dự án tải ảnh bằng iPhone thì bị báo không đọc được loại ảnh. Chưa có iPhone thật nên thử bằng WebKitGTK 2.52, cùng bộ máy với Safari, màn hình cỡ điện thoại. Giả lập trình duyệt từ chối mở ảnh thì bản cũ hiện đúng câu báo đó, bản sửa quét ra đủ 5 câu. Đã thử thêm: chỉ cho 1 GB bộ nhớ, ảnh 12 MP chụp ngang, ảnh HEIC, ảnh hỏng, ảnh trống, máy không chạy được bộ quét. **Chưa thử trên iPhone thật.**
+- Các môn khác (22 giờ): dựng trang đề Hoá, Lý, Sinh, Văn, Sử - Địa bằng ba phông chữ rồi làm nhoè, nghiêng, tối góc cho giống ảnh chụp. Văn, Sử, Địa đọc đúng gần hết, đoạn đọc hiểu được giữ. Hoá, Lý lúc đầu sai chỉ số mà không báo; đã sửa, đọc lại thì đúng hoặc giữ thành hình. Trên 34 trang mẫu, số từ đọc đúng giữ nguyên (không thấp hơn trước). **Chưa thử với ảnh chụp đề Hoá, Lý thật.**
 - Bộ quét không tải được, hoặc ảnh không phải đề: giữ nguyên trang như bản cũ, không báo lỗi khó hiểu, không bịa ra câu.
 - Lúc quét, trình duyệt không gửi ảnh lên máy chủ (đo lượng dữ liệu gửi đi trong bài thử).
 

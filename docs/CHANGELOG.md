@@ -1,5 +1,14 @@
 # Thay đổi
 
+## Quét ảnh đề Hoá, Lý, Sinh (30/12/2026)
+
+### Sửa
+- Công thức hoá học trong ảnh bị đọc sai mà không báo: "CH₃COOH" thành "CH,COOH", "C₆H₁₂O₆" thành "CHO". Nay từ nào có số nhỏ dính vào thì để bộ đọc công thức lo.
+- "3,00.10⁸" bị đọc thành "3,00.108", "2π cm" thành "2u cm", "4π rad/s" mất chữ π, "20 Ω" thành "20 O", "5 μF" thành "5 uF".
+- Máy so công thức đọc ra với hình trên ảnh: thấy số mũ, chỉ số hay dấu trừ nhỏ mà kết quả không có thì đọc lại, vẫn lệch thì giữ hình cắt từ ảnh chứ không hiện sai.
+- Số kèm đơn vị như "9 s", "0,2 kg", "200 cm³" hiện bằng chữ, ít bị giữ thành hình hơn.
+- Chữ thừa do ảnh nhoè ("12rcm") được bỏ khi chính máy cũng phân vân.
+
 ## Quét ảnh đề trên iPhone (30/12/2026)
 
 ### Sửa
