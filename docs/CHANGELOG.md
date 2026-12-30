@@ -1,5 +1,12 @@
 # Thay đổi
 
+## Quét ảnh đề: đọc đúng chỉ số dưới (30/12/2026)
+
+### Sửa
+- "x₁ và x₂" trong ảnh chụp bằng điện thoại bị đọc thành "x, và x," mà trang không báo gì. Nay chữ có chỉ số nhỏ bên dưới luôn để bộ đọc công thức lo.
+- "đường tròn", "giá trị" bị nhoè ở chữ "tr" hay thành "đường ườn", "giá ưị". Nay máy nhìn từ đứng cạnh để sửa lại.
+- Chữ mảnh bị chữ bên cạnh lấn mất ("Giả định rằng" thành "Giả định ằng") được tìm lại.
+
 ## Quét ảnh đề thành câu hỏi (30/12/2026)
 
 ### Mới
