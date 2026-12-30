@@ -8,7 +8,7 @@
 
 ## Deploy
 
-1. Gộp nhánh cần đưa lên (bây giờ là `bai-thi`) vào `main` và đẩy lên GitHub.
+1. Gộp nhánh cần đưa lên vào `main` và đẩy lên GitHub.
 2. Render → service `lop-hoc-meet` → **Manual Deploy** → **Deploy latest commit**.
 3. Đợi trạng thái **Live**. Máy chủ tự thêm bảng và cột mới (`server/migrations/003_meet_focus.sql`): chỉ thêm, không sửa, không xoá.
 4. Mở `/teacher`, vào một lớp, thử bấm **Bắt đầu buổi**. Tắt bảo trì.

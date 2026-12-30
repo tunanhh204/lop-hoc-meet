@@ -6,8 +6,7 @@ Cập nhật 30/12/2026. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 
 | Nhánh | Là gì |
 | --- | --- |
-| `main` | Bản đang chạy trên Render: 3.0.0 và trang tải phần mềm máy tính 0.2.1 |
-| `bai-thi` | `main` cộng thêm **bài thi trực tuyến**. Làm xong, đã thử, **chưa deploy**. Làm tiếp từ nhánh này |
+| `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026). Làm tiếp thì tạo nhánh mới từ đây |
 
 ## Bài thi trực tuyến
 
@@ -29,10 +28,9 @@ Cập nhật 30/12/2026. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 
 ### Còn lại, theo thứ tự
 
-1. Chạy lại các bài thử trên máy mới. Lệnh ở [CLAUDE.md](../CLAUDE.md), mục Lệnh.
-2. Chủ dự án thử với một đề thật của cô giáo: tải đề, soát, giao bài, làm thử, chấm. Sửa những chỗ đọc chưa đúng.
-3. Hỏi chủ dự án có deploy không. Có chữ "deploy" thì mới gộp `bai-thi` vào `main`. Sau đó chủ dự án vào Render bấm **Manual Deploy** → **Deploy latest commit** ([DEPLOYMENT](DEPLOYMENT.md)).
-4. Deploy xong: mở mục Bài thi và trang `/thi`, xem lại số lớp và số học sinh vẫn như trước.
+1. Chủ dự án thử với một đề thật của cô giáo: tải đề, soát, giao bài, làm thử, chấm. Sửa những chỗ đọc chưa đúng.
+2. Bấm thử nút dịch trên Chrome hoặc Edge thật.
+3. Thử chụp bài viết tay bằng điện thoại thật.
 
 ### Chưa kiểm được
 

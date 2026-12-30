@@ -1,6 +1,6 @@
 # Thay đổi
 
-## Bài thi trực tuyến (30/12/2026) · chưa deploy
+## Bài thi trực tuyến (30/12/2026)
 
 ### Mới
 - Mục **Bài thi** trong mỗi lớp. Cô tải file đề lên, phần mềm tách thành từng câu để học sinh làm trên web.
