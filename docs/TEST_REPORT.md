@@ -2,6 +2,31 @@
 
 Ngày 25/12/2026. Môi trường: Linux, Chrome for Testing 159, Brave 1.102.72 (nhân Chromium 160), Node 22, PostgreSQL 16.
 
+## Bài thi trực tuyến (30/12/2026)
+
+Chạy lại ngày 30/12/2026 (Linux, Node 22, PostgreSQL 16, Chromium thật):
+
+| Bộ thử | Kết quả |
+| --- | --- |
+| Hàm lõi, phần mềm máy tính (`unit`, `phan-mem`) | 15/15 |
+| Đọc file đề, tách câu, chấm (`exam-read`), **mới** | 16/16 |
+| Bài thi, API (`exam`), **mới** | 14/14 |
+| Bài thi trên trình duyệt, từ tải đề tới chấm (`exam-ui`), **mới** | 10/10 |
+| Bài thi với extension thật trong Meet giả lập (`e2e-thi`), **mới** | 3/3 |
+| Tài khoản, đồng ý, tập trung, nâng cấp (`auth`, `consent`, `focus`, `upgrade`) | 75/75 |
+| Trang của cô, trang vào lớp (`ui`, `browser`) | 27/27 |
+| Extension trên Chrome (`e2e`, `e2e-update`, `e2e-24`, `e2e-keo`, `e2e-edge`) | 41/41 |
+
+Khi chạy nhiều bộ cùng lúc trên một máy, bộ kéo thả (`e2e-keo`) hai lần trượt một bài vì chờ tải file quá 12 giây, và bộ `ui` một lần trượt một bài vì dòng bảng vừa vẽ lại. Chạy riêng thì đạt hết. Đừng chạy các bộ song song.
+
+**File đề đã đọc thử.** 55 đề LaTeX thật đang công khai trên GitHub (1.169 câu, không công thức nào lỗi), 15 file Word thật của giáo viên, 2 đề PDF thật (22/22 câu mỗi đề, đề có file đáp án thì ghép đủ 22), 43 công thức MathType, 84 hình WMF, EMF trong bộ thử của LibreOffice so bằng mắt với hình LibreOffice vẽ. Các file này chỉ dùng để thử, không đưa vào kho. File mẫu tự soạn nằm ở `test/de-mau/`.
+
+**Tải.** 100 em cùng mở bài 40 câu: 0,4 giây. Lưu bài mỗi 5 giây: trả lời giữa 4 ms, CPU 3% một nhân, RAM 104 MB. Cùng nộp một lúc: 0,3 giây. Đo khi máy chủ và database nằm chung một máy; trên Render sẽ chậm hơn.
+
+**Chưa thử được:** bộ dịch thật của Chrome, Edge (mới thử bằng bản giả), camera điện thoại thật, phòng Meet thật, Windows thật, Cốc Cốc.
+
+**Không làm được:** đọc chữ viết tay trong ảnh; hiện hình vẽ TikZ trong LaTeX và hình chỉ chứa lệnh EMF+ (hiếm gặp). Trang báo đúng câu để cô dán hình.
+
 ## Đọc trước
 
 **Chưa có trường hợp nào của bản 3.0 được thử trong một cuộc gọi Google Meet thật.** Môi trường thử không có tài khoản Google, nên trang Meet là trang giả lập. Extension, trình duyệt, máy chủ và database trong bài thử đều là thật. Cũng chưa thử trên Windows và macOS, và **chưa chạy extension trên Cốc Cốc, Edge, Opera** vì ba trình duyệt này không tải về được trong môi trường thử. Cô nên thử với một hai máy trước khi dùng cho cả lớp, theo các bước ở [HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md#thử-trước-với-một-máy).

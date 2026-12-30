@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz><question type="category"><category><text>$course$/A</text></category></question>
+<question type="multichoice"><name><text>C1</text></name><questiontext format="html"><text><![CDATA[<p>Nghiệm của \(x^2=4\) với x &gt; 0 là</p>]]></text></questiontext><defaultgrade>1.0000000</defaultgrade><single>true</single><answer fraction="0" format="html"><text><![CDATA[<p>1</p>]]></text></answer><answer fraction="100" format="html"><text>2</text></answer><answer fraction="0"><text>3</text></answer><answer fraction="0"><text>4</text></answer><generalfeedback format="html"><text>Vì 2 bình phương bằng 4</text></generalfeedback></question>
+<question type="truefalse"><questiontext format="html"><text>Trái đất quay quanh mặt trời</text></questiontext><answer fraction="100"><text>true</text></answer><answer fraction="0"><text>false</text></answer></question>
+<question type="shortanswer"><questiontext format="html"><text>Tác giả Truyện Kiều</text></questiontext><answer fraction="100"><text>Nguyễn Du</text></answer></question>
+<question type="numerical"><questiontext format="html"><text>5:2=</text></questiontext><answer fraction="100"><text>2.5</text><tolerance>0.1</tolerance></answer></question>
+<question type="essay"><questiontext format="html"><text>Tả con mèo</text></questiontext><defaultgrade>3</defaultgrade><graderinfo><text>Đủ mở thân kết</text></graderinfo></question></quiz>

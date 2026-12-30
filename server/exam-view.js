@@ -1,0 +1,23 @@
+// Hiện nội dung câu hỏi: chữ có đánh dấu -> phần tử trang. Không dùng innerHTML nên nội dung đề không chèn được mã lạ vào trang.
+const ExamView = (() => {
+  const el = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; e.append(...k.flat().filter(x => x !== null && x !== undefined && x !== false)); return e; };
+  const got = new Map(), load = src => { if (!got.has(src)) got.set(src, new Promise((ok, no) => { const css = /\.css$/.test(src), s = document.createElement(css ? "link" : "script"); if (css) { s.rel = "stylesheet"; s.href = src; } else s.src = src; s.onload = () => ok(); s.onerror = () => { got.delete(src); no(Error("Không tải được một phần của trang. Kiểm tra mạng rồi thử lại nhé.")); }; document.head.append(s); })); return got.get(src); };
+  // KaTeX chỉ nạp khi trang có công thức; phần hoá học chỉ nạp khi có \ce
+  const ready = async text => { if (!/\$/.test(text)) return; await Promise.all([load("/lib/katex/katex.min.css"), load("/lib/katex/katex.min.js")]); if (/\\(ce|pu)\s*\{/.test(text)) await load("/lib/katex/mhchem.min.js"); };
+  const RE = /\[\[bang\]\]\n([\s\S]*?)\n\[\[\/bang\]\]|\[\[hinh:([a-z0-9]+)(?::(\d+))?\]\]|\$\$([\s\S]+?)\$\$|\$((?:\\[\s\S]|[^$\\])+)\$|<(\/?)(b|i|u|sub|sup)>|\\([$<\\[|])|(\n)|([^\n$<\\[]+|[\s\S])/g;
+  function math(tex, big) { const s = el("span", big ? "mt big" : "mt"); if (typeof katex === "undefined") { s.textContent = tex; return s; } tex = tex.replace(/(\d),(?=\d)/g, "$1{,}"); /* 0,5 là số thập phân, không giãn sau dấu phẩy */ try { katex.render(big ? tex : "\\displaystyle " + tex, s, { displayMode: !!big, throwOnError: true, strict: false, trust: false, maxExpand: 400, maxSize: 40 }); } catch (e) { s.className = "mt sai"; s.textContent = tex; s.title = "Công thức chưa đúng: " + e.message.replace(/^KaTeX parse error:\s*/, ""); } return s; }
+  // o.img: mã hình -> địa chỉ. o.line: chỉ một dòng (phương án)
+  function render(box, text, o = {}) {
+    box.replaceChildren(); let ln = null, stack = []; const line = () => { if (!ln) { ln = el("div", "ln"); box.append(ln); let p = ln; stack = stack.map(s => { const n = document.createElement(s.nodeName.toLowerCase()); p.append(n); p = n; return n; }); } return stack[stack.length - 1] || ln; }; let blank = 0;
+    for (const m of String(text ?? "").matchAll(RE)) {
+      if (m[1] !== undefined) { ln = null; const t = el("table"); for (const r of m[1].split("\n")) { const tr = el("tr"); for (const c of r.replace(/^\|\s?|\s?\|$/g, "").split(/\s*(?<!\\)\|\s*/)) { const td = el("td"); render(td, c.replace(/<br>/g, "\n"), o); tr.append(td); } t.append(tr); } box.append(el("div", "tb", t)); }
+      else if (m[2] !== undefined) { const u = o.img && o.img(m[2]); if (!u) { line().append(el("span", "mt sai", "[thiếu hình]")); continue; } const i = el("img", "hv"); i.src = u; i.alt = "Hình trong đề"; i.decoding = "async"; const w = +m[3]; if (w) { i.style.width = w + "px"; if (w > 90) { i.classList.add("to"); const at = line(); i.onload = () => { if (w * i.naturalHeight / i.naturalWidth < 50 && at.textContent.trim()) i.classList.remove("to"); }; } } /* công thức dạng hình nằm giữa câu thì để cùng dòng */ line().append(i); }
+      else if (m[4] !== undefined) { ln = null; box.append(math(m[4], true)); } else if (m[5] !== undefined) line().append(math(m[5])); else if (m[7]) { if (m[6]) { const i = stack.findLastIndex(s => s.nodeName.toLowerCase() === m[7]); if (i >= 0) stack.length = i; } else { const n = document.createElement(m[7]); line().append(n); stack.push(n); } }
+      else if (m[9]) { if (!ln) { if (blank++ < 1 && box.childNodes.length) box.append(el("div", "ln trong")); } else blank = 0; ln = null; } else line().append(m[8] ?? m[10]);
+    }
+    return box;
+  }
+  const show = (text, o, cls = "xv") => render(el("div", cls), text, o), num = n => String(Math.round((+n + Number.EPSILON) * 100) / 100).replace(".", ","), bare = s => String(s || "").replace(/\[\[bang\]\]|\[\[\/bang\]\]/g, "").replace(/\[\[hinh:[^\]]*\]\]/g, " [hình] ").replace(/<\/?(b|i|u|sub|sup)>/g, "").replace(/\\([$<\\[|])/g, "$1").replace(/\s+/g, " ").trim();
+  const TYPES = { mc: "Chọn một đáp án", tf: "Đúng / Sai", short: "Trả lời ngắn", essay: "Tự luận" }, span = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; }, mins = s => s < 60 ? Math.round(s) + " giây" : s < 3600 ? Math.round(s / 60) + " phút" : Math.floor(s / 3600) + " giờ " + (Math.round(s % 3600 / 60) || "") + (s % 3600 >= 30 ? " phút" : "");
+  return { el, load, ready, render, show, math, num, bare, TYPES, span, mins };
+})();

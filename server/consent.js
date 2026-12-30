@@ -32,7 +32,7 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
   } else console.warn("Chưa bật hệ thống đồng ý, thiếu: " + missing.join(", ") + ". Không chụp ảnh học sinh nào.");
 
   const init = () => initing ||= (async () => {
-    for (const f of ["schema.sql", "migrations/003_meet_focus.sql"]) await pool.query(fs.readFileSync(path.join(__dirname, f), "utf8"));
+    for (const f of ["schema.sql", "migrations/003_meet_focus.sql", "migrations/004_bai_thi.sql"]) await pool.query(fs.readFileSync(path.join(__dirname, f), "utf8"));
     await pool.query("INSERT INTO terms_versions(content_id,version,content) VALUES($1,$2,$3) ON CONFLICT DO NOTHING", [CONTENT_ID, VERSION, JSON.stringify(filled)]);
     await purge();
   })().catch(e => { initing = null; throw e; });
@@ -49,7 +49,7 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
   async function ownStudent(me, sid) { if (!boss(me) && (await q(`SELECT 1 FROM class_students cs WHERE cs.student_id=$1`, [sid])).length && !(await q(`SELECT 1 FROM class_students cs LEFT JOIN classes c ON c.meet_code=cs.code WHERE cs.student_id=$1 AND ${MINE} LIMIT 1`, [sid, me.id])).length) throw denied(); }
   async function purge() {
     await pool.query("DELETE FROM evidence_images WHERE expires_at < now()");
-    await pool.query("DELETE FROM capture_log WHERE at < now() - make_interval(days => $1)", [KEEP_DAYS]); await F.purge();
+    await pool.query("DELETE FROM capture_log WHERE at < now() - make_interval(days => $1)", [KEEP_DAYS]); await F.purge(); await E.purge();
   }
   if (pool) { init().catch(e => console.error("Database chưa sẵn sàng:", e.message)); setInterval(() => init().then(purge).catch(() => {}), 36e5).unref(); }
 
@@ -159,7 +159,9 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
   const session = async (t, code) => (await t("SELECT * FROM class_sessions WHERE code=$1 AND ended_at IS NULL AND started_at > now() - make_interval(hours => $2) AND (ends_at IS NULL OR ends_at > now())", [code, SESSION_HOURS]))[0];
   const logCap = (sid, result, reason) => q("INSERT INTO capture_log(student_id,result,reason) VALUES($1,$2,$3)", [sid, result, reason]).catch(() => {});
 
-  const F = require("./focus")({ q, tx, Stop, txt, rnd, sha, mac, normCode, cls, classes, push, ev, esc, label, device, fast, forget, isAdmin, boss, SESSION_HOURS, KEEP_DAYS, record, stateOf, lock, limited, miss, spent, spend, who, linkSig, live, teacherName: env.TEACHER_NAME || "", contact: TEACHER, maint: () => MAINT });
+  const F = require("./focus")({ q, tx, Stop, txt, rnd, sha, mac, normCode, cls, classes, push, ev, esc, label, device, fast, forget, isAdmin, boss, SESSION_HOURS, KEEP_DAYS, record, stateOf, lock, limited, miss, spent, spend, who, linkSig, live, teacherName: env.TEACHER_NAME || "", contact: TEACHER, maint: () => MAINT, more: (code, sid) => E.sites(code, sid, HOST) });
+  const HOST = (() => { try { return new URL(env.PUBLIC_URL || env.RENDER_EXTERNAL_URL).host; } catch { return "localhost"; } })();
+  const E = require("./exam")({ q, tx, Stop, txt, rnd, sha, mac, normCode, cls, push, ev, esc, boss, limited, miss, spent, spend, who, linkSig, nudge: (code, ids) => F.nudge(code, ids), audit: (...a) => F.audit(...a), baseUrl: req => baseUrl(req), teacherName: () => /demo/i.test(env.TEACHER_NAME || "") ? "" : env.TEACHER_NAME || "" }); // bài thi trực tuyến
 
   // Kiểm tra trước khi chụp. Trả về lý do nếu không được chụp.
   async function gate(t, d, code) {
@@ -255,7 +257,7 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
       let a = cache.get(d.student_id);
       if (!a || a.rid !== d.request_id || Date.now() - a.at > 30000) { const { rq, e } = await stateOf(d); a = { rid: rq.id, at: Date.now(), study: e.allowed.study, capture: e.allowed.capture, focus: e.allowed.focus ? "granted" : e.student.focus || "" }; cache.set(d.student_id, a); }
       if (!a.study) throw new Stop(403, "Chưa đủ đồng ý để ghi nhận trạng thái học", { stop: true });
-      const rm = await F.room(code), ses = rm.ses; if (!ses) return { session: null };
+      const rm = await F.room(code), ses = rm.ses; if (!ses) return { session: null }; await E.warm(code).catch(() => {});
       const c = cls(code); c.on = true; const meet = ["visible", "unfocused", "hidden", "closed", "allowed"].includes(b.meet) ? b.meet : "closed", away = Math.max(0, Math.min(86400, b.away | 0)), sharing = b.sharing === true;
       let s = c.students[d.student_id];
       if (!s || s.ses !== ses.id) { // vào buổi, hoặc máy chủ vừa khởi động lại: kiểm tra phiên bản, nạp lại số liệu đã lưu
@@ -409,7 +411,7 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
   };
   const baseUrl = req => (env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || `http://${req.headers.host}`).replace(/\/$/, "");
 
-  Object.assign(routes, F.routes);
+  Object.assign(routes, F.routes, E.routes);
   const STUDENT = new Set(["remove", "history", "avatar", "images"]), IMAGE = new Set(["image", "image-delete"]);
   const handle = async function (req, res, u) {
     if (!/^\/api\/[sc]\//.test(u.pathname)) return false;

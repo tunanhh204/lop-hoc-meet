@@ -1,0 +1,9 @@
+::Q1:: Thủ đô của Việt Nam là {=Hà Nội ~Huế ~Đà Nẵng ~Cần Thơ}
+
+::Q2:: 2 + 2 bằng bao nhiêu? {#4}
+
+::Q3:: Mặt trời mọc ở hướng đông. {T}
+
+::Q4:: Ai viết Truyện Kiều? {=Nguyễn Du =Nguyen Du}
+
+Nêu cảm nghĩ của em. {}

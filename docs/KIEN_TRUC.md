@@ -71,6 +71,14 @@ stateDiagram-v2
 | `server/auth.js` | Tài khoản và vai trò |
 | `server/dashboard.html`, `focus-ui.js`, `focus-ui.css` | Trang của cô và admin |
 | `server/join.html`, `guide.html`, `removed.html` | Vào lớp, hướng dẫn, trang sau khi gỡ |
+| `server/exam.js`, `exam-grade.js` | Bài thi: lưu đề, nhận bài làm; chấm |
+| `server/files.js` | Phát tệp tĩnh của phần bài thi, có nén |
+| `server/exam-ui.js`, `exam-tool.js`, `exam-ui.css` | Mục Bài thi trong trang của cô |
+| `server/exam-read.js`, `exam-math.js`, `exam-split.js`, `exam-tex.js`, `exam-pdf.js` | Đọc file, đổi công thức sang LaTeX, tách câu và ghép đáp án. Chạy trong trình duyệt của cô, Node dùng lại để thử |
+| `server/exam-old.js`, `exam-quiz.js`, `exam-gdi.js` | Chỉ nạp khi cần: file Office đời cũ; Moodle XML, GIFT; hình WMF, EMF |
+| `server/exam-view.js`, `exam.css` | Hiện câu hỏi: chữ, công thức, bảng, hình. Dùng chung cho cô và học sinh |
+| `server/exam.html`, `exam-photo.html` | Trang làm bài, trang gửi ảnh bằng điện thoại |
+| `server/lib/` | Thư viện mở để sẵn tại chỗ: KaTeX (MIT), pdf.js (Apache 2.0), qrcode-generator (MIT) |
 | `extension/background.js` | Nền: nhận lệnh, gửi nhịp tim, thoát khẩn cấp |
 | `extension/focus.js`, `sites.js` | Tab, cửa sổ, luật chặn website |
 | `extension/update.js` | Phiên bản và cập nhật |
@@ -95,5 +103,11 @@ Chỉ thêm, không sửa, không xoá: `server/migrations/003_meet_focus.sql`. 
 | `uninstall_requests`, `uninstall_tokens` | Cùng tên |
 | `extension_releases`, `extension_update_logs`, `audit_logs` | Cùng tên |
 | | `class_students`: một em học nhiều lớp |
+
+Bài thi (`server/migrations/004_bai_thi.sql`): `exams` (đề, đáp án ở cột riêng), `exam_images`, `exam_attempts` (bài làm, điểm máy, điểm cô chốt), `exam_photos`.
+
+Đề được đọc trong trình duyệt của cô vì máy chủ miễn phí chỉ có 0,1 CPU và 512 MB RAM; file nặng không làm chậm lớp đang học.
+
+Nội dung câu hỏi lưu thành chữ có đánh dấu: `$…$` là công thức LaTeX, `<b> <i> <u> <sub> <sup>`, `[[hinh:<mã>:<rộng>]]`, và bảng `[[bang]] … [[/bang]]`.
 
 Cột thêm vào bảng cũ: `classes.owner_id`, `student_devices.device_id`, `students.keep_hash`, `class_sessions.ends_at, focus, focus_rev, focus_cfg, break_until`.

@@ -50,6 +50,21 @@ Giữ quy ước có sẵn của dự án: đường `/api/s/*` cho extension h�
 
 `meet`: `visible` đang ở Meet, `allowed` ở trang cô cho phép, `hidden` sang tab khác, `unfocused` rời cửa sổ, `closed` đã đóng phòng.
 
+### Làm bài thi
+
+Không cần extension. Mỗi yêu cầu gửi `c`, `k` (chữ ký trong link) và `keep` (khoá khôi phục nằm trong trình duyệt của em sau khi vào lớp).
+
+| Đường | Gửi | Nhận |
+| --- | --- | --- |
+| `POST exam-list` | | Các bài của lớp, điểm nếu cô cho xem |
+| `POST exam-open` | `x` | Thông tin bài, đã làm chưa, kết quả nếu đã nộp |
+| `POST exam-start` | `x` | Đề (không có đáp án), hạn nộp, bài đang làm dở |
+| `POST exam-save` | `x`, `a`, `rev`, `ans`, `away{n,sec}` | `deadline`, `over` khi hết giờ. `rev` cũ hơn bản đã lưu thì bỏ qua |
+| `POST exam-submit` | như trên, `auto?` | Kết quả. Nộp trễ tối đa 2 giờ nếu do mất mạng, có ghi số giây trễ |
+| `POST exam-photo`, `exam-photos`, `exam-photo-remove` | `q`, `img`; `id` | Ảnh bài viết tay của từng câu |
+| `POST exam-qr`, `exam-phone` | `q`; `t`, `img?` | Mã 20 phút để gửi ảnh từ điện thoại vào đúng một câu |
+| `GET exam-img`, `exam-shot` | `i`, `t` (vé của bài làm) | Hình trong đề, ảnh bài làm |
+
 ## Cô giáo (`/api/c/`)
 
 | Đường | Gửi |
@@ -69,6 +84,23 @@ Giữ quy ước có sẵn của dự án: đường `/api/s/*` cho extension h�
 | `GET classes`, `GET class`, `POST class`, `class-remove`, `class-link`, `class-name` | Quản lý lớp, có `owner_id` |
 | `GET list`, `history`, `images`, `image`, `avatar`, `export`; `POST remove`, `image-delete` | Như trước |
 
+### Bài thi
+
+File đề đọc ngay trong trình duyệt của cô, máy chủ chỉ nhận câu hỏi đã tách và hình đã nén.
+
+| Đường | Gửi |
+| --- | --- |
+| `GET exams?class=`, `exam?x=` | Danh sách bài của lớp; một bài kèm đáp án |
+| `POST exam-save` | `x?`, `class`, `title`, `minutes`, `opens_at`, `closes_at`, `settings{sq,so,show,tf,tu}`, `content{parts,ctxs,pages,qs}`, `answers`. Trả `id`, `need[]` là các hình cần tải lên, `regraded` là số bài vừa chấm lại |
+| `POST exam-image` | `x`, `i`, `data` |
+| `POST exam-state` | `x`, `act: open\|close`, `closes_at?` |
+| `POST exam-copy`, `exam-delete` | `x`, `class`; `x` |
+| `GET exam-results?x=`, `exam-paper?a=`, `exam-photo?p=`, `exam-link?x=` | Kết quả cả lớp, bài của một em, ảnh, link |
+| `POST exam-mark` | `a`, `marks{câu: {p, note?}}` |
+| `POST exam-approve` | `x`. Chốt điểm máy gợi ý, trừ bài có ảnh hoặc có ý ngược |
+| `POST exam-accept` | `x`, `q`, `v`. Coi thêm một câu trả lời là đúng và chấm lại cả lớp |
+| `POST exam-redo`, `exam-extra` | `a`; `a`, `minutes` |
+
 `GET /api/t/stream?code=` là SSE trạng thái lớp. `POST /api/t/remind?code=` gửi `ids` hoặc `id: "all"`.
 
 ## Admin
@@ -84,6 +116,6 @@ Giữ quy ước có sẵn của dự án: đường `/api/s/*` cho extension h�
 
 ## Trang công khai
 
-`/join` vào lớp, `/cai-dat` hướng dẫn, `/tai-tien-ich` file ZIP, `/da-go?d=` trang Chrome tự mở sau khi gỡ.
+`/thi` làm bài thi (cô xem thử bằng `/thi?xem=<mã bài>`), `/thi-anh` trang gửi ảnh trên điện thoại. `/join` vào lớp, `/cai-dat` hướng dẫn, `/tai-tien-ich` file ZIP, `/da-go?d=` trang Chrome tự mở sau khi gỡ.
 
 Phần mềm máy tính (`server/phan-mem.js`): `/phan-mem` trang tải, `/tai-phan-mem` file cài cho Windows, `GET /api/phan-mem` trả `{ windows: { version, size, sha256, notes, sig, signer, date } }` hoặc `{ windows: null }` nếu chưa phát hành. Phần mềm trong máy hỏi đường này để biết có bản mới. File cài không khớp với `phan-mem.json` thì máy chủ không phát.

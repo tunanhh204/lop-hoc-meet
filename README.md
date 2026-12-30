@@ -13,6 +13,7 @@ Giúp cô giáo theo dõi và giữ lớp Google Meet tập trung, có sự đ�
 - Nghỉ giải lao, xin rời lớp, nhắc nhở, thoát khẩn cấp.
 - Chụp màn hình khi em rời Meet, chỉ với em đã đồng ý mục này.
 - Quản lý phiên bản extension và quyền gỡ extension.
+- Bài thi trực tuyến: tải file đề (Word, PDF, Excel, LaTeX…), em làm trên web, máy chấm trắc nghiệm và gợi ý điểm tự luận theo đáp án của cô.
 
 ## Chạy nhanh
 
@@ -52,6 +53,7 @@ Mẫu đầy đủ ở [.env.example](.env.example). Thiếu một trong bốn b
 | `TEACHER_NAME`, `TEACHER_CONTACT` | Điền vào điều khoản học sinh đọc |
 | `BREVO_API_KEY`, `MAIL_FROM` | Gửi email quên mật khẩu |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Đăng nhập bằng Google. Redirect URI: `<địa chỉ trang>/api/google/callback` |
+| `EXAM_PHOTO_MB` | Tuỳ chọn. Tổng dung lượng ảnh bài viết tay, mặc định 150 MB |
 
 ## Tài khoản
 

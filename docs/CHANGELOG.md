@@ -1,5 +1,21 @@
 # Thay đổi
 
+## Bài thi trực tuyến (30/12/2026) · chưa deploy
+
+### Mới
+- Mục **Bài thi** trong mỗi lớp. Cô tải file đề lên, phần mềm tách thành từng câu để học sinh làm trên web.
+- **Đọc được:** Word (.docx, .doc), PDF, Excel (.xlsx, .xls, .csv), PowerPoint, LaTeX (.tex, hoặc .zip kèm hình), OpenOffice, RTF, trang web, Markdown, chữ thuần, ảnh chụp đề, Moodle XML, GIFT. Công thức Word, MathType và LaTeX hiện đúng dạng toán. Hình WMF, EMF vẽ lại được.
+- **Bốn loại câu:** chọn một đáp án, đúng sai bốn ý (chấm như Bộ GD hoặc chia đều), trả lời ngắn, tự luận.
+- **Đáp án** lấy từ chỗ đánh dấu trong đề (gạch chân, tô màu, in đậm), từ lời giải ghi dưới câu, từ file đáp án tải riêng, hoặc cô gõ nhanh `1A 2B 3C`. File nhiều mã đề thì chọn mã.
+- **Chấm:** ba loại đầu máy chấm ngay. Tự luận máy so từng ý với đáp án rồi gợi ý điểm, cô là người chốt.
+- **Dịch đề** Việt sang Anh hoặc ngược lại bằng bộ dịch có sẵn trong Chrome, Edge. Công thức giữ nguyên, trả lại được bản cũ.
+- Em đang trong Meet thấy nút **Làm bài** ngay trên thanh Lớp học. Không cần cập nhật extension.
+- Bài tự lưu, mất mạng vẫn làm tiếp, hết giờ tự nộp. Bài viết tay thì chụp bằng điện thoại qua mã QR.
+- Kết quả theo từng em, theo từng câu; chấp nhận thêm câu trả lời và chấm lại cả lớp; xuất Excel.
+
+### Đổi
+- Mở link lớp khi cô đang giao bài: trang hỏi em làm bài hay vào Meet.
+
 ## Phần mềm máy tính 0.2.1 (26/12/2026) · bản thử
 
 - Trang `/phan-mem` để tải file cài cho Windows. Chưa gắn vào trang vào lớp, vì phần mềm chưa nối với lớp học.

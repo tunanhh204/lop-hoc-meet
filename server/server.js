@@ -34,7 +34,7 @@ const esc = s => String(s).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", 
 const html = (res, f) => { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache" }); res.end(fs.readFileSync(path.join(__dirname, f))); };
 const auth = require("./auth")({ KEY, body, send, audit: (u, action, result) => consent.audit(u, action, result),
   onRemove: id => Object.values(classes).forEach(c => c.sse.forEach(r => { if (r.uid === id) r.end(); })) }), teacherAuth = req => auth.who(req).catch(() => null); // gỡ tài khoản: cắt luôn trang đang mở
-const desktop = require("./phan-mem")();
+const desktop = require("./phan-mem")(), files = require("./files");
 const consent = require("./consent")({ teacherAuth, auth, normCode, cls, classes: () => Object.values(classes), push, ev, esc, body, send });
 
 // Quá 25 giây không có tín hiệu: báo mất kết nối ngay, không đợi em khác gửi tin. Hết buổi thì chỉ đổi trạng thái, không ghi nhật ký.
@@ -61,9 +61,10 @@ http.createServer(async (req, res) => {
   if (u.pathname === "/api/maint") return send(res, { on: !!(consent.maint && consent.maint()) });
   if (consent.maint && consent.maint()) {
     if (u.pathname.startsWith("/api/s/")) return send(res, { maintenance: 1, error: "Phần mềm đang được cập nhật, em quay lại sau ít phút nhé." }, 503);
-    if (u.pathname === "/join") { res.writeHead(503, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", "Retry-After": "90", "X-Frame-Options": "DENY" }); return res.end(fs.readFileSync(path.join(__dirname, "maintenance.html"))); }
+    if (u.pathname === "/join" || files.pages.includes(u.pathname)) { res.writeHead(503, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", "Retry-After": "90", "X-Frame-Options": "DENY" }); return res.end(fs.readFileSync(path.join(__dirname, "maintenance.html"))); }
   }
   if (await consent(req, res, u)) return;
+  if (files(req, res, u)) return; // bài thi: /thi, /thi-anh, /exam-*.js, /lib/*
   if (u.pathname === "/") { res.writeHead(302, { Location: "/teacher" }); return res.end(); }
   if (/^\/(focus-)?ui\.(css|js)$/.test(u.pathname)) { res.writeHead(200, { "Content-Type": (u.pathname.endsWith(".js") ? "text/javascript" : "text/css") + "; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(path.join(__dirname, u.pathname))); }
   const font = /^\/fonts\/((?:nunito-latin|nunito-vietnamese|(?:latin|vietnamese)-(?:400|600|700))\.woff2)$/.exec(u.pathname);

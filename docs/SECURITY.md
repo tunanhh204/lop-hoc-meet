@@ -31,6 +31,16 @@
 - Không tin số liệu máy em tự khai: kẹp thời gian, lọc loại sự kiện, giới hạn số lượng.
 - Extension không chứa mật khẩu hay khoá bí mật, không tải mã từ xa.
 
+## Bài thi
+
+- Đáp án, lời giải, thang điểm nằm ở cột riêng trong database. Máy chủ chỉ gửi cho học sinh khi cô chọn cho xem **và** bài đã đóng. Trang làm bài không chứa đáp án dưới bất kỳ dạng nào.
+- Giờ làm tính theo máy chủ. Em chỉnh đồng hồ máy cũng không thêm được giờ.
+- Em chỉ làm được bài của lớp mình, mỗi bài một lần, trừ khi cô cho làm lại.
+- Trang ghi số lần và thời gian em rời trang làm bài, có báo trước cho em. Không chụp màn hình, không ghi phím.
+- Nội dung đề và bài làm hiện bằng chữ thuần, không chạy mã lạ dù file đề có cài sẵn.
+- File đề đọc trong trình duyệt của cô, không gửi cho dịch vụ nào khác. Bộ dịch là của Chrome, Edge, chạy trên máy cô.
+- Mã QR gửi ảnh sống 20 phút và chỉ gửi được vào đúng một câu của đúng một em.
+
 ## Thời hạn lưu
 
 | Dữ liệu | Giữ |
@@ -40,6 +50,8 @@
 | Mã gỡ (dạng băm) | 30 ngày sau khi hết hạn |
 | Nhật ký cập nhật | 90 ngày |
 | Nhật ký thao tác, yêu cầu gỡ đã xử lý | 180 ngày |
+| Đề thi, bài làm, điểm | Tới khi cô xoá bài. Lớp bị xoá hoặc em bị xoá khỏi danh sách thì tự xoá sau 30 ngày |
+| Ảnh bài viết tay | 30 ngày |
 | Bằng chứng đồng ý | Giữ, chỉ ghi thêm, có chuỗi băm chống sửa |
 
 Em rút mục giám sát: xoá ngay ảnh, ảnh đại diện và sự kiện của em.

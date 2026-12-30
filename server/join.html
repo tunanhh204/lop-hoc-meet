@@ -9,6 +9,9 @@ const app=document.getElementById("app"),logo=app.querySelector(".logo").outerHT
 const esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c])),wait=t=>new Promise(r=>setTimeout(r,t));
 const mem={get(x){try{return JSON.parse(localStorage.getItem(x))}catch{return null}},set(x,v){try{v==null?localStorage.removeItem(x):localStorage.setItem(x,JSON.stringify(v))}catch{}}};
 const go=()=>location.replace("https://meet.google.com/"+c);
+// Cô đang mở bài thi thì hỏi em làm bài hay vào Meet. Hỏi quá 2,5 giây không được thì vào Meet luôn, không giữ em lại.
+async function vao(){const keep=mem.get("lh-em");let l=[];if(keep)try{l=await Promise.race([post("exam-list",{c,k,keep}).then(x=>x.exams.filter(e=>e.st==="open"&&e.mine!=="done")),wait(2500).then(()=>[])])}catch{}if(!l.length){go();return false}
+ show(`<h1>Cô đang mở bài thi</h1><div class="scroll">${l.slice(0,5).map(e=>`<a class="btn pri" href="/thi?c=${c}&k=${esc(k)}&b=${esc(e.id)}">${e.mine?"Làm tiếp":"Làm bài"}: ${esc(e.title)}</a>`).join("")}</div><button id="meet">Vào Meet</button><small class="mut">Vào Meet rồi em vẫn mở được bài thi bằng nút Làm bài trên thanh Lớp học.</small>${contact()}`);$("meet").onclick=go;return true}
 const I={ok:'<path d="M20 6 9 17l-5-5"/>',warn:'<path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',up:'<path d="M12 19V6m-6 6 6-6 6 6"/>'},ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 const tag=(cls,n,t)=>`<span class="tag ${cls}">${ic(n)}${esc(t)}</span>`;
 // Nói chuyện với tiện ích trên máy em
@@ -48,7 +51,7 @@ async function start(){
  const need=v.block||(v.status==="UPDATE_AVAILABLE"||old&&v.latest)&&!(lop&&lop.cfg&&lop.cfg.version===false)&&sessionStorage.getItem("lh-sau")!==v.latest;
  if(old&&(!r.ready||need&&!mem.get("lh-em")))return terms(cur,r,need?v:null);
  if(need)return update(v,cur,r);
- r.ready?go():terms(cur,r);
+ r.ready?vao():terms(cur,r);
 }
 // Các bước kéo thả. old: xoá bản 2.x trước; len: đang có sẵn bản 3 nên không phải bật gì.
 const where=B=>`Mở tab mới, dán địa chỉ này vào thanh địa chỉ rồi bấm Enter:<span class="copy"><code>${B.page}</code><button type="button" data-copy="${B.page}">Chép</button></span>`;
@@ -89,7 +92,7 @@ function update(v,cur,r,err){
  const drag=()=>{how.innerHTML=`<p>File đã tải về, em làm tiếp:</p>${steps(B,old,!old)}${other(B)}`;how.hidden=false};
  if(unpacked&&!store){$("now").onclick=()=>{er.textContent="";sessionStorage.setItem("lh-buoc","len:"+cur);drag();take(old?"":steps(B,old,!old));$("now").textContent="Tải lại file"};if((sessionStorage.getItem("lh-buoc")||"").startsWith("len:")){drag();$("now").textContent="Tải lại file"}}
  $("did").onclick=()=>busy($("did"),async t=>{er.textContent="";mem.set("lh-upd",{from:cur,at:Date.now()});if(!old&&unpacked){t("Đang nạp lại tiện ích...");const x=await ask("reload",{},6000);if(x&&x.error&&!x.stale){mem.set("lh-upd",null);er.textContent=x.error;return}await wait(2500)}location.reload();await wait(15000)});
- if($("late"))$("late").onclick=()=>{sessionStorage.setItem("lh-sau",v.latest);r.ready?go():terms(cur,r)};
+ if($("late"))$("late").onclick=()=>{sessionStorage.setItem("lh-sau",v.latest);r.ready?vao():terms(cur,r)};
 }
 
 async function terms(cur,r,then){ // then: bản 2.x tích xong thì sang bước cập nhật
@@ -99,7 +102,7 @@ async function terms(cur,r,then){ // then: bản 2.x tích xong thì sang bướ
  const boxes=[...app.querySelectorAll("input")],ok=$("ok"),err=()=>$("err");boxes.forEach(b=>{b.checked=false;b.onchange=()=>ok.disabled=!boxes.every(x=>x.checked)});
  const own=r.ext?"":[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join(""); // bản 2.x không trả khoá khôi phục về, trang tự tạo và gửi kèm
  const send=async choices=>{err().textContent="";const x=await ask("enroll",{c,k,choices:own?{...choices,keep:own}:choices,contentId:t.contentId,keep:mem.get("lh-em")||undefined},20000);if(x&&x.ok){if(x.keep||own)mem.set("lh-em",x.keep||own);return true}err().textContent=x?x.error:"Tiện ích chưa trả lời. Em tải lại trang nhé."},all=v=>Object.fromEntries(t.choices.map(x=>[x.id,v]));
- const enter=(b,ch)=>busy(b,async()=>{if(await send(ch)){if(then)return update(then,cur,{...r,ready:true});go();await wait(15000)}});ok.onclick=()=>enter(ok,all(true));
+ const enter=(b,ch)=>busy(b,async()=>{if(await send(ch)){if(then)return update(then,cur,{...r,ready:true});if(await vao())return;await wait(15000)}});ok.onclick=()=>enter(ok,all(true));
  $("no").onclick=()=>{ // từ chối riêng từng mục được, không bắt buộc cả gói
   show(`<h1>Em không đồng ý mục nào?</h1><p>Em vẫn vào lớp được khi chỉ từ chối chụp màn hình hoặc chế độ tập trung. Cô sẽ thấy lựa chọn của em.</p><button id="n1">Không chụp màn hình</button><button id="n2">Không tham gia chế độ tập trung</button><button id="n3">Không cả hai mục trên</button><button id="n0" class="dan">Từ chối tất cả, không vào lớp</button><button id="nb">Quay lại</button><p class="err" id="err" role="alert"></p>`);
   $("n1").onclick=()=>enter($("n1"),{...all(true),capture:false});$("n2").onclick=()=>enter($("n2"),{...all(true),focus:false});$("n3").onclick=()=>enter($("n3"),{...all(false),study:true});$("nb").onclick=()=>terms(cur,r,then);

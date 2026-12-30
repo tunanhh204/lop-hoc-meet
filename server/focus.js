@@ -15,7 +15,7 @@ const QUIET = new Set(["MEET_RETURNED", "WINDOW_FOCUS_RESTORED", "WINDOW_FOCUS_L
 const REASONS = ["Đi vệ sinh", "Uống nước", "Mệt", "Việc gia đình", "Máy bị lỗi", "Khác"];
 
 module.exports = x => {
-  const { q, tx, Stop, txt, rnd, sha, mac, normCode, cls, push, ev, esc, label, device, fast, forget, isAdmin, boss, SESSION_HOURS, KEEP_DAYS, record, stateOf, limited, miss, spent, spend, linkSig, teacherName, maint } = x;
+  const { q, tx, Stop, txt, rnd, sha, mac, normCode, cls, push, ev, esc, label, device, fast, forget, isAdmin, boss, SESSION_HOURS, KEEP_DAYS, record, stateOf, limited, miss, spent, spend, linkSig, teacherName, maint, more } = x;
   const DIST = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "tien-ich.json"), "utf8")); } catch { return { version: null }; } })();
   const pin = (dev, code) => mac("ma-go:" + dev + ":" + code);
 
@@ -132,7 +132,7 @@ module.exports = x => {
   }
   function orders(rm, s) {
     const now = Date.now(), w = desired(rm, s, now);
-    return { rev: rm.ses.focus_rev, now, until: endsAt(rm.ses), cfg: rm.cfg, sites: rm.sites.filter(y => !y.student_id || y.student_id === s.id).map(y => ({ l: y.label, p: y.patterns, x: ms(y.expires_at) || null })), asked: s.fc || "", req: s.req ? { kind: s.req.kind, status: "PENDING" } : s.ans || null, ...w };
+    return { rev: rm.ses.focus_rev, now, until: endsAt(rm.ses), cfg: rm.cfg, sites: [...(more ? more(rm.ses.code, s.id) : []), ...rm.sites.filter(y => !y.student_id || y.student_id === s.id).map(y => ({ l: y.label, p: y.patterns, x: ms(y.expires_at) || null }))], asked: s.fc || "", req: s.req ? { kind: s.req.kind, status: "PENDING" } : s.ans || null, ...w };
   }
   async function events(c, s, ses, list) {
     const lo = ms(ses.started_at), now = Date.now(), quiet = muted(c, s);

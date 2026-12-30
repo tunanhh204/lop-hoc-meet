@@ -1,0 +1,51 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,tikz,tkz-tab}
+\usepackage[loigiai]{ex_test}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\pt}[2]{#1=#2}
+\def\vt#1{\overrightarrow{#1}}
+\begin{document}
+\begin{center}\textbf{ĐỀ KIỂM TRA 1 TIẾT}\\ Thời gian: 45 phút\end{center}
+\Opensolutionfile{ans}[ans/ans-1]
+\section{Câu trắc nghiệm nhiều phương án lựa chọn}
+%Câu 1
+\begin{ex}%[2D1H1-2]
+	Hàm số $y=x^3-3x$ đồng biến trên khoảng nào dưới đây? % ghi chú
+	\choice
+	{$(-1;1)$}
+	{\True $(1;+\infty)$}
+	{$(-\infty;1)$}
+	{$\R$}
+	\loigiai{Ta có $y'=3x^2-3$. $y'=0 \Leftrightarrow \hoac{&x=1\\&x=-1}$. Vậy chọn $(1;+\infty)$.}
+\end{ex}
+\begin{ex}
+	\immini{Cho đồ thị như hình vẽ. Nghiệm của hệ $\heva{&x+y=3\\&x-y=1}$ là}{\begin{tikzpicture}\draw[->] (0,0)--(2,0); \draw (0,0) circle (1);\end{tikzpicture}}
+	\choice{\True $\pt{x}{2}$}{$x=1$}{$x=\dfrac{1}{2}$}{$x=\sqrt[3]{5}$}
+\end{ex}
+\section{Câu trắc nghiệm đúng sai}
+\begin{ex}
+	Cho hình hộp $ABCD.A'B'C'D'$.
+	\choiceTF
+	{\True $\vt{AB}+\vt{AD}=\vt{AC}$}
+	{$\vt{AB}=\vt{CD}$}
+	{\True $AA' \parallel BB'$}
+	{$\left|\vt{AB}\right|=0$}
+	\loigiai{\begin{itemchoice}\itemch Đúng.\itemch Sai.\itemch Đúng.\itemch Sai.\end{itemchoice}}
+\end{ex}
+\section{Câu trả lời ngắn}
+\begin{ex}
+	Một vật rơi tự do từ độ cao $\SI{20}{m}$, lấy $g=\SI{10}{m/s^2}$. Tính thời gian rơi (giây).
+	\shortans[oly]{$2$}
+	\loigiai{$t=\sqrt{\dfrac{2h}{g}}=2$.}
+\end{ex}
+\section{Tự luận}
+\begin{bt}
+	Giải phương trình $\log_2 x = 3$.
+	\begin{enumerate}
+		\item Tìm điều kiện.
+		\item Tìm nghiệm.
+	\end{enumerate}
+	\loigiai{Điều kiện $x>0$. (0,5 điểm)\\ $x=2^3=8$. (0,5 điểm)}
+\end{bt}
+\Closesolutionfile{ans}
+\end{document}

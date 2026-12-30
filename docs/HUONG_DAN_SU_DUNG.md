@@ -22,6 +22,25 @@ Em xin nghỉ hoặc xin rời lớp thì yêu cầu hiện ngay đầu khung, c
 ### Hết buổi
 Bấm **Kết thúc buổi**. Máy các em trở lại bình thường, extension vẫn nằm đó cho buổi sau. Cô quên bấm thì buổi tự đóng khi hết thời lượng.
 
+### Giao bài thi
+1. Vào lớp, mở mục **Bài thi**, kéo file đề vào khung. Có file đáp án thì chọn cùng lúc.
+2. Xem lại từng câu. Cột bên phải báo câu nào cần xem lại, câu nào chưa có đáp án; bấm vào đó là tới đúng câu.
+3. Chưa có đáp án thì bấm vào phương án đúng, hoặc **Tải file đáp án**, hoặc **Gõ nhanh** dạng `1A 2B 3C`.
+4. Chỉnh thời gian, điểm, giờ mở và giờ đóng. Bấm **Xem thử** để thấy đúng trang học sinh sẽ làm.
+5. Bấm **Giao bài** rồi gửi link. Em đang trong Meet tự thấy nút **Làm bài** trên thanh Lớp học.
+
+Bật chế độ tập trung trước khi giao bài thì em chỉ mở được Meet và trang bài thi.
+
+| Loại đề | Phần mềm làm gì |
+| --- | --- |
+| Word, Excel, LaTeX, PowerPoint… | Tách từng câu thành chữ và công thức, sửa được |
+| PDF | Cắt mỗi câu thành một hình rõ nét để công thức không sai. Muốn sửa chữ thì bấm **Lấy chữ thay vì hình** |
+| Bản chụp, ảnh | Giữ nguyên trang đề, em điền vào phiếu trả lời bên cạnh. Cô nhập số câu |
+
+**Chấm bài.** Bấm **Kết quả** của bài thi. Trắc nghiệm đã có điểm. Câu tự luận hiện bài làm cạnh từng ý của đáp án, máy ghi ý nào có, ý nào chưa thấy và gợi ý điểm; cô sửa số nếu cần rồi bấm **Chốt**. Vội thì **Chốt điểm máy gợi ý** cho cả lớp, bài có ảnh hoặc có ý ngược với đáp án vẫn để lại cho cô. Máy không đọc được chữ viết tay trong ảnh.
+
+Đáp án tự luận viết mỗi ý một dòng thì máy so đúng hơn.
+
 ### Hai việc dễ nhầm
 - **Tắt tập trung**: em được tự do chuyển tab, buổi học vẫn tiếp tục.
 - **Cho phép gỡ extension**: em được gỡ hẳn extension khỏi máy.
@@ -41,6 +60,16 @@ Em đang dùng bản 2.x thì mở link lớp, tích đồng ý trước, rồi 
 Trên Meet có một thanh nhỏ, bấm vào để: xem còn bao lâu, mở trang cô cho phép, **Xin nghỉ**, **Xin rời lớp**, **Thoát khẩn cấp**.
 
 Cần dừng ngay vì bất cứ lý do gì thì bấm **Thoát khẩn cấp**. Mọi thứ dừng lập tức, cô được báo. Muốn học tiếp thì bấm **Quay lại lớp**.
+
+### Làm bài thi
+
+1. Bấm **Làm bài** trên thanh ở Meet, hoặc mở link cô gửi, bằng đúng trình duyệt em vẫn vào lớp.
+2. Bấm **Bắt đầu làm bài**. Đồng hồ chạy từ lúc này và không dừng khi em tắt trang.
+3. Bài tự lưu. Mất mạng thì cứ làm tiếp, có mạng lại máy tự gửi. Lỡ tắt trang thì mở lại link.
+4. Câu tự luận gõ vào ô, hoặc viết ra giấy rồi bấm **Chụp bằng điện thoại** và quét mã.
+5. Bấm **Nộp bài**. Hết giờ thì máy tự nộp.
+
+Trang ghi lại số lần em rời khỏi trang làm bài, cô thấy được.
 
 ## Admin
 

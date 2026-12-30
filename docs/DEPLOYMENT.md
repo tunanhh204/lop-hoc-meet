@@ -15,6 +15,8 @@
 
 Không cần thêm biến môi trường nào.
 
+Phần bài thi thêm bốn bảng mới (`server/migrations/004_bai_thi.sql`), không đụng bảng cũ, không cần cập nhật extension. Biến tuỳ chọn `EXAM_PHOTO_MB` (mặc định 150) là tổng dung lượng ảnh bài viết tay được giữ; Neon miễn phí có khoảng 500 MB cho cả database.
+
 ## Ngay sau khi lên 3.0
 
 - Điều khoản học sinh đã đổi (thêm mục chế độ tập trung) nên **mỗi em phải mở lại link lớp và tích lại một lần**. Cô gửi lại link vào nhóm.
@@ -35,7 +37,7 @@ Deploy xong là trang `/phan-mem` phát bản mới và các máy đã cài tự
 
 1. Render → **Events** → chọn lần deploy trước → **Rollback**. Bản 2.4 chạy được trên database đã nâng cấp, không cần gỡ gì.
 2. Em đã tích điều khoản mới sẽ phải tích lại theo điều khoản cũ.
-3. Chỉ khi muốn xoá hẳn dữ liệu của phần mới: sao lưu, rồi chạy tay `server/migrations/003_meet_focus.down.sql`.
+3. Chỉ khi muốn xoá hẳn dữ liệu của phần mới: sao lưu, rồi chạy tay `server/migrations/003_meet_focus.down.sql`. Riêng phần bài thi thì chạy `004_bai_thi.down.sql`: xoá hết đề, bài làm và điểm.
 
 ## Giới hạn của gói Render miễn phí
 
