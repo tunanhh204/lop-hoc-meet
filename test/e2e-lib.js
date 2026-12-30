@@ -1,7 +1,7 @@
 // Khung thử trên Chrome thật với tiện ích NGUYÊN BẢN. Mọi tên miền được trỏ về một máy chủ TLS tại chỗ:
 //   lop-hoc-meet.onrender.com -> máy chủ thật của dự án · meet.google.com -> trang Meet GIẢ (mock) · tên khác -> trang trống ghi tên miền.
 const fs = require("fs"), path = require("path"), os = require("os"), http = require("http"), https = require("https"), { execSync, spawn } = require("child_process"), lib = require("./lib"), root = path.join(__dirname, "..");
-const { chromium } = require(process.env.PLAYWRIGHT || "/opt/npm-tools/node_modules/playwright"), CHROME = process.env.CHROME || "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", SITE = "https://lop-hoc-meet.onrender.com";
+const { chromium } = require("./trinh-duyet"), CHROME = require("./trinh-duyet").CHROME, SITE = "https://lop-hoc-meet.onrender.com";
 const MEET = code => `<!doctype html><html lang="vi"><title>Meet - ${code}</title><body style="font:16px sans-serif;margin:0;background:#202124;color:#fff;height:100vh"><div style="padding:90px 30px"><h1>Phòng ${code}</h1><div><button data-is-muted="true" aria-label="Bật micrô">mic</button><div><span>${global.TEN || "Nguyễn Bình An"}</span></div></div><button id="join" onclick="this.remove()">Tham gia ngay</button><p><a id="form" target="_blank" href="https://docs.google.com/forms/d/x/viewform">Bài kiểm tra</a> <a id="yt" target="_blank" href="https://www.youtube.com/watch?v=1">Video</a></p></div></body></html>`;
 // Tên màn hình trong hộp chọn đổi theo ngôn ngữ giao diện. Chạy với LANGUAGE=vi để thử giao diện tiếng Việt như máy học sinh.
 // Cờ tự chọn chỉ nhận chữ không dấu và chỉ cần khớp một đoạn tên: "n m" nằm trong "Toàn màn hình".

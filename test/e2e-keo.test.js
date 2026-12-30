@@ -1,6 +1,6 @@
 // Cài và nâng bản bằng KÉO THẢ thật: trình duyệt được mở như người dùng tự mở (Playwright biến cú thả thành lượt tải về nên không dùng được),
 // chuột thật kéo đúng file vừa tải thả vào trang tiện ích. Đổi trình duyệt để thử: CHROME=/đường/dẫn/tới/brave
-const { test, before, after } = require("node:test"), assert = require("node:assert"), fs = require("fs"), path = require("path"), os = require("os"), { spawn, execSync, execFileSync } = require("child_process"), eq = assert.equal, E2E = require("./e2e-lib"), root = path.join(__dirname, ".."), CHROME = process.env.CHROME || "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome";
+const { test, before, after } = require("node:test"), assert = require("node:assert"), fs = require("fs"), path = require("path"), os = require("os"), { spawn, execSync, execFileSync } = require("child_process"), eq = assert.equal, E2E = require("./e2e-lib"), root = path.join(__dirname, ".."), CHROME = require("./trinh-duyet").CHROME;
 const NOW = JSON.parse(fs.readFileSync(path.join(root, "extension/manifest.json"))).version, pack = require("../scripts/dong-goi"), SCREEN = require("./e2e-lib").SCREEN, ID = pack().info.id, tmp = fs.mkdtempSync(path.join(os.tmpdir(), "keo-")); let T, L, t, C; const sleep = ms => new Promise(r => setTimeout(r, ms)), one = async (s, a) => (await L.db.query(s, a)).rows[0], num = async s => +(await one(s)).n;
 
 // ---- Trình duyệt mở như bình thường, hỏi qua cổng gỡ lỗi ----

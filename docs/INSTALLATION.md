@@ -27,13 +27,13 @@ Database tự tạo bảng khi máy chủ khởi động. Chạy lại nhiều l
 | --- | --- |
 | `npm start` | Chạy máy chủ |
 | `npm run build` | Đóng gói `extension/` thành `server/tien-ich.zip`. **Chạy mỗi khi sửa extension** |
-| `npm test` | Thử hàm lõi, đọc file đề, tài khoản, đồng ý, bài thi, API (cần `TEST_DATABASE_URL` trỏ vào database trống) |
+| `npm test` | Thử hàm lõi, đọc file đề, tài khoản, đồng ý, bài thi, API (cần `TEST_DATABASE_URL`) |
 | `npm run test:upgrade` | Diễn tập nâng từ 2.4 lên 3.0 rồi lùi lại, trên cùng một database |
-| `npm run test:ui` | Thử trang của cô, trang vào lớp khi giả dạng từng trình duyệt, và bài thi từ tải đề tới chấm |
+| `npm run test:ui` | Thử trang của cô, trang vào lớp khi giả dạng từng trình duyệt, và bài thi từ tải đề tới chấm. Cần Chrome và `npm i --no-save playwright-core` |
 | `npm run test:e2e` | Thử extension trên Chrome thật (Linux), gồm cả kéo thả bằng chuột. Đặt `CHROME=` để thử trình duyệt khác cùng nhân |
 | `npm run test:load` | Thử tải tại chỗ |
 
-**Không bao giờ** trỏ `TEST_DATABASE_URL` vào database đang dùng thật: bài thử xoá và sửa dữ liệu.
+`TEST_DATABASE_URL` là địa chỉ một máy chủ PostgreSQL chỉ để thử, tài khoản phải tạo được database. Mỗi file thử tự tạo một database tên `thu_*` rồi xoá. **Không bao giờ** trỏ vào máy chủ đang dùng thật.
 
 ## 4. Phân quyền
 

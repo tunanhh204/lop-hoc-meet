@@ -1,6 +1,6 @@
 // Trang vào lớp và trang hướng dẫn trên từng trình duyệt. Trình duyệt được GIẢ DẠNG bằng user agent (máy thử chỉ có nhân Chromium):
 // bài này kiểm trang chỉ đúng cách cài cho từng trình duyệt, KHÔNG chứng minh tiện ích chạy được trên trình duyệt đó. Chạy: npm run test:ui
-const { test, before, after } = require("node:test"), assert = require("node:assert"), fs = require("fs"), path = require("path"), lib = require("./lib"), eq = assert.equal, A = "aaa-bbbb-ccc", { chromium } = require(process.env.PLAYWRIGHT || "/opt/npm-tools/node_modules/playwright");
+const { test, before, after } = require("node:test"), assert = require("node:assert"), fs = require("fs"), path = require("path"), lib = require("./lib"), eq = assert.equal, A = "aaa-bbbb-ccc", { chromium } = require("./trinh-duyet");
 const WIN = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) ", MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ", CR = "Chrome/140.0.0.0 Safari/537.36", UA = {
   chrome: WIN + CR, coccoc: WIN + "coc_coc_browser/136.0.180 " + CR, edge: WIN + CR + " Edg/140.0.0.0", opera: WIN + CR + " OPR/124.0.0.0", cu: WIN + "Chrome/109.0.0.0 Safari/537.36", edgecu: WIN + "Chrome/109.0.0.0 Safari/537.36 Edg/109.0.0.0",
   firefox: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0", firefoxMac: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:140.0) Gecko/20100101 Firefox/140.0", safari: MAC + "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
@@ -11,7 +11,7 @@ async function open(ua, url = link, more) {
   const x = await b.newContext({ userAgent: ua, viewport: { width: 1100, height: 900 }, locale: "vi-VN", acceptDownloads: true, permissions: ["clipboard-read", "clipboard-write"] }); if (more) await x.addInitScript(more);
   const p = await x.newPage(); p.on("pageerror", e => errs.push(ua.slice(-30) + ": " + e.message)); await p.goto(url); return p;
 }
-before(async () => { L = await lib(); t = await L.account(L.ADMIN); await t.c("class", { name: "Toán 6A", meet_code: A }); await t.c("session", { code: A, action: "start" }); link = (await t.c("class-link", { code: A })).d.url.replace(/^https?:\/\/[^/]+/, L.base); b = await chromium.launch({ executablePath: process.env.CHROME || "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", args: ["--no-sandbox"] }); });
+before(async () => { L = await lib(); t = await L.account(L.ADMIN); await t.c("class", { name: "Toán 6A", meet_code: A }); await t.c("session", { code: A, action: "start" }); link = (await t.c("class-link", { code: A })).d.url.replace(/^https?:\/\/[^/]+/, L.base); b = await chromium.launch({ executablePath: require("./trinh-duyet").CHROME, args: ["--no-sandbox"] }); });
 after(async () => { await b.close(); await L.end(); });
 
 for (const [k, name, page, fake] of [["chrome", "Chrome", "chrome://extensions"], ["coccoc", "Cốc Cốc", "chrome://extensions"], ["chrome", "Cốc Cốc", "chrome://extensions", () => Object.defineProperty(Navigator.prototype, "userAgentData", { get: () => ({ brands: [{ brand: "Chromium" }, { brand: "CocCoc" }] }) })], ["chrome", "Brave", "chrome://extensions", () => { navigator.brave = { isBrave: async () => true }; }], ["edge", "Microsoft Edge", "edge://extensions"], ["opera", "Opera", "chrome://extensions"]])

@@ -209,7 +209,7 @@ Một lần script chụp ảnh trang của cô đứng chờ quá giờ. Chạy
 ## Chạy lại
 
 ```bash
-export TEST_DATABASE_URL=postgres://...   # database TRỐNG, chỉ để thử
+export TEST_DATABASE_URL=postgres://...   # máy chủ PostgreSQL chỉ để thử, mỗi file thử tự tạo database thu_* rồi xoá
 npm test && npm run test:upgrade && npm run test:ui
 TEST_PG=postgres://... npm run test:e2e    # Linux. Thêm LANGUAGE=vi để thử giao diện tiếng Việt như máy học sinh
 TEST_PG=postgres://... CHROME=/opt/brave/brave npm run test:e2e    # trình duyệt khác cùng nhân

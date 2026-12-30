@@ -4,7 +4,7 @@ Trả lời bằng tiếng Việt, câu ngắn, ít từ chuyên môn. Chữ tro
 
 ## Dự án là gì
 
-Máy chủ Node.js không framework (`server/`, thư viện duy nhất là `pg`), PostgreSQL, realtime bằng SSE, trang của cô là HTML thuần. Extension Chrome MV3 cho học sinh ở `extension/`, phát bằng file ZIP trên trang web, không lên cửa hàng. Đọc trước: `docs/KIEN_TRUC.md`, `docs/HUONG_DAN_SU_DUNG.md`, `docs/CHANGELOG.md`.
+Máy chủ Node.js không framework (`server/`, thư viện duy nhất là `pg`), PostgreSQL, realtime bằng SSE, trang của cô là HTML thuần. Extension Chrome MV3 cho học sinh ở `extension/`, phát bằng file ZIP trên trang web, không lên cửa hàng. **Đọc trước: `docs/TIEN_DO.md` (đang ở đâu, còn gì, nhánh nào).** Cần hiểu sâu thì đọc `docs/KIEN_TRUC.md`, `docs/HUONG_DAN_SU_DUNG.md`, `docs/CHANGELOG.md`.
 
 Phong cách code có sẵn: file phẳng một cấp, dòng dài, chú thích tiếng Việt ngắn nói lý do. Giữ như vậy.
 
@@ -24,15 +24,25 @@ Phong cách code có sẵn: file phẳng một cấp, dòng dài, chú thích ti
 ## Lệnh
 
 ```bash
-npm install
-export TEST_DATABASE_URL=postgres://...    # database TRỐNG, chỉ để thử, mỗi file thử một database mới
+npm install && npm i --no-save playwright-core
 npm run test:unit                          # không cần database
-npm test && npm run test:upgrade && npm run test:ui
-TEST_PG=postgres://... npm run test:e2e    # chỉ chạy trên Linux có Xvfb, openbox, xdotool
+npm test && npm run test:upgrade && npm run test:ui    # cần TEST_DATABASE_URL
+TEST_PG=postgres://... npm run test:e2e    # chỉ chạy trên Linux có Xvfb, openbox, xdotool, imagemagick
 npm run build                              # sau khi sửa extension/
 ```
 
-Đặt `CHROME=` và `PLAYWRIGHT=` để chỉ chỗ Chromium và Playwright. Không bao giờ trỏ vào database thật.
+Tạo database để thử trên Claude Code web, làm trong cùng một lần chạy lệnh với các bài thử:
+
+```bash
+service postgresql start; MK=$(openssl rand -hex 8); su postgres -c "psql -qc \"ALTER USER postgres PASSWORD '$MK'\""
+export TEST_DATABASE_URL=postgres://postgres:$MK@127.0.0.1:5432/postgres
+```
+
+- Mỗi file thử tự tạo một database tên `thu_*` rồi xoá. Không bao giờ trỏ vào máy chủ database thật.
+- Chrome và Playwright được tự tìm. Để ở chỗ khác thì đặt `CHROME=` và `PLAYWRIGHT=`.
+- Chạy lần lượt, đừng chạy hai bộ cùng lúc: máy chậm thì vài bài trượt vì hết giờ chờ.
+- `test:upgrade` cần lịch sử git đầy đủ (lấy bản cũ từ commit `ceebe3d`). Thiếu thì chạy `git fetch --unshallow`.
+- Claude Code web không vào được Render và không thấy trang thật. Deploy là việc của chủ dự án, các bước ở `docs/DEPLOYMENT.md`.
 
 ## Dễ sai
 

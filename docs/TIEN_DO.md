@@ -1,10 +1,61 @@
-# Tiến độ và nghiệm thu
+# Tiến độ
 
-Cập nhật 25/12/2026. Mã nguồn ở nhánh `meet-focus`. **Chưa deploy.**
+Cập nhật 30/12/2026. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) trước (quy tắc đã chốt), rồi đọc trang này.
+
+## Đang ở đâu
+
+| Nhánh | Là gì |
+| --- | --- |
+| `main` | Bản đang chạy trên Render: 3.0.0 và trang tải phần mềm máy tính 0.2.1 |
+| `bai-thi` | `main` cộng thêm **bài thi trực tuyến**. Làm xong, đã thử, **chưa deploy**. Làm tiếp từ nhánh này |
+
+## Bài thi trực tuyến
+
+**Yêu cầu:** cô tải file đề lên (Word, Excel, LaTeX và càng nhiều loại càng tốt), phần mềm đọc được, học sinh làm bài ngay trên web. Máy chấm trắc nghiệm và tự luận theo đáp án cô tải lên. "Dịch file đề" hiểu theo cả hai nghĩa, đã làm cả hai: đổi mã LaTeX thành đề hiện được, và dịch Việt - Anh.
+
+| Phần | Ở đâu |
+| --- | --- |
+| Đọc file: Word mới và cũ, PDF, Excel, PowerPoint, LaTeX, OpenOffice, RTF, web, Markdown, ảnh, Moodle XML, GIFT; công thức Word và MathType; hình WMF, EMF | `server/exam-read.js`, `exam-math.js`, `exam-tex.js`, `exam-pdf.js`, `exam-old.js`, `exam-quiz.js`, `exam-gdi.js` |
+| Tách câu, nhận đáp án đánh dấu, đọc file đáp án, đáp án gõ tay | `server/exam-split.js` |
+| Máy chủ: lưu đề, nhận bài, giờ làm, ảnh, chấm lại | `server/exam.js`, `exam-grade.js`, `migrations/004_bai_thi.sql` (chỉ thêm bảng) |
+| Trang của cô: tải đề, soát, giao, chấm, kết quả, Excel, dịch | `server/exam-ui.js`, `exam-tool.js`, mục "Bài thi" trong `dashboard.html` |
+| Trang học sinh, trang gửi ảnh bằng điện thoại | `server/exam.html`, `exam-photo.html` |
+| Nối với lớp: nút Làm bài trên thanh ở Meet, trang vào lớp hỏi làm bài hay vào Meet | `server/focus.js`, `join.html`. Extension 3.0 không phải cập nhật |
+
+**Cách làm đã chọn, đừng đổi khi chưa hỏi:**
+- File đề đọc trong trình duyệt của cô, vì máy chủ miễn phí quá yếu.
+- Câu tự luận máy chỉ **gợi ý** điểm, cô bấm Chốt.
+- PDF có công thức thì cắt mỗi câu thành hình để không sai. Bản chụp thì giữ nguyên trang và làm phiếu trả lời.
+
+### Còn lại, theo thứ tự
+
+1. Chạy lại các bài thử trên máy mới. Lệnh ở [CLAUDE.md](../CLAUDE.md), mục Lệnh.
+2. Chủ dự án thử với một đề thật của cô giáo: tải đề, soát, giao bài, làm thử, chấm. Sửa những chỗ đọc chưa đúng.
+3. Hỏi chủ dự án có deploy không. Có chữ "deploy" thì mới gộp `bai-thi` vào `main`. Sau đó chủ dự án vào Render bấm **Manual Deploy** → **Deploy latest commit** ([DEPLOYMENT](DEPLOYMENT.md)).
+4. Deploy xong: mở mục Bài thi và trang `/thi`, xem lại số lớp và số học sinh vẫn như trước.
+
+### Chưa kiểm được
+
+- Bộ dịch thật của Chrome và Edge: mới thử bằng bản giả. Cần bấm thử trên Chrome từ bản 138 hoặc Edge từ bản 148.
+- Phòng Google Meet thật, camera điện thoại thật, Windows thật, Cốc Cốc.
+
+### Chưa làm được
+
+- Đọc chữ viết tay trong ảnh. Hình vẽ bằng TikZ trong LaTeX: trang báo đúng câu để cô dán hình vào.
+- Chấm tự luận bằng AI: chưa làm, vì cần khoá API riêng và phải gửi bài của học sinh ra ngoài.
+
+## Chờ chủ dự án
+
+- Thử bản 3.0 trên một máy với phòng Meet thật, theo [các bước này](HUONG_DAN_SU_DUNG.md#thử-trước-với-một-máy).
+- Gửi lại link lớp để mỗi em tích lại một lần. Khi cả lớp đã lên 3.0 thì công bố bản tối thiểu 3.0.0.
+- Chạy thử phần mềm Windows 0.2.1 trên máy thật và gửi lại kết quả. Có kết quả rồi mới nối phần mềm với lớp học.
+- Có máy Mac thật thì mới làm được bản cài cho Mac.
+
+## Bản 3.0 (deploy 26/12/2026)
 
 `[x]` đã làm và đã thử · `[~]` làm một phần · `[ ]` chưa làm
 
-## Theo giai đoạn
+### Theo giai đoạn
 
 - [x] **1. Phân tích**: đọc toàn bộ mã nguồn, database, API, realtime, tài liệu Chrome chính thức
 - [x] **2. Thiết kế**: [KIEN_TRUC.md](KIEN_TRUC.md), [API_DOCUMENTATION.md](API_DOCUMENTATION.md), [REALTIME_EVENTS.md](REALTIME_EVENTS.md)
@@ -17,7 +68,7 @@ Cập nhật 25/12/2026. Mã nguồn ở nhánh `meet-focus`. **Chưa deploy.**
 - [~] **9. Kiểm thử**: 153 bài tự động đều đạt, thử tải tới 300 em. Chưa thử trong cuộc gọi Meet thật, chưa thử trên Windows, macOS, Cốc Cốc, Edge và Opera
 - [x] **10. Đóng gói**: ZIP extension, tài liệu, checklist này
 
-## Khác với yêu cầu, và lý do
+### Khác với yêu cầu, và lý do
 
 | Yêu cầu | Đã làm | Vì sao |
 | --- | --- | --- |
@@ -28,7 +79,7 @@ Cập nhật 25/12/2026. Mã nguồn ở nhánh `meet-focus`. **Chưa deploy.**
 | Bảng `installation_policies` riêng | Gộp vào `extension_devices`; thêm bảng `class_students` | Mỗi máy chỉ có một tình trạng cài đặt. Một em cần thuộc được nhiều lớp |
 | WebSocket | SSE và HTTP | Đang chạy tốt, yêu cầu cho phép giữ |
 
-## Nghiệm thu (Phần 28)
+### Nghiệm thu (Phần 28)
 
 Dấu ⚠ là đã đạt trên trang Meet giả lập, bạn cần xem lại trên Meet thật.
 
@@ -63,7 +114,7 @@ Dấu ⚠ là đã đạt trên trang Meet giả lập, bạn cần xem lại tr
 - [x] Quy tắc hết hạn được gỡ sạch
 - [x] Xử lý mất mạng an toàn
 - [x] API được phân quyền
-- [x] Dữ liệu cũ được bảo toàn: đã diễn tập trên database thử, database thật chỉ nâng khi bạn cho deploy
+- [x] Dữ liệu cũ được bảo toàn: đã diễn tập trên database thử, database thật đã nâng khi deploy ngày 26/12/2026
 - [x] Extension được đóng gói
 - [x] Có tài liệu cài đặt
 - [x] Có tài liệu cập nhật phiên bản
@@ -71,11 +122,3 @@ Dấu ⚠ là đã đạt trên trang Meet giả lập, bạn cần xem lại tr
 - [x] Cài không cần giải nén (yêu cầu thêm)
 - [x] Có báo cáo kiểm thử
 - [x] Build thành công
-
-## Việc còn lại, cần bạn
-
-1. Thử trên một máy với phòng Meet thật, theo [các bước này](HUONG_DAN_SU_DUNG.md#thử-trước-với-một-máy). Cần deploy trước.
-2. Cho phép deploy. Nên chọn lúc không có lớp.
-3. Gửi lại link lớp. Mỗi em tích lại một lần, rồi làm theo trang: xoá thẻ 2.4, thả file mới.
-4. Khi cả lớp đã lên 3.0: công bố bản tối thiểu 3.0.0.
-5. Tạo lại Google Client Secret đã bị lộ trước đây.
