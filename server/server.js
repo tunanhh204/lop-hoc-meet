@@ -15,7 +15,7 @@ function classify(c, s) {
 }
 function pub(c) {
   const now = Date.now();
-  return { allow: c.allow, block: c.block, events: c.events.slice(0, 80), room: consent.roomView(c),
+  return { allow: c.allow, block: c.block, events: c.events.slice(0, 80), room: consent.roomView(c), thi: consent.examView(c.code),
     students: Object.values(c.students).map(s => ({ id: s.id, name: s.name, title: s.title, host: s.host, windows: s.windows, meetOpen: s.meetOpen,
       ...consent.view(c, s), st: now - s.seen > LOST && !["exit", "left", "update"].includes(s.st) ? "idle" : s.st, at: s.at || 0, ava: s.ava || "", viol: s.viol, mode: s.mode || "ext", frameAt: 0, shots: s.shots || 0, noCapture: !!s.noCapture, note: s.note || "" })) };
 }

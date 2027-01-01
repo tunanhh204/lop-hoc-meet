@@ -36,7 +36,10 @@
 - Đáp án, lời giải, thang điểm nằm ở cột riêng trong database. Máy chủ chỉ gửi cho học sinh khi cô chọn cho xem **và** bài đã đóng. Trang làm bài không chứa đáp án dưới bất kỳ dạng nào.
 - Giờ làm tính theo máy chủ. Em chỉnh đồng hồ máy cũng không thêm được giờ.
 - Em chỉ làm được bài của lớp mình, mỗi bài một lần, trừ khi cô cho làm lại.
-- Trang ghi số lần và thời gian em rời trang làm bài, có báo trước cho em. Không chụp màn hình, không ghi phím.
+- Trang ghi từng lần em rời trang làm bài, câu đang xem, loại máy và lần đổi máy. Em được báo trước khi bấm Bắt đầu, và trong lúc làm luôn thấy dòng **Cô theo dõi**. Không chụp màn hình, không ghi phím.
+- Máy nối thêm có khoá riêng, máy chủ chỉ lưu mã băm. Khoá này chỉ dùng cho bài thi, không vào lớp và không điều khiển extension được. Cô xoá em khỏi lớp thì khoá hết tác dụng. Không dùng 200 ngày thì tự xoá.
+- Mã nối máy: 6 số, sống 10 phút, dùng một lần. Gõ sai 30 lần từ một mạng hoặc 80 lần trong một lớp thì phải đợi 10 phút.
+- Link bài thi không mở được trang vào lớp. Người lạ có link thì chỉ xin được, cô không chọn tên thì không vào được. Link lớp thì khác: ai có link lớp vẫn tự vào lớp được, vì đã chốt là không cần cô duyệt.
 - Nội dung đề và bài làm hiện bằng chữ thuần, không chạy mã lạ dù file đề có cài sẵn.
 - File đề đọc trong trình duyệt của cô, không gửi cho dịch vụ nào khác. Bộ dịch là của Chrome, Edge, chạy trên máy cô.
 - Mã QR gửi ảnh sống 20 phút và chỉ gửi được vào đúng một câu của đúng một em.
@@ -52,6 +55,7 @@
 | Nhật ký thao tác, yêu cầu gỡ đã xử lý | 180 ngày |
 | Đề thi, bài làm, điểm | Tới khi cô xoá bài. Lớp bị xoá hoặc em bị xoá khỏi danh sách thì tự xoá sau 30 ngày |
 | Ảnh bài viết tay | 30 ngày |
+| Máy nối thêm để làm bài | 200 ngày kể từ lần dùng cuối |
 | Bằng chứng đồng ý | Giữ, chỉ ghi thêm, có chuỗi băm chống sửa |
 
 Em rút mục giám sát: xoá ngay ảnh, ảnh đại diện và sự kiện của em.

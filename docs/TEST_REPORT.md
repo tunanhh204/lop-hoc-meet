@@ -2,6 +2,28 @@
 
 Ngày 25/12/2026. Môi trường: Linux, Chrome for Testing 159, Brave 1.102.72 (nhân Chromium 160), Node 22, PostgreSQL 16.
 
+## Làm bài thi trên mọi máy (01/01/2027)
+
+| Bộ thử | Kết quả |
+| --- | --- |
+| Hàm lõi, đọc đề, chấm, quét ảnh (`test:unit`) | 66/66 |
+| Bài thi, API (`exam`), thêm bài "gói tin cắt đôi chữ có dấu" | 16/16 |
+| Nối máy, xin cô, một máy một lúc, theo dõi, nhật ký (`exam-live`), **mới** | 14/14 |
+| Bài thi trên trình duyệt (`exam-ui`), thêm 4 bài | 18/18 |
+| Tài khoản, đồng ý, tập trung, nâng cấp | 75/75 |
+| Trang của cô, trang vào lớp (`ui`, `browser`) | 27/27 |
+| Extension thật trong Meet giả lập (`e2e`, `e2e-thi`) | 27/27 |
+
+Làm thêm bằng tay:
+- **Diễn tập deploy**: bản đang chạy có em làm dở, lên bản mới, quay lại bản cũ, lên lại, trên cùng một database. Bài dở không mất, trang cũ đang mở vẫn lưu được, link cũ vẫn mở được bài.
+- **Bộ máy Safari** (WebKitGTK, khai là iPhone): xin vào, làm bài, rời trang, tắt trang rồi mở lại, gửi ảnh bài viết tay, nộp, gõ 6 số. Đạt.
+- **Mất mạng rồi đổi máy**: bài sửa sau cùng thắng; bản nháp chưa ai sửa đè thì còn nguyên.
+- **60 em làm cùng lúc**, hai trang của cô đang mở: 20 giây tốn 0,6 giây CPU, trả lời giữa 4 ms, chậm nhất 16 ms.
+
+Chưa thử trên điện thoại thật. Chỗ cần xem nhất: điện thoại sang app khác thì cô có thấy **Đang rời trang** ngay không, và mở link từ trong Zalo.
+
+**Chữ vỡ "��".** Chủ dự án tải đề LaTeX, chữ "Vườn" thành "V��ờn". Cắt gói tin đúng giữa chữ "ư" thì máy chủ cũ ra y hệt; bản sửa ra đúng. Đã rà cả 3 đề trên trang thật: chỉ một đề bị, một chữ.
+
 ## Bài thi trực tuyến (30/12/2026)
 
 Chạy lại ngày 30/12/2026 (Linux, Node 22, PostgreSQL 16, Chromium thật):

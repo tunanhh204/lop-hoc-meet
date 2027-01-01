@@ -43,6 +43,27 @@ Bật chế độ tập trung trước khi giao bài thì em chỉ mở được
 
 Đáp án tự luận viết mỗi ý một dòng thì máy so đúng hơn.
 
+### Theo dõi lúc các em làm bài
+Mở **Bài thi**, bấm **Kết quả** của bài đang mở. Bảng tự đổi, không cần tải lại:
+- **Đang làm, 5/20 câu**: em đang ở trang làm bài, kèm câu em đang xem và máy em đang dùng.
+- **Đang rời trang 0:35**: em đã sang app, tab hoặc cửa sổ khác. Dòng đỏ phía trên ghi tên các em đang rời trang.
+- **Mất kết nối**: máy em mất mạng hoặc tắt nguồn.
+
+Bấm vào ô **Rời trang**, hoặc dấu **⋯** rồi **Nhật ký làm bài**, để xem từng lần: lúc nào, bao lâu, đang ở câu mấy, có đổi máy không. Nhật ký còn lại sau khi em nộp bài.
+
+Điện thoại không cho trang web chụp màn hình, nên khi em thi bằng điện thoại thì cô chỉ biết em có ở trang làm bài hay không. Máy cũng không biết em có dùng thêm một máy thứ hai để tra bài.
+
+### Em làm bài trên điện thoại hoặc máy khác
+Em nào đã có trong danh sách lớp thì làm bài được trên máy nào cũng được. Máy mới phải nối một lần:
+- Em tự nối bằng mã lấy từ máy vẫn dùng vào lớp. Cô không phải làm gì.
+- Không có máy đó thì em bấm **Xin cô cho vào**. Máy em hiện một số, em nhắn cô số đó. Trang của cô hiện dòng vàng "Số 47 xin vào làm bài"; cô chọn tên em rồi bấm **Cho vào**. Không rõ là ai thì bấm **Từ chối**.
+
+Chọn nhầm tên thì vào **Kết quả**, dấu **⋯** của em đó, **Gỡ máy nối thêm**.
+
+Mỗi lúc chỉ một máy làm bài. Em mở ở máy khác thì máy trước dừng lại, và cô thấy em đổi máy mấy lần.
+
+Link bài thi không mở được trang vào lớp, nên người ngoài có link thì vẫn phải xin cô. Link đã gửi trước ngày 01/01/2027 vẫn là loại cũ, muốn chắc thì bấm **Sao chép link** rồi gửi lại.
+
 Em gõ công thức kiểu nào cũng được: `-5/2`, `−2,5`, `căn 3`, `x thuộc N*`, `x <= 6`. Dưới mỗi ý, máy ghi thêm:
 - **Chưa thấy**: kết quả hoặc điều kiện em chưa có, đã trừ điểm.
 - **Em không ghi bước**: kết quả đúng nhưng thiếu bước giữa, máy không trừ. Cô muốn trừ thì sửa số điểm.
@@ -69,13 +90,19 @@ Cần dừng ngay vì bất cứ lý do gì thì bấm **Thoát khẩn cấp**. 
 
 ### Làm bài thi
 
-1. Bấm **Làm bài** trên thanh ở Meet, hoặc mở link cô gửi, bằng đúng trình duyệt em vẫn vào lớp.
+1. Bấm **Làm bài** trên thanh ở Meet, hoặc mở link cô gửi. Máy tính, điện thoại, máy tính bảng đều được.
 2. Bấm **Bắt đầu làm bài**. Đồng hồ chạy từ lúc này và không dừng khi em tắt trang.
 3. Bài tự lưu. Mất mạng thì cứ làm tiếp, có mạng lại máy tự gửi. Lỡ tắt trang thì mở lại link.
-4. Câu tự luận gõ vào ô, hoặc viết ra giấy rồi bấm **Chụp bằng điện thoại** và quét mã.
+4. Câu tự luận gõ vào ô, hoặc viết ra giấy. Trên máy tính thì bấm **Chụp bằng điện thoại** và quét mã; trên điện thoại thì bấm **Chụp ảnh bài làm**.
 5. Bấm **Nộp bài**. Hết giờ thì máy tự nộp.
 
-Trang ghi lại số lần em rời khỏi trang làm bài, cô thấy được.
+**Máy chưa vào lớp lần nào** thì trang hỏi em nối máy, chỉ làm một lần:
+- Có máy vẫn dùng vào lớp: trên máy đó mở link bài thi, bấm **Làm trên máy khác**. Điện thoại thì quét mã, máy tính thì gõ 6 số.
+- Không có máy đó: bấm **Xin cô cho vào** rồi nhắn cô số đang hiện trên màn hình.
+
+Hai em dùng chung một máy thì bấm **Không phải em?** rồi **Thêm em khác**. Lần sau trang sẽ hỏi là em nào.
+
+Cô theo dõi được lúc em làm bài: em đang ở trang hay đã rời đi, rời lúc nào, bao lâu, làm tới câu mấy, dùng máy gì. Trang luôn hiện dòng **Cô theo dõi** ở trên cùng. Mở máy ảnh để chụp bài làm thì không tính là rời trang.
 
 ## Admin
 

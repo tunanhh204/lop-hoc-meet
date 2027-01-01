@@ -32,7 +32,7 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
   } else console.warn("Chưa bật hệ thống đồng ý, thiếu: " + missing.join(", ") + ". Không chụp ảnh học sinh nào.");
 
   const init = () => initing ||= (async () => {
-    for (const f of ["schema.sql", "migrations/003_meet_focus.sql", "migrations/004_bai_thi.sql"]) await pool.query(fs.readFileSync(path.join(__dirname, f), "utf8"));
+    for (const f of ["schema.sql", "migrations/003_meet_focus.sql", "migrations/004_bai_thi.sql", "migrations/005_may_lam_bai.sql"]) await pool.query(fs.readFileSync(path.join(__dirname, f), "utf8"));
     await pool.query("INSERT INTO terms_versions(content_id,version,content) VALUES($1,$2,$3) ON CONFLICT DO NOTHING", [CONTENT_ID, VERSION, JSON.stringify(filled)]);
     await purge(); E.renewAll().catch(e => console.error("Chấm lại bài cũ:", e.message));
   })().catch(e => { initing = null; throw e; });
@@ -438,7 +438,7 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
     }
     return true;
   };
-  Object.assign(handle, { view: F.view, roomView: F.roomView, nudge: F.nudge, ping: F.ping, own: async (me, code) => { if (pool) await ownCode(me, code); }, sweep: () => pool ? init().then(F.sweep) : null, flush: () => pool ? F.flush(true) : null, warm: code => pool ? init().then(() => F.room(code)) : null,
+  Object.assign(handle, { view: F.view, roomView: F.roomView, examView: E.view, nudge: F.nudge, ping: F.ping, own: async (me, code) => { if (pool) await ownCode(me, code); }, sweep: () => pool ? init().then(F.sweep) : null, flush: () => pool ? F.flush(true) : null, warm: code => pool ? init().then(() => F.room(code)) : null,
     audit: (me, action, result) => pool ? init().then(() => F.audit(me, action, { result })).catch(e => console.error("Nhật ký:", e.message)) : null, bye: key => pool ? init().then(() => F.bye(key)) : null });
   handle.maint = () => MAINT;
   return handle;

@@ -17,6 +17,8 @@ Không cần thêm biến môi trường nào.
 
 Phần bài thi thêm bốn bảng mới (`server/migrations/004_bai_thi.sql`), không đụng bảng cũ, không cần cập nhật extension. Biến tuỳ chọn `EXAM_PHOTO_MB` (mặc định 150) là tổng dung lượng ảnh bài viết tay được giữ; Neon miễn phí có khoảng 500 MB cho cả database.
 
+Phần làm bài trên máy khác thêm một bảng và hai cột (`server/migrations/005_may_lam_bai.sql`), máy chủ tự thêm khi khởi động. Không cần cập nhật extension. Link bài thi đã gửi vẫn chạy. Quay lại bản cũ thì link bài thi tạo bằng bản mới không mở được, phải sao chép lại link.
+
 ## Ngay sau khi lên 3.0
 
 - Điều khoản học sinh đã đổi (thêm mục chế độ tập trung) nên **mỗi em phải mở lại link lớp và tích lại một lần**. Cô gửi lại link vào nhóm.

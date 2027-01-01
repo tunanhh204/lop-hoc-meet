@@ -23,6 +23,15 @@ Trang của cô  --POST lệnh-->  Máy chủ  --"gõ cửa" (SSE)-->  Extension
 | Nền extension bị Chrome tắt | Trạng thái ở `chrome.storage.session`, luật chặn do Chrome giữ, chuông 30 giây kiểm tra hạn |
 | Đóng rồi mở Chrome | Không còn giới hạn nào. Hỏi máy chủ, còn buổi học mới bật lại |
 
+## Lúc làm bài thi
+
+Trang làm bài không cần extension, nên chạy được trên mọi máy. Trang báo `exam-ping` 10 giây một lần, và báo ngay khi em rời trang hay quay lại. Máy chủ giữ trong RAM (`server/exam-live.js`) và gửi kèm luồng SSE của lớp, mục `thi`:
+
+- `live[]`: bài đang làm. `st` là `here` (đang ở trang), `away` (đã rời), `photo` (đang chụp bài làm), `lost` (quá 30 giây không có tin). `since` là lúc bắt đầu trạng thái đó.
+- `asks[]`: máy đang xin vào, gồm số hiện trên máy em và loại máy.
+
+Điện thoại sang app khác thì bị ngủ, không gửi tin nữa: vẫn tính là `away`, không thành `lost`. Lúc bắt đầu rời được ghi ngay trên máy em, nên em tắt hẳn trang rồi mở lại vẫn tính đủ. Máy chủ khởi động lại thì lần báo kế tiếp dựng lại trạng thái.
+
 ## Trạng thái chế độ tập trung
 
 `INACTIVE`, `WAITING_CONSENT`, `REQUESTED` (đã gửi, máy em chưa xác nhận), `ACTIVE`, `PAUSED`, `BREAK`, `EXPIRED`, `ENDED`, `EMERGENCY_EXIT`. Riêng trên máy em có thêm `OFFLINE` khi tự gỡ vì mất kết nối.

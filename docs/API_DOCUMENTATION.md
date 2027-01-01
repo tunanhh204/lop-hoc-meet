@@ -52,14 +52,19 @@ Giữ quy ước có sẵn của dự án: đường `/api/s/*` cho extension h�
 
 ### Làm bài thi
 
-Không cần extension. Mỗi yêu cầu gửi `c`, `k` (chữ ký trong link) và `keep` (khoá khôi phục nằm trong trình duyệt của em sau khi vào lớp).
+Không cần extension. Mỗi yêu cầu gửi `c`, `k` (chữ ký trong link) và `keep`: khoá nằm trong trình duyệt của em sau khi vào lớp, hoặc khoá của máy nối thêm. Một máy có nhiều em thì `keep` là danh sách khoá, máy chủ trả `ai[{i,name}]` để trang hỏi là em nào. Link bài thi có chữ ký riêng, không dùng để vào lớp được; chữ ký của link lớp vẫn được nhận. Máy chưa nối thì trả 401 kèm `join: 1`.
 
 | Đường | Gửi | Nhận |
 | --- | --- | --- |
 | `POST exam-list` | | Các bài của lớp, điểm nếu cô cho xem |
 | `POST exam-open` | `x` | Thông tin bài, đã làm chưa, kết quả nếu đã nộp |
-| `POST exam-start` | `x` | Đề (không có đáp án), hạn nộp, bài đang làm dở |
-| `POST exam-save` | `x`, `a`, `rev`, `ans`, `away{n,sec}` | `deadline`, `over` khi hết giờ. `rev` cũ hơn bản đã lưu thì bỏ qua |
+| `POST exam-start` | `x` | Đề (không có đáp án), hạn nộp, bài đang làm dở, `seat` (chỗ ngồi làm bài), `moved` nếu vừa đổi máy |
+| `POST exam-save` | `x`, `a`, `d` (chỗ ngồi), `rev`, `ans`, `away{n,sec,l[[lúc rời, giây, câu, tắt trang]]}` | `deadline`, `over` khi hết giờ. `rev` cũ hơn bản đã lưu thì bỏ qua. Bài đang mở ở máy khác thì 409 kèm `moved`, ở tab khác thì thêm `tab: 1` |
+| `POST exam-ping` | `a`, `t` (vé), `d`, `st: here\|away\|photo`, `s`, `no`, `n`, `an`, `as` | 10 giây một lần và ngay khi rời trang. Trả `deadline`, `moved`, hoặc `done` |
+| `POST exam-move` | `t?` | Lấy mã để nối máy khác: `so` (6 số), `url` (để làm mã QR), 10 phút, dùng một lần. Gửi lại `t` để biết máy nào đã nối |
+| `POST exam-join` | `key` (khoá mới do máy tự tạo), `so` hoặc `t` | Nối máy này với em đã lấy mã |
+| `POST exam-ask` | `key`, `off?` | Xin cô: `so` là số hiện trên máy; `yes` khi cô cho vào, `no` khi cô từ chối |
+| `POST exam-forget` | `key` | Gỡ em khỏi máy này |
 | `POST exam-submit` | như trên, `auto?` | Kết quả. Nộp trễ tối đa 2 giờ nếu do mất mạng, có ghi số giây trễ |
 | `POST exam-photo`, `exam-photos`, `exam-photo-remove` | `q`, `img`; `id` | Ảnh bài viết tay của từng câu |
 | `POST exam-qr`, `exam-phone` | `q`; `t`, `img?` | Mã 20 phút để gửi ảnh từ điện thoại vào đúng một câu |
@@ -100,6 +105,9 @@ File đề đọc ngay trong trình duyệt của cô, máy chủ chỉ nhận c
 | `POST exam-approve` | `x`. Chốt điểm máy gợi ý, trừ bài có ảnh hoặc có ý ngược |
 | `POST exam-accept` | `x`, `q`, `v`. Coi thêm một câu trả lời là đúng và chấm lại cả lớp |
 | `POST exam-redo`, `exam-extra` | `a`; `a`, `minutes` |
+| `POST exam-let` | `class`, `a` (mã yêu cầu), `sid` hoặc `no: true`. Cho một máy vào làm bài với tên em đã chọn, hoặc từ chối |
+| `POST exam-unlink` | `class`, `sid`. Gỡ mọi máy nối thêm của em |
+| `GET exam-log?a=` | Nhật ký làm bài: từng lần rời trang, từng lần đổi máy |
 
 `GET /api/t/stream?code=` là SSE trạng thái lớp. `POST /api/t/remind?code=` gửi `ids` hoặc `id: "all"`.
 

@@ -16,7 +16,7 @@ Phong cách code có sẵn: file phẳng một cấp, dòng dài, chú thích ti
 - Đã bỏ hẳn luồng phụ huynh. Học sinh tích đồng ý là đủ.
 - Tên học sinh lấy tự động từ Meet, không có ô nhập tay.
 - Không trả phí, không đưa lên cửa hàng ứng dụng. Phần mềm và extension tải từ trang web, bản mới thì báo trong phần mềm.
-- Học sinh dùng máy tính. Hỗ trợ nhiều trình duyệt cùng nhân Chrome, không chỉ một loại.
+- Học sinh vào lớp bằng máy tính. Hỗ trợ nhiều trình duyệt cùng nhân Chrome, không chỉ một loại. Riêng bài thi thì em của lớp làm được trên mọi máy, kể cả điện thoại, và cô vẫn phải theo dõi được.
 - Không hiện ô nhập KEY ra giao diện. Quyền: admin (`ADMIN_EMAIL`) > người quản lý > cô giáo. Chế độ bảo trì chỉ admin bật tắt; người khác chỉ thấy trang "đang cập nhật".
 - Giám sát học sinh phải công khai: luôn có thanh trạng thái, có thông báo khi chụp, chỉ trong giờ học, chỉ với em đã đồng ý, luôn có Thoát khẩn cấp. Không che giấu extension, không vượt quyền Chrome, không vượt hộp thoại chia sẻ màn hình, không ghi lịch sử duyệt web hay phím gõ.
 - Kho GitHub đang công khai. Không commit email người thật, khoá, file ký, link lớp có chữ ký.
@@ -55,5 +55,8 @@ export TEST_DATABASE_URL=postgres://postgres:$MK@127.0.0.1:5432/postgres
 - Đổi cách chấm (`exam-grade.js`, `exam-formula.js`) thì tăng `VER` để bài cũ được chấm lại. Không đụng điểm cô đã chốt (`manual`).
 - Nội dung câu hỏi hiện bằng `ExamView`, không dùng `innerHTML`.
 - Trang của cô có `zoom` trong CSS, tính toạ độ và `vh` phải chia lại.
-- Extension 3.0 không cần sửa cho phần bài thi: nút Làm bài đi qua danh sách "Trang cô cho phép".
+- Extension 3.0 không cần sửa cho phần bài thi: nút Làm bài đi qua danh sách "Trang cô cho phép". Extension so cả phần sau dấu `?`, nên `sites()` trong `exam.js` phải kèm cả link chữ ký cũ.
+- Làm bài trên máy khác (`exam-live.js`): em được nhận ra bằng khoá trong trình duyệt, không có ô nhập tên. Mỗi lúc chỉ một trang giữ bài; đổi máy thì `rev` nhảy một bậc để bản nháp cũ không đè lên. Sửa chỗ này thì thử cả cảnh mất mạng rồi đổi máy.
+- Điện thoại: sang app khác là trang bị ngủ, mở máy ảnh cũng làm trang bị ẩn. Đừng tính nhầm là rời trang hay mất kết nối.
+- Nhận tin gửi lên thì phải ghép đủ gói rồi mới đổi ra chữ (`body()` trong `server.js`), không thì chữ có dấu bị vỡ thành "��".
 - Chú thích `//` ở giữa một dòng dài sẽ nuốt mất phần code phía sau. Dùng `/* */`.

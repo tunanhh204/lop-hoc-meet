@@ -1,5 +1,21 @@
 # Thay đổi
 
+## Làm bài thi trên mọi máy, cô vẫn theo dõi được (01/01/2027)
+
+### Thêm
+- Em của lớp làm bài được trên điện thoại, máy khác, trình duyệt khác. Máy mới nối một lần: quét mã hoặc gõ 6 số lấy từ máy vẫn dùng vào lớp, hoặc bấm **Xin cô cho vào** để cô chọn tên rồi cho vào.
+- Cô theo dõi trực tiếp ở mục Kết quả: em đang ở trang, đang rời trang bao lâu, mất kết nối, đang ở câu mấy, dùng máy gì. Danh sách lớp cũng ghi em nào đang làm bài.
+- **Nhật ký làm bài** của từng em: từng lần rời trang, tắt trang, đổi máy. Xuất Excel có thêm cột Máy làm bài.
+- Đang làm dở thì chuyển sang máy khác được, bài mang theo đủ. Mỗi lúc chỉ một máy (và một tab) làm bài, nên hai nơi không ghi đè bài của nhau.
+- Hai em dùng chung một máy: trang hỏi là em nào.
+
+### Sửa
+- Em tắt hẳn trang rồi mở lại thì trước đây không bị tính là rời trang. Nay tính đủ cả lúc trang bị tắt.
+- Link bài thi có chữ ký riêng, không mở được trang vào lớp nữa. Trước đây người ngoài có link bài thi là tự vào lớp được.
+- Cô bấm **Thêm 5 phút** hay **Đóng bài** mà em đang không gõ gì thì trang của em không biết. Nay biết trong vòng 10 giây.
+- Trên điện thoại: thanh trên cùng gọn lại, bảng số câu thu được, nút chụp ảnh mở thẳng máy ảnh, màn hình được giữ sáng lúc làm bài (tự tắt màn hình sẽ bị tính nhầm là rời trang).
+- iPhone từ chối cách mở ảnh thường dùng thì ảnh bài viết tay vẫn gửi được.
+
 ## Chữ có dấu bị vỡ khi lưu đề (01/01/2027)
 
 ### Sửa
