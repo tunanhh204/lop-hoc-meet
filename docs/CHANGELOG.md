@@ -1,5 +1,11 @@
 # Thay đổi
 
+## Chữ có dấu bị vỡ khi lưu đề (01/01/2027)
+
+### Sửa
+- Đề tải lên đôi khi có một chữ hiện thành "��", ví dụ "Vườn" thành "V��ờn". Nguyên nhân: đề dài tới máy chủ thành nhiều gói, gói cắt trúng giữa một chữ có dấu thì máy chủ ghép sai. Lỗi ở chỗ nhận tin chung nên bài tự luận dài của học sinh cũng có thể bị. Nay ghép đủ gói rồi mới đổi ra chữ.
+- Đề đã lưu từ trước mà có chữ vỡ thì mục Sửa đề chỉ đúng câu, đúng đoạn để cô gõ lại.
+
 ## Quét ảnh đề Hoá, Lý, Sinh (30/12/2026)
 
 ### Sửa

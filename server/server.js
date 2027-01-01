@@ -25,7 +25,8 @@ function push(c) {
   c.timer = setTimeout(() => { c.timer = null; c.sent = Date.now(); const d = JSON.stringify(pub(c)); if (d === c.last) return; c.last = d; c.sse.forEach(r => r.write("data: " + d + "\n\n")); }, Math.max(0, 700 - (Date.now() - (c.sent || 0))));
 }
 function ev(c, text, bad) { c.events.unshift({ at: Date.now(), text, bad: +bad || 0 }); /* 1: cần chú ý, 2: mất kết nối, rút đồng ý */ c.events.length = Math.min(c.events.length, 300); }
-const body = req => new Promise(ok => { let b = ""; req.on("data", d => { b += d; if (b.length > 3e6) req.destroy(); }); req.on("end", () => { try { ok(JSON.parse(b || "{}")) } catch { ok({}) } }); });
+// Tin dài tới nơi thành nhiều gói, gói có thể cắt đôi một chữ có dấu ("ư" là 2 byte). setEncoding ghép lại cho đúng rồi mới đổi ra chữ.
+const body = req => new Promise(ok => { let b = ""; req.setEncoding("utf8"); req.on("data", d => { b += d; if (b.length > 3e6) req.destroy(); }); req.on("end", () => { try { ok(JSON.parse(b || "{}")) } catch { ok({}) } }); });
 // Chỉ đường của tiện ích học sinh (/api/s/) cho gọi từ nơi khác; đường của cô giáo thì không.
 const send = (res, o, code = 200) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...(res.cors ? { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Max-Age": "7200" } : {}) }); res.end(JSON.stringify(o)); };
 const normCode = s => { const m = /[a-z]{3}-[a-z]{4}-[a-z]{3}/i.exec(String(s || "")); return (m ? m[0] : String(s || "").trim()).toLowerCase().slice(0, 60); };
