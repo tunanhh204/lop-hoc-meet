@@ -52,3 +52,34 @@ test("Bảng đáp án dọc, đáp án ghi cùng dòng với tên phần, ghi n
 });
 test("Đáp án là công thức trong bảng không bị mất", () => { const e = { parts: [{ name: "" }], items: [1, 2].map(no => ({ no, type: "short", part: 0, opts: [], ans: "", rubric: [], warn: [] })) }, k = S.read({ blocks: [{ t: [["Câu", "Đáp án"], ["1", { m: "\\frac{1}{2}" }], ["2", { m: "0{,}5" }]].map(r => r.map(y => [{ p: [typeof y === "string" ? { t: y } : y] }])) }] }, e); S.apply(e, k); eq(e.items.map(x => x.ans).join(" "), "\\frac{1}{2} 0,5"); });
 test("Lệnh toán hay gặp mà KaTeX không có thì được đổi", () => { for (const [a, b] of [["\\systeme{x+y=3,x-y=1}", /\\begin\{cases\}x\+y=3 \\\\ x-y=1/], ["\\cotan x", /\\operatorname\{cotan\}/], ["x=1\\tag{1}", /\\qquad\(1\)/], ["\\begin{split}x&=1\\end{split}", /\\begin\{aligned\}/], ["5\\,\\ohm", /\\Omega/]]) assert.match(X.tex(a), b); });
+test("Câu gõ dính ngay sau câu trước vẫn thành câu riêng; chữ nhắc tới câu khác thì không bị cắt", () => {
+  const w = (...l) => S.exam({ blocks: l.map(x => ({ p: [].concat(x).map(r => typeof r === "string" ? { t: r } : r) })) }), B = t => ({ t, b: 1 }), C4 = raw`\textbf{Câu 4} (1,0 điểm). Nêu tác dụng của phép so sánh.`, C5 = "\n\n" + raw`\textbf{Câu 5} (1 điểm). Nhận xét.`, C3 = raw`\textbf{Câu 3} (1,0 điểm). Em hiểu gì về dòng sau:\\ \textit{Khói lam bay qua hàng cau}`;
+  for (const nối of [" ", "\n", "\n\\noindent "]) { const e = doc("", C3 + nối + C4 + C5); eq(nos(e), "3e 4e 5e", JSON.stringify(nối)); eq(e.items[0].text, "Em hiểu gì về dòng sau:\n<i>Khói lam bay qua hàng cau</i>"); eq(e.items[1].text, "Nêu tác dụng của phép so sánh."); eq(e.items[1].pts, 1); eq(e.items.flatMap(x => x.warn).length, 0); }
+  eq(nos(w([B("Câu 3"), " (1 điểm). Nêu thể thơ của bài. ", B("Câu 4"), " (1 điểm). Nêu nội dung chính."], "Câu 5 (1 điểm). Nhận xét.")), "3e 4e 5e"); eq(nos(w("Câu 1 (1 điểm). Nêu thể thơ của bài.", "Câu 2 (1 điểm). Nêu nội dung chính. Câu 3 (2 điểm). Viết đoạn văn.")), "1e 2e 3e");
+  const m = w("Câu 1. 2+2=? A. 3 B. 4 C. 5 D. 6 Câu 2. 3+3=? A. 5 B. 6 C. 7 D. 8"); eq(nos(m), "1m 2m"); eq(m.items[0].opts.join(), "3,4,5,6"); const p = w("I. ĐỌC HIỂU (6 điểm)", "Câu 1 (6 điểm). Nêu thể thơ của bài.", ["II. VIẾT (4 điểm) ", B("Câu 2"), " (4 điểm). Viết bài văn."]); eq(nos(p), "1e 2e"); eq(p.parts[1].name, "II. VIẾT (4 điểm)"); eq(p.items[1].part, 1);
+  for (const [l, k] of [[["Câu 3. Tính giá trị biểu thức (xem Câu 4).", "Câu 5. Giải phương trình."], "3e 5e"], [["Câu 3. Tính giá trị biểu thức, dùng kết quả của Câu 4. Sau đó nhận xét.", "Câu 5. Giải phương trình."], "3e 5e"], [["Câu 3. Một vật rơi tự do. Câu 4. cũng dùng vật này.", "Câu 4. Tính thời gian rơi."], "3e 4e"], [["PHẦN I. TRẮC NGHIỆM. Thí sinh trả lời từ Câu 1 đến Câu 2.", "Câu 1. 2+2=? A. 3 B. 4 C. 5 D. 6", "Câu 2. 3+3=? A. 5 B. 6 C. 7 D. 8"], "1m 2m"]]) eq(nos(w(...l)), k, l[0]);
+  eq(nos(doc("", "\\textbf{Câu 1.} Hãy xem lại\nBài 3. Sau đó tính tổng.\n\n\\textbf{Câu 2.} Tính hiệu.")), "1e 2e"); // câu văn chỉ bị ngắt dòng trong file
+  const d = w("Câu 1 (1 điểm). Nêu thể thơ của bài.", "Câu 2 (1 điểm). Nêu nội dung chính.", "HẾT", "Gợi ý: thể thơ lục bát. Câu 3 (1 điểm). Ca ngợi quê hương."); eq(nos(d), "1e 2e"); assert.doesNotMatch(JSON.stringify([d.ctxs, d.items.map(x => x.text)]), /lục bát|Ca ngợi/); // đáp án sau HẾT không thành câu hỏi
+});
+test("Chú thích cuối trang về nằm ngay dưới đoạn có số đó, đáp án sau chữ HẾT thì không bao giờ lọt theo", () => {
+  const N = "Rạ: phần gốc cây lúa còn lại sau khi gặt.", bài = (dấu, sau = "", cuối = "") => doc("", raw`\textbf{Đọc đoạn văn sau:}
+
+Bà nhóm bếp rạ${dấu}, khói lam bay qua hàng cau.
+${sau}
+
+\textbf{Thực hiện các yêu cầu sau:}
+
+\textbf{Câu 1.} Đoạn văn kể gì?
+
+\textbf{Câu 2.} Nêu cảm nhận.
+
+\begin{center}HẾT\end{center}
+${cuối}`);
+  for (const [d, s, c] of [[`\\footnote{${N}}`], [`\\footnote[1]{${N}}`], ["\\footnotemark[1]", `\\footnotetext[1]{${N}}`], ["\\textsuperscript{1}", "", `\\textsuperscript{1} ${N}`], ["\\textsuperscript{1}", `\\let\\thefootnote\\relax\\footnotetext{1. ${N}}`]]) { const e = bài(d, s, c); eq(e.ctxs[0], `<b>Đọc đoạn văn sau:</b>\nBà nhóm bếp rạ<sup>1</sup>, khói lam bay qua hàng cau.\n<sup>1</sup> ${N}\n<b>Thực hiện các yêu cầu sau:</b>`, d); eq(e.notes.length, 0); eq(nos(e), "1e 2e"); }
+  const thiếu = bài("\\textsuperscript{1}"); eq(thiếu.notes.length, 1); assert.match(thiếu.notes[0], /"rạ¹" là dấu chú thích/); eq(doc("", "\\textbf{Câu 1.} Diện tích 5 cm\\textsuperscript{2}, sin\\textsuperscript{2}x, 10 mét\\textsuperscript{2}, đồng vị\n\\textsuperscript{14}C.\n\n\\textbf{Câu 2.} Tính.").notes.length, 0); // số mũ không phải chú thích
+  const ex = doc("", raw`Đọc đoạn văn sau và trả lời các câu hỏi dưới đây. Bà nhóm bếp rạ\footnote{${N}}, khói lam bay qua hàng cau.
+\begin{ex} Từ "lam"\footnote{Lam: màu xanh nhạt.} là từ loại gì? \choice{Danh từ}{\True Tính từ}{Động từ}{Đại từ} \end{ex}`); assert.ok(ex.ctxs[0].endsWith(`<sup>1</sup> ${N}`)); eq(ex.items[0].text, 'Từ "lam"<sup>2</sup> là từ loại gì?\n<sup>2</sup> Lam: màu xanh nhạt.'); eq(ex.items[0].ans, "B");
+  const w = (...l) => S.exam({ blocks: l.map(x => ({ p: [].concat(x).map(r => typeof r === "string" ? { t: r } : r) })) }), sup = t => ({ t, v: "sup" }), P = ["Đọc đoạn văn sau:", ["Bà nhóm bếp rạ", sup("1"), ", khói lam bay."]], C = ["Câu 1 (1 điểm). Đoạn văn kể gì?", "Câu 2 (1 điểm). Nêu cảm nhận."];
+  const cuốiTrang = w(...P, C[0], [sup("1"), " " + N], C[1]); assert.ok(cuốiTrang.ctxs[0].endsWith(`<sup>1</sup> ${N}`)); eq(cuốiTrang.items[0].text, "Đoạn văn kể gì?"); // lời gõ tay ở cuối trang, lọt giữa hai câu
+  for (const l of [[...P, ...C, "HẾT", "1. Rạ là hình ảnh quê hương, thể văn tự sự.", "2. Ca ngợi quê hương."], ["Question 1. Mai went (1) ____ school and she is good (2) ____ maths.", "Question 2. Write a letter.", "THE END", "(1) to school every day", "(2) at maths and physics"]]) { const e = w(...l); assert.doesNotMatch(JSON.stringify([e.ctxs, e.items.map(x => x.text)]), /tự sự|Ca ngợi|every day|physics/); }
+});

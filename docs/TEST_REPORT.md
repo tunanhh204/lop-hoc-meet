@@ -2,6 +2,25 @@
 
 Ngày 25/12/2026. Môi trường: Linux, Chrome for Testing 159, Brave 1.102.72 (nhân Chromium 160), Node 22, PostgreSQL 16.
 
+## Đọc đề Văn, chấm bài chụp ảnh (02/01/2027)
+
+| Bộ thử | Kết quả |
+| --- | --- |
+| Hàm lõi, đọc đề, chấm, quét ảnh (`test:unit`), thêm 3 bài | 69/69 |
+| Bài thi trên trình duyệt (`exam-ui`), thêm 1 bài | 19/19 |
+| Bài thi API, nối máy (`exam`, `exam-live`) | 30/30 |
+| Tài khoản, đồng ý, tập trung, nâng cấp | 75/75 |
+| Trang của cô, trang vào lớp (`ui`, `browser`) | 27/27 |
+| Extension thật trong Meet giả lập, phần bài thi (`e2e-thi`) | 3/3 |
+
+Làm thêm bằng tay:
+- **255 file đề mẫu** (LaTeX, Word, Excel…, 3.125 câu) đọc trước và sau khi sửa: không file nào đổi kết quả ngoài ý muốn.
+- **28 file PDF** trong trình duyệt thật: 7 file có thêm bài đọc trước đây bị mất, khớp với bản Word cùng đề; 21 file giữ nguyên.
+- **43 cảnh dễ nhầm**: nhắc tới "Câu 4" giữa câu văn, dòng thang điểm, số mũ cm², đồng vị ¹⁴C, đáp án nằm ngay sau chữ HẾT. Không cảnh nào cắt nhầm câu hay lọt đáp án ra đề.
+- Ba bài thử mới chạy trên mã cũ thì trượt, trên mã mới thì đạt.
+
+Chưa thử trên đúng file .tex đề Văn 9 của chủ dự án, mới dựng lại một file giống cấu trúc đó.
+
 ## Làm bài thi trên mọi máy (01/01/2027)
 
 | Bộ thử | Kết quả |

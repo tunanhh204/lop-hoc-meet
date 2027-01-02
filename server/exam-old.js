@@ -12,7 +12,7 @@ const ExamOld = (() => {
   // ---- Word 97-2003 ----
   async function doc(o, ctx, H) {
     const w = o.get("WordDocument"), v = view(w), u2 = p => p + 2 <= w.length ? v.getUint16(p, true) : 0, u4 = p => p + 4 <= w.length ? v.getUint32(p, true) : 0, fl = u2(10); if (fl & 0x100) throw Error("File có đặt mật khẩu. Cô bỏ mật khẩu rồi tải lại nhé."); if (u2(2) < 0xc0) throw Error("File Word quá cũ. Cô mở bằng Word rồi lưu thành .docx nhé.");
-    const tb = o.get(fl & 0x200 ? "1Table" : "0Table"), t = view(tb), data = o.get("Data"), clx = u4(0x1a2), cl = u4(0x1a6), text = u4(0x4c); let p = clx; while (p < clx + cl && tb[p] === 1) p += 3 + t.getUint16(p + 1, true); if (tb[p] !== 2) throw Error("File bị hỏng");
+    const tb = o.get(fl & 0x200 ? "1Table" : "0Table"), t = view(tb), data = o.get("Data"), clx = u4(0x1a2), cl = u4(0x1a6), text = u4(0x4c), all = text + u4(0x50); let p = clx; while (p < clx + cl && tb[p] === 1) p += 3 + t.getUint16(p + 1, true); if (tb[p] !== 2) throw Error("File bị hỏng");
     const n = (t.getUint32(p + 1, true) - 4) / 12, base = p + 5, pieces = []; for (let i = 0; i < n; i++) { const fc = t.getUint32(base + (n + 1) * 4 + i * 8 + 2, true), c8 = !!(fc & 0x40000000); pieces.push({ a: t.getUint32(base + i * 4, true), b: t.getUint32(base + i * 4 + 4, true), c8, at: c8 ? (fc & 0x3fffffff) >> 1 : fc & 0x3fffffff }); }
     // Bảng tên phông: để nhận ra .VnTime, VNI
     const fonts = []; { const at = u4(0x112), len = u4(0x116); let q = at + 4; const cnt = len ? t.getUint16(at, true) : 0; for (let i = 0; i < cnt && q < at + len; i++) { const cb = tb[q]; let s = ""; for (let k = q + 40; k + 1 < q + 1 + cb; k += 2) { const c = t.getUint16(k, true); if (!c) break; s += String.fromCharCode(c); } fonts.push(s); q += cb + 1; } }
@@ -28,22 +28,24 @@ const ExamOld = (() => {
     } catch { /* không dựng được số thì thôi, chữ vẫn đọc được */ }
     const NF = { 0: "decimal", 1: "upperRoman", 2: "lowerRoman", 3: "upperLetter", 4: "lowerLetter", 22: "decimalZero" }, cnts = {}, label = (ilfo, lvl) => { const f = over[ilfo - 1], L = f && lists[f.id]; if (!L || !L[lvl] || L[lvl].nf === 23 || L[lvl].nf === 255) return null; const c = cnts[f.id] ||= []; c[lvl] = c[lvl] === undefined ? L[lvl].start : c[lvl] + 1; c.length = lvl + 1; for (let i = 0; i < lvl; i++) c[i] ??= L[i] ? L[i].start : 1; const s = [...L[lvl].s].map(x => x.charCodeAt(0) < 9 ? H.count(c[x.charCodeAt(0)] ?? 1, NF[(L[x.charCodeAt(0)] || {}).nf] || "decimal") : x).join(""); return s.trim() ? { t: s.trim() + " ", ...H.fmt({ b: L[lvl].r.b, u: L[lvl].r.u, c: L[lvl].r.c }) } : null; };
     const eq = id => { const e = o.entry && o.entry("_" + id, "Equation Native"); if (!e) return ""; try { return X.mathtype(e); } catch { ctx.lost++; return ""; } };
-    const out = []; let cur = [], cell = [], row = [], rows = [], fld = [], lastFc = 0; const D = new TextDecoder("windows-1252");
+    const out = []; let cur = [], cell = [], row = [], rows = [], fld = [], lastFc = 0, end = -1; const fn = [], from = []; // lời chú thích cuối trang nằm ngay sau phần chữ chính, đúng thứ tự các số
+    const D = new TextDecoder("windows-1252");
     const endT = () => { if (rows.length) { out.push({ t: rows }); rows = []; } }, para = (end, fc) => { const x = pap(fc), a = {}; if (x) each(x[2], (op, g) => { if (op === 0x2416 || op === 0x2417) a.tbl = g[0] === 1; else if (op === 0x260a) a.lvl = g[0]; else if (op === 0x460b) a.ilfo = g[0] | g[1] << 8; else if (op === 0x244b) a.inner = g[0]; }); const r = H.runs(cur); cur = []; if (a.ilfo && a.ilfo < 0x7fff && (r.length || !a.tbl)) { const l = label(a.ilfo, Math.min(a.lvl || 0, 8)); if (l) r.unshift(l); } const P = { p: r }; if (end === 7) { cell.push(P); row.push(cell); cell = []; } else if (a.tbl) cell.push(P); else { endT(); out.push(P); } return a; };
     for (const pc of pieces) {
-      for (let cp = pc.a; cp < Math.min(pc.b, text);) {
-        const fc = pc.at + (cp - pc.a) * (pc.c8 ? 1 : 2), x = chp(fc), stop = Math.min(pc.b, text, x ? pc.a + Math.max(1, Math.ceil((x[1] - pc.at) / (pc.c8 ? 1 : 2))) : pc.b), f = prop(x), k = H.fmt({ b: f.b, i: f.i, u: f.u, c: f.c, h: f.h, v: f.v });
+      for (let cp = pc.a; cp < Math.min(pc.b, all);) {
+        if (cp >= text && end < 0) { if (cur.length) para(13, lastFc); endT(); end = out.length; fld = []; }
+        const fc = pc.at + (cp - pc.a) * (pc.c8 ? 1 : 2), x = chp(fc), stop = Math.min(pc.b, cp < text ? text : all, x ? pc.a + Math.max(1, Math.ceil((x[1] - pc.at) / (pc.c8 ? 1 : 2))) : pc.b), f = prop(x), k = H.fmt({ b: f.b, i: f.i, u: f.u, c: f.c, h: f.h, v: f.v });
         const s = pc.c8 ? D.decode(w.subarray(pc.at + cp - pc.a, pc.at + stop - pc.a)) : new TextDecoder("utf-16le").decode(w.subarray(fc, pc.at + (stop - pc.a) * 2)); let buf = ""; const put = () => { if (buf && !f.x && !fld.some(z => z.inst)) cur.push({ t: H.recode(buf, fonts[f.f]), ...k }); buf = ""; };
         for (let i = 0; i < s.length; i++) {
           const c = s.charCodeAt(i), at = pc.at + (cp + i - pc.a) * (pc.c8 ? 1 : 2); if (c >= 32) { if (f.sym && c === 0x28) { put(); cur.push({ t: H.symbol(fonts[f.symf] || "Symbol", f.sym), ...k }); } else buf += s[i]; continue; } put();
-          if (c === 13) para(13, at); else if (c === 7) { const a = pap(at); let end = false; if (a) each(a[2], (op, g) => { if (op === 0x2417 && g[0] === 1) end = true; }); if (end) { cur = []; cell = []; if (row.length) rows.push(row); row = []; } else para(7, at); } else if (c === 9) cur.push({ tab: 1 }); else if (c === 11) cur.push({ br: 1 }); else if (c === 30) buf += "-";
+          if (c === 13) para(13, at); else if (c === 7) { const a = pap(at); let end = false; if (a) each(a[2], (op, g) => { if (op === 0x2417 && g[0] === 1) end = true; }); if (end) { cur = []; cell = []; if (row.length) rows.push(row); row = []; } else para(7, at); } else if (c === 2) { if (end < 0) { const k = String(fn.length + 1), z = { k, b: [] }; fn.push(z); cur.push({ t: k, v: "sup" }, { fn: z }); } else from.push(out.length); } else if (c === 9) cur.push({ tab: 1 }); else if (c === 11) cur.push({ br: 1 }); else if (c === 30) buf += "-";
           else if (c === 0x13) fld.push({ inst: true, s: "" }); else if (c === 0x14) { const z = fld[fld.length - 1]; if (z) { z.inst = false; const id = f.obj ?? (f.pic !== undefined ? f.pic >>> 0 : 0), m = id ? eq(id) : ""; if (m) { cur.push({ m }); z.eq = true; } } } else if (c === 0x15) fld.pop();
           else if (c === 1 && !(fld.length && fld[fld.length - 1].eq)) { const id = f.obj ?? (f.pic !== undefined ? f.pic >>> 0 : 0), m = id ? eq(id) : ""; if (m) { cur.push({ m }); continue; } const g = f.pic !== undefined && data && blip(data, f.pic >>> 0); if (g) { const j = await ctx.image("doc" + f.pic, async () => g.b ? g.b : g.get()); if (j >= 0) cur.push(H.fmt({ img: j, w: g.w, h: g.h })); } else cur.push({ shape: 1 }); } else if (c === 8) cur.push({ shape: 1 });
         }
         put(); cp = stop; lastFc = fc;
       }
     }
-    if (cur.length) para(13, lastFc); endT(); return out;
+    if (cur.length) para(13, lastFc); endT(); if (end >= 0) { fn.forEach((z, i) => { if (from[i] !== undefined) z.b = out.slice(from[i], from[i + 1]); }); out.length = end; } return out;
   }
   // Hình nằm trong luồng Data: tìm phần PNG, JPG, hoặc EMF/WMF nén
   function blip(d, at) {

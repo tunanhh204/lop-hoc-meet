@@ -1,5 +1,17 @@
 # Thay đổi
 
+## Đọc đề Văn, chấm bài chụp ảnh (02/01/2027)
+
+### Sửa
+- Câu gõ nối ngay sau câu trước thì bị dính vào câu trước. Ví dụ trong file LaTeX, "Câu 4 (1,0 điểm)" nằm liền sau câu 3 mà không chừa dòng trống. Nay tách đúng, kể cả tên phần như "II. VIẾT" và câu trắc nghiệm viết liền trên một dòng. Chỗ chỉ nhắc tới câu khác như "xem Câu 4" thì không bị cắt.
+- Lời chú thích cuối trang bị mất, chỉ còn lại số nhỏ như "rạ¹". Nay lời chú thích nằm ngay dưới đoạn có số đó. Áp dụng cho LaTeX, Word mới và cũ, RTF, OpenOffice, và cả lời cô gõ tay sau chữ HẾT.
+- File không có lời chú thích cho số nhỏ thì mục Sửa đề nhắc cô.
+- Đề PDF có bài đọc nằm ngay dưới tên phần thì bị mất cả bài đọc. Nay giữ đủ.
+- Bài chụp ảnh: máy không đọc được mà vẫn điền sẵn số 0 vào ô điểm, cô bấm Chốt ngay là em bị 0. Nay ô điểm để trống, chưa nhập thì không chốt.
+
+### Đổi
+- Màn hình chấm: ảnh bài làm hiện to, đủ cả ảnh, nằm cạnh đáp án. Trước đây chỉ là hình nhỏ bị cắt bớt. Câu nhắc nói rõ là máy chưa đọc được chữ viết tay.
+
 ## Làm bài thi trên mọi máy, cô vẫn theo dõi được (01/01/2027)
 
 ### Thêm

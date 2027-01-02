@@ -39,7 +39,7 @@ Bật chế độ tập trung trước khi giao bài thì em chỉ mở được
 | PDF | Cắt mỗi câu thành một hình rõ nét để công thức không sai. Muốn sửa chữ thì bấm **Lấy chữ thay vì hình** |
 | Ảnh chụp đề, PDF bản quét | Máy đọc chữ và công thức, tách thành từng câu. Cô so với **Ảnh gốc** ở dưới mỗi câu rồi mới giao. Ảnh quá mờ thì giữ nguyên trang, em điền vào phiếu trả lời bên cạnh |
 
-**Chấm bài.** Bấm **Kết quả** của bài thi. Trắc nghiệm đã có điểm. Câu tự luận hiện bài làm cạnh từng ý của đáp án, máy ghi ý nào có, ý nào chưa thấy và gợi ý điểm; cô sửa số nếu cần rồi bấm **Chốt**. Vội thì **Chốt điểm máy gợi ý** cho cả lớp, bài có ảnh hoặc có ý ngược với đáp án vẫn để lại cho cô. Máy không đọc được chữ viết tay trong ảnh.
+**Chấm bài.** Bấm **Kết quả** của bài thi. Trắc nghiệm đã có điểm. Câu tự luận hiện bài làm cạnh từng ý của đáp án, máy ghi ý nào có, ý nào chưa thấy và gợi ý điểm; cô sửa số nếu cần rồi bấm **Chốt**. Bài chụp ảnh thì máy chưa đọc được chữ viết tay: ảnh hiện to cạnh đáp án, cô xem rồi nhập điểm. Vội thì **Chốt điểm máy gợi ý** cho cả lớp, bài có ảnh hoặc có ý ngược với đáp án vẫn để lại cho cô. Máy không đọc được chữ viết tay trong ảnh.
 
 Đáp án tự luận viết mỗi ý một dòng thì máy so đúng hơn.
 
