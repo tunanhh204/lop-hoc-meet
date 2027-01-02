@@ -6,8 +6,7 @@ Cập nhật 02/01/2027. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 
 | Nhánh | Là gì |
 | --- | --- |
-| `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX, đáp án, cách chấm tự luận và thêm quét ảnh đề cùng ngày; 01/01/2027 làm bài trên mọi máy, cô theo dõi trực tiếp). Bản 02/01/2027 đã gộp vào đây: sửa đọc đề Văn (câu dính nhau, chú thích cuối trang, bài đọc trong PDF) và màn hình chấm bài chụp ảnh; AI đọc ảnh bài viết tay (đã deploy và bật 02/01/2027). Làm tiếp thì tạo nhánh mới từ đây |
-| `sau-khi-bat-ai` | Tách từ `main`, **chờ chủ dự án cho gộp và deploy**: đọc riêng từng kết quả để AI không sửa hộ số em tính sai; em tính sai một bước thì không gợi ý trọn điểm (`VER` lên 3, bài cũ được tính lại điểm gợi ý); trang của cô tự nối lại sau khi máy chủ khởi động lại. Chưa thử phần đọc riêng này với AI thật trên trang thật |
+| `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX, đáp án, cách chấm tự luận và thêm quét ảnh đề cùng ngày; 01/01/2027 làm bài trên mọi máy, cô theo dõi trực tiếp). Bản 02/01/2027 đã gộp vào đây: sửa đọc đề Văn (câu dính nhau, chú thích cuối trang, bài đọc trong PDF) và màn hình chấm bài chụp ảnh; AI đọc ảnh bài viết tay (đã deploy và bật 02/01/2027); đọc riêng từng kết quả để AI không sửa hộ số em tính sai; em tính sai một bước thì không gợi ý trọn điểm (`VER` lên 3, bài cũ được tính lại điểm gợi ý); trang của cô tự nối lại sau khi máy chủ khởi động lại. Làm tiếp thì tạo nhánh mới từ đây |
 
 ## Bài thi trực tuyến
 
@@ -55,7 +54,7 @@ Chủ dự án chọn AI của Cloudflare (Workers AI, gói miễn phí) ngày 0
 - Ý b: **không bắt được**. Cả hai loại AI đều chép "= 38%" thành "= 36%" rồi cho đủ điểm. AI thấy cả phép tính thì tự tính, chép số đúng thay cho số em viết. Dặn trong câu hỏi là không được sửa cũng không ăn thua.
 - Đưa riêng mẩu "= 38%" thì lần nào cũng đọc đúng 38.
 
-**Cách sửa** (nhánh `sau-khi-bat-ai`): trang của cô tự tìm dấu bằng viết tay, cắt riêng phần sau nó (`results()`), máy chủ cho AI đọc thêm một lần rồi đối chiếu (`check()` trong `exam-ai.js`). Lệch thì lấy số đọc riêng và hiện mẩu ảnh cho cô. Thử việc tìm dấu bằng: ảnh thật 3/3 kết quả, kể cả nghiêng, tối, thu nhỏ; 120 trang giả chữ viết tay được 1.040/1.042. Giả lập 20.000 bài có số bị sửa hộ: bắt được 95%, báo oan dưới 0,2%.
+**Cách sửa:** trang của cô tự tìm dấu bằng viết tay, cắt riêng phần sau nó (`results()`), máy chủ cho AI đọc thêm một lần rồi đối chiếu (`check()` trong `exam-ai.js`). Lệch thì lấy số đọc riêng và hiện mẩu ảnh cho cô. Thử việc tìm dấu bằng: ảnh thật 3/3 kết quả, kể cả nghiêng, tối, thu nhỏ; 120 trang giả chữ viết tay được 1.040/1.042. Giả lập 20.000 bài có số bị sửa hộ: bắt được 95%, báo oan dưới 0,2%.
 
 **Còn hở:** số nằm **trước** dấu bằng không được đọc riêng; mỗi ảnh chỉ soát 24 kết quả đầu; ảnh xoay ngang thì không tìm được dấu bằng (khi đó trang nói là chưa soát được).
 
@@ -92,7 +91,6 @@ Các cách khác đã xem và không dùng:
 ## Chờ chủ dự án
 
 - Thử bản 3.0 trên một máy với phòng Meet thật, theo [các bước này](HUONG_DAN_SU_DUNG.md#thử-trước-với-một-máy).
-- Cho gộp nhánh `sau-khi-bat-ai` vào `main` và deploy, rồi thử lại ảnh có hai số sai trong lớp Demo Test. Thử xong thì xoá bài thử.
 - Gửi lại link lớp để mỗi em tích lại một lần. Khi cả lớp đã lên 3.0 thì công bố bản tối thiểu 3.0.0.
 - Chạy thử phần mềm Windows 0.2.1 trên máy thật và gửi lại kết quả. Có kết quả rồi mới nối phần mềm với lớp học.
 - Có máy Mac thật thì mới làm được bản cài cho Mac.
