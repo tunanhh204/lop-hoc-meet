@@ -6,8 +6,7 @@ Cập nhật 02/01/2027. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 
 | Nhánh | Là gì |
 | --- | --- |
-| `ai-doc-anh` | AI đọc ảnh bài viết tay. Xong, đã thử bằng AI giả. Chờ chủ dự án cho gộp, rồi dán khoá Cloudflare để thử thật |
-| `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX, đáp án, cách chấm tự luận và thêm quét ảnh đề cùng ngày; 01/01/2027 làm bài trên mọi máy, cô theo dõi trực tiếp). Bản 02/01/2027 đã gộp vào đây: sửa đọc đề Văn (câu dính nhau, chú thích cuối trang, bài đọc trong PDF) và màn hình chấm bài chụp ảnh. Làm tiếp thì tạo nhánh mới từ đây |
+| `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX, đáp án, cách chấm tự luận và thêm quét ảnh đề cùng ngày; 01/01/2027 làm bài trên mọi máy, cô theo dõi trực tiếp). Bản 02/01/2027 đã gộp vào đây: sửa đọc đề Văn (câu dính nhau, chú thích cuối trang, bài đọc trong PDF) và màn hình chấm bài chụp ảnh; AI đọc ảnh bài viết tay (tắt sẵn, chờ chủ dự án deploy rồi dán khoá Cloudflare vào Render để thử thật). Làm tiếp thì tạo nhánh mới từ đây |
 
 ## Bài thi trực tuyến
 
