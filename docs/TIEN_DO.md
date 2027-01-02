@@ -6,8 +6,7 @@ Cập nhật 02/01/2027. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 
 | Nhánh | Là gì |
 | --- | --- |
-| `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX, đáp án, cách chấm tự luận và thêm quét ảnh đề cùng ngày; 01/01/2027 làm bài trên mọi máy, cô theo dõi trực tiếp). Bản 02/01/2027 đã gộp vào đây: sửa đọc đề Văn (câu dính nhau, chú thích cuối trang, bài đọc trong PDF) và màn hình chấm bài chụp ảnh; AI đọc ảnh bài viết tay (đã deploy và bật 02/01/2027); đọc riêng từng kết quả để AI không sửa hộ số em tính sai; em tính sai một bước thì không gợi ý trọn điểm (`VER` lên 3, bài cũ được tính lại điểm gợi ý); trang của cô tự nối lại sau khi máy chủ khởi động lại. Làm tiếp thì tạo nhánh mới từ đây |
-| `sua-cham-ket-qua` | Tách từ `main`, **chờ chủ dự án cho gộp và deploy**: điểm gợi ý sát hơn khi em tính sai (`VER` lên 4) |
+| `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX, đáp án, cách chấm tự luận và thêm quét ảnh đề cùng ngày; 01/01/2027 làm bài trên mọi máy, cô theo dõi trực tiếp). Bản 02/01/2027 đã gộp vào đây: sửa đọc đề Văn (câu dính nhau, chú thích cuối trang, bài đọc trong PDF) và màn hình chấm bài chụp ảnh; AI đọc ảnh bài viết tay (đã deploy và bật 02/01/2027); đọc riêng từng kết quả để AI không sửa hộ số em tính sai; điểm gợi ý sát hơn khi em tính sai (`VER` là 4, bài cũ được tính lại điểm gợi ý); trang của cô tự nối lại sau khi máy chủ khởi động lại. Làm tiếp thì tạo nhánh mới từ đây |
 
 ## Bài thi trực tuyến
 
@@ -63,7 +62,7 @@ Chủ dự án chọn AI của Cloudflare (Workers AI, gói miễn phí) ngày 0
 - Ảnh hai số sai: bắt được cả hai. "= 38%" đọc cả dòng vẫn ra 36, đọc riêng ra 38, ô vàng hiện đúng mẩu đó. "6+5 = 13" vẫn bị chép thành "6 + 7 = 13", nhưng kết luận sai là đúng.
 - Một trang chữ viết tay giả có 10 phép tính, 8 phép sai: soát đủ 10/10, không báo oan chỗ nào, kết luận đúng cả 10. Chép nhầm số 5 thành chữ S một chỗ.
 - Hai ảnh tốn khoảng 2% lượt trong ngày, gần như trước. Trang có 10 ý mất khoảng một phút.
-- Điểm gợi ý câu 1 là 0,75 dù em sai cả hai ý. Lỗi này ở cách chia điểm khi đáp án không có thang điểm, sửa ở nhánh `sua-cham-ket-qua`: cùng bài đó còn 0,5.
+- Điểm gợi ý câu 1 là 0,75 dù em sai cả hai ý. Lỗi này ở cách chia điểm khi đáp án không có thang điểm, đã sửa: cùng bài đó còn 0,5.
 
 **Còn phải thử với AI thật:** chữ xấu, ảnh mờ hoặc xoay ngang, môn Văn.
 
