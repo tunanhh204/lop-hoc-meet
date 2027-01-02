@@ -92,13 +92,17 @@ function essay(q, key, text, photos = 0) {
 // ---- Bài chụp ảnh đã được AI đọc ----
 // Điểm gợi ý theo nhận xét từng ý của AI, vì AI hiểu cả lời văn và thấy được kết quả sai. Cách so ở trên để đối chiếu: hai bên nói ngược nhau thì nhắc cô xem lại ảnh.
 const LV = { du: 1, phan: 0.5, sai: 0 }, sign = (l, text) => require("crypto").createHash("sha1").update([...(l || []).map(x => x.t), text].join("\u0001")).digest("hex").slice(0, 16); // đáp án hoặc bài làm đổi chữ nào thì nhận xét cũ hết hiệu lực
+const coSo = (t, a) => { const S = new Set(toks(t).map(num)), l = toks(a).map(num); return l.length > 0 && l.every(y => S.has(y)); }; // trong t có đủ các con số của a
 function verdict(m, r, max, text) {
-  if (!r.steps || !r.steps.length || r.sig !== sign(m.ideas, text)) return; m.ideas = m.ideas.map((x, i) => { const s = r.steps[i]; if (!s || !s.v) return x; const f = s.v in LV ? LV[s.v] : x.max ? x.p / x.max : 0; return { ...x, p: r2(x.max * f), ai: s.v, why: s.t || "", ...(s.v === "du" && !x.p && [...x.miss, ...(x.step || [])].some(y => /=/.test(y)) || s.v === "sai" && x.p && x.p >= x.max * 0.7 ? { ngo: true } : {}) }; }); // ngo: hai cách so nói ngược nhau
+  if (!r.steps || !r.steps.length || r.sig !== sign(m.ideas, text)) return; m.ideas = m.ideas.map((x, i) => { const s = r.steps[i]; if (!s || !s.v) return x; const f = s.v in LV ? LV[s.v] : x.max ? x.p / x.max : 0;
+    if (s.v === "du" && (r.l || []).some(z => coSo(x.t, z.a) && !coSo(x.t, z.b))) return { ...x, p: r2(Math.min(x.p, x.max * LV.phan)), ai: s.v, why: s.t || "", ngo: true, lech: true }; // số trong đáp án chỉ có ở lần đọc cả dòng, đọc riêng lại ra số khác: không được tính là đủ
+    return { ...x, p: r2(x.max * f), ai: s.v, why: s.t || "", ...(s.v === "du" && !x.p && [...x.miss, ...(x.step || [])].some(y => /=/.test(y)) || s.v === "sai" && x.p && x.p >= x.max * 0.7 ? { ngo: true } : {}) };
+  }); // ngo: hai cách so nói ngược nhau
   const step = max >= 1 ? 0.25 : 0.05; m.p = r2(Math.min(max, Math.round(m.ideas.reduce((t, x) => t + x.p, 0) / step) * step));
 }
 
 // ---- Cả bài ----
-// content: { qs: [{ id, type, pts, text, opts }] }, key: { id: { a, sol, rubric } }, ans: { id: "B" | "ĐS-Đ" | "2,5" | { t, n, r } } (n: số ảnh, r: phần AI đọc từ ảnh), manual: { id: { p, note } }
+// content: { qs: [{ id, type, pts, text, opts }] }, key: { id: { a, sol, rubric } }, ans: { id: "B" | "ĐS-Đ" | "2,5" | { t, n, r } } (n: số ảnh, r: phần AI đọc từ ảnh, trong đó l là chỗ hai lần đọc ra hai số), manual: { id: { p, note } }
 function grade(content, key, ans, manual = {}, set = {}) {
   const marks = {}; let auto = 0, hand = 0, wait = 0, max = 0;
   for (const q of content.qs || []) {

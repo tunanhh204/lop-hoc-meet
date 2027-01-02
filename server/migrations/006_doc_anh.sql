@@ -2,7 +2,7 @@
 CREATE TABLE IF NOT EXISTS exam_reads (
   attempt_id text NOT NULL REFERENCES exam_attempts (id) ON DELETE CASCADE,
   q text NOT NULL,
-  pics jsonb NOT NULL DEFAULT '[]',         -- chữ đọc được của từng ảnh, theo đúng thứ tự: [{ i: mã ảnh, t: chữ }]
+  pics jsonb NOT NULL DEFAULT '[]',         -- chữ đọc được của từng ảnh, theo đúng thứ tự: [{ i: mã ảnh, t: chữ, l: chỗ hai lần đọc ra hai số [{ a, b, o: chỗ trong ảnh }], n: [số kết quả đã soát, tất cả], x: chưa soát được số nào }]
   steps jsonb NOT NULL DEFAULT '[]',        -- nhận xét từng ý của đáp án: [{ v: mức, t: lí do }]
   note text NOT NULL DEFAULT '',            -- lời nhận xét gợi ý để cô gửi em
   sig text NOT NULL DEFAULT '',             -- dấu của đáp án và bài làm lúc so: đổi một trong hai thì nhận xét cũ không dùng nữa
