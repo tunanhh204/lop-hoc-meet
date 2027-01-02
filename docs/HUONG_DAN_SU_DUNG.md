@@ -46,7 +46,7 @@ Bật chế độ tập trung trước khi giao bài thì em chỉ mở được
 - Muốn đọc cả lớp thì bấm **AI đọc hết** ở mục Kết quả. Cô mở bài khác để chấm trong lúc chờ, chỉ cần đừng đóng trang.
 - **AI có thể chép nhầm hoặc so nhầm.** Cô nhìn phần AI chép cạnh ảnh rồi mới chốt. Chưa chốt thì điểm chưa tính và em chưa thấy gì.
 - Đọc chưa đúng thì bấm **Đọc lại kỹ hơn**.
-- Mỗi ngày có một số lượt miễn phí, 7 giờ sáng có lượt mới. Hết lượt thì cô chấm bằng mắt như thường.
+- Mỗi ngày đọc miễn phí được khoảng 85 ảnh, 7 giờ sáng có lượt mới. Hết lượt thì cô chấm bằng mắt như thường. Mỗi ảnh mất khoảng nửa phút, cả lớp 40 ảnh thì chừng 20 đến 30 phút.
 - Ảnh rõ chữ, đủ sáng, chụp thẳng, mỗi trang một ảnh thì AI đọc đúng hơn.
 
 Đáp án tự luận viết mỗi ý một dòng thì máy so đúng hơn.

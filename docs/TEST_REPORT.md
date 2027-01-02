@@ -19,7 +19,7 @@ Làm thêm bằng tay:
 - Cắt dải trên một ảnh bài làm thật, để thẳng, nghiêng 4° và nghiêng ngược 3°: không chữ nào bị xẻ đôi.
 - Cố ý phá 4 chỗ (đưa đáp án vào lúc đọc ảnh, bỏ bước hỏi cô về ảnh cũ, để lọt nhận xét của AI sang trang của em, dùng nhận xét cũ khi đáp án đã đổi): lần nào bài thử cũng báo hỏng.
 
-**Chưa thử với AI thật.** Nơi viết mã không vào được Cloudflare, mọi bài thử dùng AI giả trả lời theo kịch bản. AI đọc chữ Việt viết tay đúng tới đâu, tốn bao nhiêu lượt mỗi ảnh thì phải thử trên trang thật. Ảnh chụp bị xoay ngang cũng chưa thử.
+**Thử với AI thật** trên trang thật, sau khi bật: một ảnh bài làm Toán 9, đi trọn vòng từ lúc em nộp tới lúc có điểm gợi ý. Con số và công thức đúng hết, sai vài chữ, điểm gợi ý khớp điểm chấm tay. Chi tiết ở [TIEN_DO](TIEN_DO.md). Chưa thử bài làm sai, chữ xấu, ảnh mờ, ảnh xoay ngang, môn Văn.
 
 ## Đọc đề Văn, chấm bài chụp ảnh (02/01/2027)
 

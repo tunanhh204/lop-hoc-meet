@@ -16,7 +16,7 @@ Tắt sẵn. Chỉ bật khi chủ dự án dán khoá Cloudflare vào Render, x
 - Màn hình chấm: phần so với đáp án đứng yên bên cạnh khi cô cuộn xem ảnh dài.
 - Bảng kết quả: bài chỉ có ảnh mà chưa đọc thì ghi "bài chụp ảnh", không ghi "gợi ý 0" nữa.
 
-Chưa biết AI đọc chữ Việt viết tay đúng tới đâu: mới thử bằng AI giả, phải thử trên ảnh thật rồi mới dùng để chấm.
+Đã thử trên một ảnh bài làm thật: con số và công thức đúng hết, sai vài chữ. Chưa thử bài làm sai, nên cô vẫn phải nhìn ảnh rồi mới chốt.
 
 ## Đọc đề Văn, chấm bài chụp ảnh (02/01/2027)
 

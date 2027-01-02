@@ -6,7 +6,7 @@ Cập nhật 02/01/2027. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 
 | Nhánh | Là gì |
 | --- | --- |
-| `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX, đáp án, cách chấm tự luận và thêm quét ảnh đề cùng ngày; 01/01/2027 làm bài trên mọi máy, cô theo dõi trực tiếp). Bản 02/01/2027 đã gộp vào đây: sửa đọc đề Văn (câu dính nhau, chú thích cuối trang, bài đọc trong PDF) và màn hình chấm bài chụp ảnh; AI đọc ảnh bài viết tay (tắt sẵn, chờ chủ dự án deploy rồi dán khoá Cloudflare vào Render để thử thật). Làm tiếp thì tạo nhánh mới từ đây |
+| `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX, đáp án, cách chấm tự luận và thêm quét ảnh đề cùng ngày; 01/01/2027 làm bài trên mọi máy, cô theo dõi trực tiếp). Bản 02/01/2027 đã gộp vào đây: sửa đọc đề Văn (câu dính nhau, chú thích cuối trang, bài đọc trong PDF) và màn hình chấm bài chụp ảnh; AI đọc ảnh bài viết tay (đã deploy và bật 02/01/2027). Làm tiếp thì tạo nhánh mới từ đây |
 
 ## Bài thi trực tuyến
 
@@ -32,7 +32,7 @@ Cập nhật 02/01/2027. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 - Em làm bài trên máy khác thì nối bằng mã hoặc cô cho vào, không có ô nhập tên. Người chưa từng vào lớp thì chưa có tên để cô chọn.
 - Quét ảnh không dùng dịch vụ ngoài: không mất phí, không gửi đề của cô đi đâu. Mô hình tự dạy thêm từ bộ PaddleOCR (giấy phép Apache 2.0), ghi công ở `server/lib/quet/1/GIAY_PHEP.txt`.
 
-### AI đọc ảnh bài viết tay: làm xong, chờ khoá để thử thật
+### AI đọc ảnh bài viết tay: đã bật, mới thử trên một ảnh thật
 
 Chủ dự án chọn AI của Cloudflare (Workers AI, gói miễn phí) ngày 02/01/2027. Mã ở `server/exam-ai.js`, `migrations/006_doc_anh.sql` (chỉ thêm), phần "AI đọc ảnh" trong `exam.js`, `exam-grade.js`, `exam-ui.js`, và `strips()` trong `exam-tool.js`.
 
@@ -43,7 +43,13 @@ Chủ dự án chọn AI của Cloudflare (Workers AI, gói miễn phí) ngày 0
 - AI chỉ gợi ý. Bài có ảnh không bao giờ được chốt hàng loạt.
 - Em phải thấy dòng báo trước khi gửi ảnh. Ảnh cũ chưa có dòng báo thì hỏi cô trước.
 
-**Chưa biết, phải thử trên ảnh thật:** AI đọc chữ Việt viết tay đúng tới đâu. Nơi viết mã không vào được Cloudflare nên mới thử bằng AI giả. Số ảnh đọc được mỗi ngày (khoảng 100 đến 150 với loại nhẹ, khoảng 30 với loại đọc kỹ) là ước tính theo bảng giá. Loại đọc kỹ (Qwen 3.8) có trong gói miễn phí hay không thì Cloudflare không ghi rõ; không có thì trang báo cho cô.
+**Thử thật ngày 02/01/2027**, trên trang thật, một ảnh bài làm Toán 9 (một trang, 10 dòng):
+- Mọi con số và công thức đúng. Điểm gợi ý 1/1, bằng điểm chủ dự án đã chấm tay.
+- Sai vài chữ. Loại thường: "dưới 6" thành "dưới 16", "tương đối" thành "tương ứng với". Loại đọc kỹ: bịa ra "tối thiểu để lên lớp" thay cho "từ 6 giờ trở lên". Cả hai chép luôn chữ em đã gạch bỏ. Loại đọc kỹ **không** tốt hơn rõ ràng.
+- Mỗi ảnh mất khoảng 30 đến 45 giây, phần lớn là lúc so với đáp án.
+- Loại thường tốn 114 lượt một ảnh (Cloudflare đếm), tức khoảng 85 đến 90 ảnh mỗi ngày. Loại đọc kỹ dùng được ở gói miễn phí, tốn khoảng 190 đến 290 lượt một ảnh.
+
+**Còn phải thử:** bài làm **sai** (ảnh vừa thử em làm đúng hết nên chưa biết AI có bắt được lỗi không), chữ xấu, ảnh mờ hoặc xoay ngang, môn Văn.
 
 Các cách khác đã xem và không dùng:
 
