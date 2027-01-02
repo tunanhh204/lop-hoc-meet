@@ -7,6 +7,7 @@ Cập nhật 02/01/2027. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 | Nhánh | Là gì |
 | --- | --- |
 | `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX, đáp án, cách chấm tự luận và thêm quét ảnh đề cùng ngày; 01/01/2027 làm bài trên mọi máy, cô theo dõi trực tiếp). Bản 02/01/2027 đã gộp vào đây: sửa đọc đề Văn (câu dính nhau, chú thích cuối trang, bài đọc trong PDF) và màn hình chấm bài chụp ảnh; AI đọc ảnh bài viết tay (đã deploy và bật 02/01/2027). Làm tiếp thì tạo nhánh mới từ đây |
+| `sau-khi-bat-ai` | Tách từ `main`, **chờ chủ dự án cho gộp và deploy**: đọc riêng từng kết quả để AI không sửa hộ số em tính sai; trang của cô tự nối lại sau khi máy chủ khởi động lại. Chưa thử phần đọc riêng này với AI thật trên trang thật |
 
 ## Bài thi trực tuyến
 
@@ -32,9 +33,9 @@ Cập nhật 02/01/2027. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 - Em làm bài trên máy khác thì nối bằng mã hoặc cô cho vào, không có ô nhập tên. Người chưa từng vào lớp thì chưa có tên để cô chọn.
 - Quét ảnh không dùng dịch vụ ngoài: không mất phí, không gửi đề của cô đi đâu. Mô hình tự dạy thêm từ bộ PaddleOCR (giấy phép Apache 2.0), ghi công ở `server/lib/quet/1/GIAY_PHEP.txt`.
 
-### AI đọc ảnh bài viết tay: đã bật, mới thử trên một ảnh thật
+### AI đọc ảnh bài viết tay: đã bật, mới thử trên hai ảnh
 
-Chủ dự án chọn AI của Cloudflare (Workers AI, gói miễn phí) ngày 02/01/2027. Mã ở `server/exam-ai.js`, `migrations/006_doc_anh.sql` (chỉ thêm), phần "AI đọc ảnh" trong `exam.js`, `exam-grade.js`, `exam-ui.js`, và `strips()` trong `exam-tool.js`.
+Chủ dự án chọn AI của Cloudflare (Workers AI, gói miễn phí) ngày 02/01/2027. Mã ở `server/exam-ai.js`, `migrations/006_doc_anh.sql` (chỉ thêm), phần "AI đọc ảnh" trong `exam.js`, `exam-grade.js`, `exam-ui.js`, và `strips()`, `results()` trong `exam-tool.js`.
 
 **Đã chốt cách làm:**
 - Chưa có khoá trên Render thì tắt hẳn: không nút, không dòng báo, không gửi gì.
@@ -43,13 +44,22 @@ Chủ dự án chọn AI của Cloudflare (Workers AI, gói miễn phí) ngày 0
 - AI chỉ gợi ý. Bài có ảnh không bao giờ được chốt hàng loạt.
 - Em phải thấy dòng báo trước khi gửi ảnh. Ảnh cũ chưa có dòng báo thì hỏi cô trước.
 
-**Thử thật ngày 02/01/2027**, trên trang thật, một ảnh bài làm Toán 9 (một trang, 10 dòng):
+**Lần thử một, 02/01/2027**, trên trang thật, một ảnh bài làm Toán 9 (một trang, 10 dòng), em làm đúng hết:
 - Mọi con số và công thức đúng. Điểm gợi ý 1/1, bằng điểm chủ dự án đã chấm tay.
 - Sai vài chữ. Loại thường: "dưới 6" thành "dưới 16", "tương đối" thành "tương ứng với". Loại đọc kỹ: bịa ra "tối thiểu để lên lớp" thay cho "từ 6 giờ trở lên". Cả hai chép luôn chữ em đã gạch bỏ. Loại đọc kỹ **không** tốt hơn rõ ràng.
 - Mỗi ảnh mất khoảng 30 đến 45 giây, phần lớn là lúc so với đáp án.
 - Loại thường tốn 114 lượt một ảnh (Cloudflare đếm), tức khoảng 85 đến 90 ảnh mỗi ngày. Loại đọc kỹ dùng được ở gói miễn phí, tốn khoảng 190 đến 290 lượt một ảnh.
 
-**Còn phải thử:** bài làm **sai** (ảnh vừa thử em làm đúng hết nên chưa biết AI có bắt được lỗi không), chữ xấu, ảnh mờ hoặc xoay ngang, môn Văn.
+**Lần thử hai, cùng ngày**, vẫn ảnh đó nhưng sửa hai số thành sai ("6+5 = 13", "= 38%"):
+- Ý a: AI bắt được lỗi, nhưng chép nhầm thành "6 + 7 = 13".
+- Ý b: **không bắt được**. Cả hai loại AI đều chép "= 38%" thành "= 36%" rồi cho đủ điểm. AI thấy cả phép tính thì tự tính, chép số đúng thay cho số em viết. Dặn trong câu hỏi là không được sửa cũng không ăn thua.
+- Đưa riêng mẩu "= 38%" thì lần nào cũng đọc đúng 38.
+
+**Cách sửa** (nhánh `sau-khi-bat-ai`): trang của cô tự tìm dấu bằng viết tay, cắt riêng phần sau nó (`results()`), máy chủ cho AI đọc thêm một lần rồi đối chiếu (`check()` trong `exam-ai.js`). Lệch thì lấy số đọc riêng và hiện mẩu ảnh cho cô. Thử việc tìm dấu bằng: ảnh thật 3/3 kết quả, kể cả nghiêng, tối, thu nhỏ; 120 trang giả chữ viết tay được 1.040/1.042. Giả lập 20.000 bài có số bị sửa hộ: bắt được 95%, báo oan dưới 0,2%.
+
+**Còn hở:** số nằm **trước** dấu bằng không được đọc riêng; mỗi ảnh chỉ soát 24 kết quả đầu; ảnh xoay ngang thì không tìm được dấu bằng (khi đó trang nói là chưa soát được).
+
+**Còn phải thử với AI thật:** lại ảnh hai số sai sau khi deploy, số lượt tốn thêm cho mỗi ảnh, chữ xấu, ảnh mờ hoặc xoay ngang, môn Văn.
 
 Các cách khác đã xem và không dùng:
 
@@ -76,12 +86,13 @@ Các cách khác đã xem và không dùng:
 ### Chưa làm được
 
 - Bảng số liệu trong ảnh đề: giữ thành hình. Hình vẽ bằng TikZ trong LaTeX: trang báo đúng câu để cô dán hình vào.
-- Chấm tự luận bằng AI: chưa làm, vì cần khoá API riêng và phải gửi bài của học sinh ra ngoài.
+- AI mới so bài **chụp ảnh**. Bài tự luận em gõ chữ thì vẫn so bằng công thức và từ khoá, không gửi cho AI.
 - Máy không hiểu lập luận. Bài chứng minh hình học chỉ so được các quan hệ và từ khoá, cô vẫn phải đọc.
 
 ## Chờ chủ dự án
 
 - Thử bản 3.0 trên một máy với phòng Meet thật, theo [các bước này](HUONG_DAN_SU_DUNG.md#thử-trước-với-một-máy).
+- Cho gộp nhánh `sau-khi-bat-ai` vào `main` và deploy, rồi thử lại ảnh có hai số sai trong lớp Demo Test. Thử xong thì xoá bài thử.
 - Gửi lại link lớp để mỗi em tích lại một lần. Khi cả lớp đã lên 3.0 thì công bố bản tối thiểu 3.0.0.
 - Chạy thử phần mềm Windows 0.2.1 trên máy thật và gửi lại kết quả. Có kết quả rồi mới nối phần mềm với lớp học.
 - Có máy Mac thật thì mới làm được bản cài cho Mac.

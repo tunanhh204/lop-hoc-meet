@@ -2,6 +2,27 @@
 
 Ngày 25/12/2026. Môi trường: Linux, Chrome for Testing 159, Brave 1.102.72 (nhân Chromium 160), Node 22, PostgreSQL 16.
 
+## Đọc riêng từng kết quả; trang của cô tự nối lại (02/01/2027)
+
+| Bộ thử | Kết quả |
+| --- | --- |
+| Hàm lõi, đọc đề, chấm, quét ảnh (`test:unit`), thêm 2 bài | 72/72 |
+| AI đọc ảnh, API (`exam-ai`), thêm 1 bài | 14/14 |
+| AI đọc ảnh trên trình duyệt (`exam-ai-ui`), thêm 2 bài | 7/7 |
+| Trang của cô, trang vào lớp (`ui`, `browser`), thêm 1 bài | 28/28 |
+| Bài thi API, nối máy (`exam`, `exam-live`) | 30/30 |
+| Bài thi trên trình duyệt (`exam-ui`) | 19/19 |
+| Tài khoản, đồng ý, tập trung, nâng cấp | 75/75 |
+| Extension thật trong Meet giả lập, phần bài thi (`e2e-thi`) | 3/3 |
+
+Làm thêm bằng tay:
+- **Tìm kết quả viết tay trong ảnh**: ảnh bài làm thật ở 6 cảnh (nguyên bản, nén, nghiêng 4° và ngược 5°, tối nửa trang, thu nhỏ) đều tìm đủ 3/3. 120 trang giả chữ viết tay trên giấy trắng, giấy kẻ, ô li: 1.040/1.042, không cắt nhầm chỗ nào.
+- **Đối chiếu hai lần đọc**: giả lập 20.000 bài, 110.000 kết quả, có mẩu cắt sót và cắt thừa. Số bị AI sửa hộ thì bắt được 95%, báo oan dưới 0,2%.
+- Cố ý phá 4 chỗ (trang chỉ có một hai kết quả, đưa cả phép tính đi, im lặng khi không cắt được, tin số AI chép cả dòng): lần nào bài thử cũng báo hỏng.
+- Bài thử "máy chủ trả lời lỗi 503 lúc khởi động lại" chạy trên trang cũ thì trượt, trên trang mới thì đạt. Lỗi này gặp thật trên trang đang chạy.
+
+**Chưa thử với AI thật:** phần đọc riêng mới chạy với AI giả. Trước khi viết, đã đưa từng mẩu cắt tay cho AI thật đọc: đúng cả.
+
 ## AI đọc ảnh bài viết tay (02/01/2027)
 
 | Bộ thử | Kết quả |
@@ -19,7 +40,7 @@ Làm thêm bằng tay:
 - Cắt dải trên một ảnh bài làm thật, để thẳng, nghiêng 4° và nghiêng ngược 3°: không chữ nào bị xẻ đôi.
 - Cố ý phá 4 chỗ (đưa đáp án vào lúc đọc ảnh, bỏ bước hỏi cô về ảnh cũ, để lọt nhận xét của AI sang trang của em, dùng nhận xét cũ khi đáp án đã đổi): lần nào bài thử cũng báo hỏng.
 
-**Thử với AI thật** trên trang thật, sau khi bật: một ảnh bài làm Toán 9, đi trọn vòng từ lúc em nộp tới lúc có điểm gợi ý. Con số và công thức đúng hết, sai vài chữ, điểm gợi ý khớp điểm chấm tay. Chi tiết ở [TIEN_DO](TIEN_DO.md). Chưa thử bài làm sai, chữ xấu, ảnh mờ, ảnh xoay ngang, môn Văn.
+**Thử với AI thật** trên trang thật, sau khi bật: một ảnh bài làm Toán 9, đi trọn vòng từ lúc em nộp tới lúc có điểm gợi ý. Con số và công thức đúng hết, sai vài chữ, điểm gợi ý khớp điểm chấm tay. Ảnh thứ hai có hai số sai thì AI chỉ bắt được một, xem mục trên và [TIEN_DO](TIEN_DO.md). Chưa thử chữ xấu, ảnh mờ, ảnh xoay ngang, môn Văn.
 
 ## Đọc đề Văn, chấm bài chụp ảnh (02/01/2027)
 

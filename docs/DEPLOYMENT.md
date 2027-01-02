@@ -40,7 +40,7 @@ Kiểm tra: mở bài làm có ảnh, thấy nút **AI đọc ảnh** là đã b
 
 Tắt: xoá một trong hai biến. Chữ AI đã đọc vẫn còn, không ảnh nào được gửi thêm. Khoá bị lộ thì xoá khoá đó trên Cloudflare rồi tạo khoá mới.
 
-Cloudflare đổi loại AI thì đặt `AI_MODEL` (đọc thường và so) hoặc `AI_MODEL_KY` (đọc kỹ) thành tên loại mới, không cần sửa mã.
+Cloudflare đổi loại AI thì đặt `AI_MODEL` (đọc thường và so) hoặc `AI_MODEL_KY` (nút Đọc lại bằng AI khác) thành tên loại mới, không cần sửa mã.
 
 ## Ngay sau khi lên 3.0
 

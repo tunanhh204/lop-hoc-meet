@@ -1,5 +1,16 @@
 # Thay đổi
 
+## AI không sửa hộ số em tính sai; trang theo dõi tự nối lại (02/01/2027)
+
+### Sửa
+- **AI chép số đúng thay cho số em viết sai.** Thử thật: em ghi "= 38%", AI thấy cả phép tính thì tự tính rồi chép thành "= 36%" và cho đủ điểm. Giờ máy cắt riêng phần sau mỗi dấu bằng cho AI đọc thêm một lần. Hai lần ra hai số khác nhau thì máy lấy số đọc riêng, và hiện đúng mẩu ảnh đó ở ô **Cô nhìn kỹ chỗ này**.
+- AI nói "đủ" mà số đọc riêng khác đáp án thì ý đó ghi "cô xem ảnh" và không được gợi ý trọn điểm.
+- Máy soát được mấy kết quả thì nói mấy. Không soát được thì có dòng nhắc cô nhìn kỹ.
+- **Trang của cô không tự nối lại sau khi máy chủ khởi động lại.** Trang ghi "Mất kết nối, đang nối lại…" mãi, danh sách em đứng yên tới khi cô tải lại trang. Giờ tự nối lại được.
+
+### Đổi
+- Nút **Đọc lại kỹ hơn** đổi tên thành **Đọc lại bằng AI khác**: thử thật thì loại AI kia không đọc kỹ hơn, chỉ là một loại khác để so.
+
 ## AI đọc ảnh bài viết tay (02/01/2027)
 
 Tắt sẵn. Chỉ bật khi chủ dự án dán khoá Cloudflare vào Render, xem [DEPLOYMENT](DEPLOYMENT.md#bật-ai-đọc-ảnh-bài-viết-tay).

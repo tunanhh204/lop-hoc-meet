@@ -102,7 +102,7 @@ File đề đọc ngay trong trình duyệt của cô, máy chủ chỉ nhận c
 | `POST exam-copy`, `exam-delete` | `x`, `class`; `x` |
 | `GET exam-results?x=`, `exam-paper?a=`, `exam-photo?p=`, `exam-link?x=` | Kết quả cả lớp, bài của một em, ảnh, link |
 | `POST exam-mark` | `a`, `marks{câu: {p, note?}}` |
-| `POST exam-read` | `a`, `q`, `p` (mã ảnh), `pics?` (ảnh đã cắt dải), `ky?` (đọc kỹ), `ok?` (cô đã báo em). AI đọc một ảnh. 409 `hoi`: ảnh gửi trước khi có dòng báo; 429 `het`: hết lượt trong ngày; 502 `khoa`: khoá Cloudflare có vấn đề |
+| `POST exam-read` | `a`, `q`, `p` (mã ảnh), `pics?` (ảnh đã cắt dải), `kq?` (tối đa 3 ảnh xếp các mẩu "= kết quả"), `hang?` (chỗ của từng mẩu: `[x, y, rộng, cao, thứ tự đọc]`), `hong?: 1` (trang không cắt được mẩu), `ky?` (loại AI khác), `ok?` (cô đã báo em). AI đọc một ảnh, có `kq` thì đọc riêng rồi đối chiếu. Chỗ lệch nằm ở `reads[câu].l` của `exam-paper`, số đã soát ở `so`, chưa soát được thì `x`. 409 `hoi`: ảnh gửi trước khi có dòng báo; 429 `het`: hết lượt trong ngày; 502 `khoa`: khoá Cloudflare có vấn đề |
 | `POST exam-judge` | `a`, `q`. So chữ đã đọc với đáp án, trả điểm gợi ý mới. Không đổi điểm cô đã chốt |
 | `POST exam-approve` | `x`. Chốt điểm máy gợi ý, trừ bài có ảnh hoặc có ý ngược |
 | `POST exam-accept` | `x`, `q`, `v`. Coi thêm một câu trả lời là đúng và chấm lại cả lớp |

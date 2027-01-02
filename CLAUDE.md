@@ -56,11 +56,12 @@ export TEST_DATABASE_URL=postgres://postgres:$MK@127.0.0.1:5432/postgres
 - Số nhỏ trong ảnh (CH₃, 10⁸, cm³) nhận ra bằng vị trí và cỡ nét, ở `tiny()` trong `exam-scan.js`. Sửa chỗ này thì thử lại đề Hoá, Lý lẫn chữ Việt có dấu, vì mẩu vỡ của chữ và dấu thanh trông rất giống số nhỏ.
 - Công thức máy không chắc thì giữ hình cắt từ ảnh, đừng hạ ngưỡng này: hiện sai công thức nguy hiểm hơn hiện hình.
 - Đổi cách chấm (`exam-grade.js`, `exam-formula.js`) thì tăng `VER` để bài cũ được chấm lại. Không đụng điểm cô đã chốt (`manual`).
-- AI đọc ảnh (`exam-ai.js`): lần hỏi để đọc không được kèm đề hay đáp án, thấy rồi thì AI "đọc" ra đúng số của đáp án. Nhận xét của AI không được lọt sang trang của em. Thử bằng AI giả `test/ai-gia.js`, không gọi Cloudflare thật trong bài thử. Loại AI bị Cloudflare bỏ thì đổi `AI_MODEL`, xem danh sách ở trang Workers AI changelog.
+- AI đọc ảnh (`exam-ai.js`): lần hỏi để đọc không được kèm đề hay đáp án, thấy rồi thì AI "đọc" ra đúng số của đáp án. Thấy cả phép tính thì AI cũng tự tính rồi chép số đúng thay cho số em viết sai, nên kết quả sau mỗi dấu bằng phải được đọc riêng (`results()` ở `exam-tool.js`, `check()` ở `exam-ai.js`), không được gửi kèm phép tính; soát hụt thì phải nói, đừng im lặng. Nhận xét của AI không được lọt sang trang của em. Thử bằng AI giả `test/ai-gia.js`, không gọi Cloudflare thật trong bài thử. Loại AI bị Cloudflare bỏ thì đổi `AI_MODEL`, xem danh sách ở trang Workers AI changelog.
 - Nội dung câu hỏi hiện bằng `ExamView`, không dùng `innerHTML`.
 - Trang của cô có `zoom` trong CSS, tính toạ độ và `vh` phải chia lại.
 - Extension 3.0 không cần sửa cho phần bài thi: nút Làm bài đi qua danh sách "Trang cô cho phép". Extension so cả phần sau dấu `?`, nên `sites()` trong `exam.js` phải kèm cả link chữ ký cũ.
 - Làm bài trên máy khác (`exam-live.js`): em được nhận ra bằng khoá trong trình duyệt, không có ô nhập tên. Mỗi lúc chỉ một trang giữ bài; đổi máy thì `rev` nhảy một bậc để bản nháp cũ không đè lên. Sửa chỗ này thì thử cả cảnh mất mạng rồi đổi máy.
 - Điện thoại: sang app khác là trang bị ngủ, mở máy ảnh cũng làm trang bị ẩn. Đừng tính nhầm là rời trang hay mất kết nối.
+- Đường truyền trực tiếp của trang cô (`live()` trong `dashboard.html`): máy chủ trả lời lỗi thì trình duyệt đóng hẳn `EventSource`, phải tự mở cái mới. Render trả lời lỗi như vậy mỗi lần khởi động lại.
 - Nhận tin gửi lên thì phải ghép đủ gói rồi mới đổi ra chữ (`body()` trong `server.js`), không thì chữ có dấu bị vỡ thành "��".
 - Chú thích `//` ở giữa một dòng dài sẽ nuốt mất phần code phía sau. Dùng `/* */`.
