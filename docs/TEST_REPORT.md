@@ -2,6 +2,25 @@
 
 Ngày 25/12/2026. Môi trường: Linux, Chrome for Testing 159, Brave 1.102.72 (nhân Chromium 160), Node 22, PostgreSQL 16.
 
+## AI đọc ảnh bài viết tay (02/01/2027)
+
+| Bộ thử | Kết quả |
+| --- | --- |
+| Hàm lõi, đọc đề, chấm, quét ảnh (`test:unit`), thêm 1 bài | 70/70 |
+| AI đọc ảnh, API (`exam-ai`), **mới** | 13/13 |
+| AI đọc ảnh trên trình duyệt (`exam-ai-ui`), **mới** | 5/5 |
+| Bài thi API, nối máy (`exam`, `exam-live`) | 30/30 |
+| Bài thi trên trình duyệt (`exam-ui`) | 19/19 |
+| Tài khoản, đồng ý, tập trung, nâng cấp | 75/75 |
+| Trang của cô, trang vào lớp (`ui`, `browser`) | 27/27 |
+| Extension thật trong Meet giả lập, phần bài thi (`e2e-thi`) | 3/3 |
+
+Làm thêm bằng tay:
+- Cắt dải trên một ảnh bài làm thật, để thẳng, nghiêng 4° và nghiêng ngược 3°: không chữ nào bị xẻ đôi.
+- Cố ý phá 4 chỗ (đưa đáp án vào lúc đọc ảnh, bỏ bước hỏi cô về ảnh cũ, để lọt nhận xét của AI sang trang của em, dùng nhận xét cũ khi đáp án đã đổi): lần nào bài thử cũng báo hỏng.
+
+**Chưa thử với AI thật.** Nơi viết mã không vào được Cloudflare, mọi bài thử dùng AI giả trả lời theo kịch bản. AI đọc chữ Việt viết tay đúng tới đâu, tốn bao nhiêu lượt mỗi ảnh thì phải thử trên trang thật. Ảnh chụp bị xoay ngang cũng chưa thử.
+
 ## Đọc đề Văn, chấm bài chụp ảnh (02/01/2027)
 
 | Bộ thử | Kết quả |
@@ -107,7 +126,7 @@ Lỗi tự tìm ra khi thử và đã sửa: mặt bàn gỗ nâu đỏ bị tư
 
 **Chưa thử được:** bộ dịch thật của Chrome, Edge (mới thử bằng bản giả), camera điện thoại thật, phòng Meet thật, Windows thật, Cốc Cốc.
 
-**Không làm được:** đọc chữ viết tay trong ảnh; tách bảng số liệu trong ảnh thành chữ (giữ thành hình); hiện hình vẽ TikZ trong LaTeX và hình chỉ chứa lệnh EMF+ (hiếm gặp). Trang báo đúng câu để cô dán hình.
+**Không làm được:** đọc chữ viết tay trong ảnh đề; tách bảng số liệu trong ảnh thành chữ (giữ thành hình); hiện hình vẽ TikZ trong LaTeX và hình chỉ chứa lệnh EMF+ (hiếm gặp). Trang báo đúng câu để cô dán hình.
 
 ## Đọc trước
 

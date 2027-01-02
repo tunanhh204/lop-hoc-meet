@@ -54,6 +54,7 @@ Mẫu đầy đủ ở [.env.example](.env.example). Thiếu một trong bốn b
 | `BREVO_API_KEY`, `MAIL_FROM` | Gửi email quên mật khẩu |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Đăng nhập bằng Google. Redirect URI: `<địa chỉ trang>/api/google/callback` |
 | `EXAM_PHOTO_MB` | Tuỳ chọn. Tổng dung lượng ảnh bài viết tay, mặc định 150 MB |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Tuỳ chọn. Bật AI đọc ảnh bài viết tay, cách lấy ở [DEPLOYMENT](docs/DEPLOYMENT.md). Thiếu một biến thì phần này tắt |
 
 ## Tài khoản
 

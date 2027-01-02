@@ -113,7 +113,7 @@ const $=i=>document.getElementById(i),store={get:k=>{try{return localStorage.get
 const norm=x=>{const m=/[a-z]{3}-[a-z]{4}-[a-z]{3}/i.exec(x||"");return m?m[0].toLowerCase():""},esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c])),nm=s=>s.name||"Chưa có tên",tm=t=>new Date(t).toLocaleString("vi-VN");
 let K=false,C="",es,ses=null,L=[],tt,CLS=null,CLASSES=[],BOSS=false,editId=null,pickColor="pink";
 const toast=(t,ms=3500)=>{($("dlg").open?$("dlg"):document.body).append($("toast"));$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,ms)};
-async function api(p,b){const r=await fetch("/api/c/"+p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json"},body:b&&JSON.stringify(b)}).catch(()=>{throw Error("Không kết nối được máy chủ")});if(!r.ok){const e=Error((await r.json().catch(()=>({}))).error||"Lỗi "+r.status);e.s=r.status;throw e}return r}
+async function api(p,b){const r=await fetch("/api/c/"+p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json"},body:b&&JSON.stringify(b)}).catch(()=>{throw Error("Không kết nối được máy chủ")});if(!r.ok){const d=await r.json().catch(()=>({})),e=Error(d.error||"Lỗi "+r.status);e.s=r.status;e.d=d;throw e}return r}
 const json=async(p,b)=>(await api(p,b)).json(),run=f=>async e=>{const b=e&&e.currentTarget,go=async()=>{try{await f(e)}catch(x){toast(x.message,6000)}};return b&&b.tagName==="BUTTON"?busy(b,go):go()};
 const btn=(t,c,f)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.className="sm "+c;b.onclick=run(f);return b};
 // ---- Đăng nhập ----

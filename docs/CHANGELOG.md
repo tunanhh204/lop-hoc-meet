@@ -1,5 +1,23 @@
 # Thay đổi
 
+## AI đọc ảnh bài viết tay (02/01/2027)
+
+Tắt sẵn. Chỉ bật khi chủ dự án dán khoá Cloudflare vào Render, xem [DEPLOYMENT](DEPLOYMENT.md#bật-ai-đọc-ảnh-bài-viết-tay).
+
+### Thêm
+- Màn hình chấm có nút **AI đọc ảnh**: AI chép chữ viết tay trong ảnh ra thành chữ và công thức, rồi so từng ý với đáp án. Mỗi ý ghi đủ, một phần, sai hay chưa thấy, kèm lí do. Điểm chỉ là gợi ý, cô vẫn bấm **Chốt**.
+- Chữ AI chép hiện ngay cạnh ảnh để cô so. Hai cách so nói ngược nhau thì có dòng nhắc cô xem lại ảnh.
+- AI gợi ý một lời nhận xét, cô bấm một nút để đưa vào ô nhận xét rồi sửa. Cô không bấm thì em không thấy.
+- Mục Kết quả có nút **AI đọc hết** cho cả lớp: chạy lần lượt từng câu, có thanh tiến độ, có nút Dừng, cô mở bài khác để chấm thì vẫn chạy tiếp.
+- **Đọc lại kỹ hơn** dùng loại AI mạnh hơn, tốn nhiều lượt hơn.
+- Trang làm bài và trang chụp bằng điện thoại báo cho em biết ảnh được AI đọc. Ảnh gửi trước khi có dòng báo này thì trang hỏi cô đã báo em chưa rồi mới đọc.
+
+### Đổi
+- Màn hình chấm: phần so với đáp án đứng yên bên cạnh khi cô cuộn xem ảnh dài.
+- Bảng kết quả: bài chỉ có ảnh mà chưa đọc thì ghi "bài chụp ảnh", không ghi "gợi ý 0" nữa.
+
+Chưa biết AI đọc chữ Việt viết tay đúng tới đâu: mới thử bằng AI giả, phải thử trên ảnh thật rồi mới dùng để chấm.
+
 ## Đọc đề Văn, chấm bài chụp ảnh (02/01/2027)
 
 ### Sửa

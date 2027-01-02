@@ -107,7 +107,9 @@ Chỉ thêm, không sửa, không xoá: `server/migrations/003_meet_focus.sql`. 
 | `extension_releases`, `extension_update_logs`, `audit_logs` | Cùng tên |
 | | `class_students`: một em học nhiều lớp |
 
-Bài thi (`server/migrations/004_bai_thi.sql`): `exams` (đề, đáp án ở cột riêng), `exam_images`, `exam_attempts` (bài làm, điểm máy, điểm cô chốt), `exam_photos`. Thêm ở `005_may_lam_bai.sql`: `exam_devices` (máy nối thêm của từng em), cột `exam_attempts.devs` (đã làm trên máy nào) và `away_log` (từng lần rời trang).
+Bài thi (`server/migrations/004_bai_thi.sql`): `exams` (đề, đáp án ở cột riêng), `exam_images`, `exam_attempts` (bài làm, điểm máy, điểm cô chốt), `exam_photos`. Thêm ở `005_may_lam_bai.sql`: `exam_devices` (máy nối thêm của từng em), cột `exam_attempts.devs` (đã làm trên máy nào) và `away_log` (từng lần rời trang). Thêm ở `006_doc_anh.sql`: `exam_reads` (chữ AI chép từ ảnh, nhận xét từng ý), `ai_usage` (lượt AI dùng mỗi ngày), cột `exam_photos.told` (em đã thấy dòng báo ảnh được AI đọc).
+
+AI đọc ảnh bài viết tay: trang của cô cắt ảnh thành các dải ngang (`strips()` trong `exam-tool.js`, vì AI thu nhỏ ảnh trước khi xem) → máy chủ gửi cho Cloudflare (`exam-ai.js`) → lưu vào `exam_reads` → `grade()` trong `exam-grade.js` ghép chữ này với bài gõ rồi chấm gợi ý như thường, có nhận xét từng ý của AI thì theo nhận xét đó. `sig` là dấu của đáp án và bài làm lúc so: đổi một trong hai thì nhận xét cũ tự hết hiệu lực.
 
 Đề được đọc trong trình duyệt của cô vì máy chủ miễn phí chỉ có 0,1 CPU và 512 MB RAM; file nặng không làm chậm lớp đang học.
 

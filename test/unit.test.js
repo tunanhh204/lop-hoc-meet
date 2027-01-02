@@ -35,3 +35,11 @@ test("Gói zip kéo thả được: manifest.json nằm ngay ở gốc, mã nh�
   assert.equal(info.id, "ffajloiaphoedjpggdjddckcogchlddc"); assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname, "../server/tien-ich.json"))).id, info.id);
 });
 test("Phiên bản trình duyệt tối thiểu ở trang vào lớp khớp với manifest", () => { const fs = require("fs"), path = require("path"); assert.equal(/const OLDEST = (\d+)/.exec(fs.readFileSync(path.join(__dirname, "../server/ui.js"), "utf8"))[1], JSON.parse(fs.readFileSync(path.join(__dirname, "../extension/manifest.json"))).minimum_chrome_version); });
+test("Câu trả lời của AI: đọc được nhiều kiểu viết, bỏ phần nghĩ thầm, không chép lời lặp, không lẫn dấu riêng của phần mềm", () => {
+  const AI = require("../server/exam-ai"), v = (s, n) => AI.parse(s, n).steps.map(x => x && x.v), R = String.raw;
+  assert.deepEqual(v("Ý 1 | ĐỦ | có\nÝ 2 | MỘT PHẦN | thiếu đơn vị\nÝ 3 | SAI | nhầm dấu\nÝ 4 | THIẾU | không thấy", 4), ["du", "phan", "sai", "thieu"]); assert.deepEqual(v("| **Ý 1** | Đủ | có |\n- Ý 2 (0,5 điểm): sai – em ghi 12\n3. thiếu: không thấy\nÝ 9 | ĐỦ | thừa", 4), ["du", "sai", "thieu", null]); assert.deepEqual(v("<think>Ý 1 | SAI | thử</think>Ý 1 | ĐÚNG | có", 1), ["du"]); assert.deepEqual(v("Xin chào cô", 2), [null, null]);
+  const o = AI.parse(R`Ý 1 | SAI | em ghi \(5+3=9\), đúng là $8$
+NHẬN XÉT | Em nhầm $\frac{14}{40}\cdot 100\%=35\%$.
+Em xem lại nhé.`, 1); assert.equal(o.steps[0].t, "em ghi $5+3=9$, đúng là $8$"); assert.equal(o.note, "Em nhầm (14/40)·100%=35%. Em xem lại nhé.");
+  assert.equal(AI.tidy("```\nBÀI LÀM:\na) \\(N = 40\\)\n```"), "a) $N = 40$"); assert.equal(AI.tidy("KHÔNG CÓ CHỮ."), ""); assert.equal(AI.tidy("x\n" + "= 5\n".repeat(50)).split("\n").length, 4); assert.ok(!AI.tidy("[[hinh:abc]] [[bang]]a[[/bang]]").includes("[[")); assert.equal(AI.flat("Cho [[hinh:ab12:300]] x<sup>2</sup>", 99), "Cho  [hình]  x^2");
+});

@@ -35,6 +35,18 @@ const ExamTool = (() => {
       const o = await pack(c); return { id: o.id, w };
     } catch (e) { console.warn("Hình", x.kind, e.message); x.why ||= e.name; return null; }
   }
+  // Ảnh bài viết tay gửi cho AI: cắt thành các dải ngang, vì AI thu nhỏ ảnh lại rồi mới xem, để cả trang thì nét chữ mất hết.
+  // Đường cắt lượn theo khoảng trống giữa hai dòng nên không xẻ đôi chữ, kể cả khi ảnh chụp nghiêng.
+  async function strips(blob) {
+    const bm = await bitmap(blob), k = Math.min(1, 1400 / bm.width, 3600 / bm.height), W = Math.max(1, Math.round(bm.width * k)), H = Math.max(1, Math.round(bm.height * k)), n = Math.min(6, Math.max(1, Math.ceil(H / W * 2 - 0.15))), can = h => { const c = document.createElement("canvas"); c.width = W; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }); g.fillStyle = "#fff"; g.fillRect(0, 0, W, h); return [c, g]; }, [c, g] = can(H); g.imageSmoothingQuality = "high"; g.drawImage(bm, 0, 0, W, H); if (bm.close) bm.close(); if (n === 1) return [c.toDataURL("image/jpeg", 0.85)];
+    // Bản đồ nét chữ, mỗi ô 8 x 4 điểm: chỉ đếm chênh lệch sáng tối theo chiều ngang, nên dòng kẻ của vở và bóng tay không bị coi là chữ
+    const X = Math.ceil(W / 8), Y = Math.ceil(H / 4), ink = new Float32Array(X * Y), d = g.getImageData(0, 0, W, H).data, lum = i => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; for (let y = 0; y < H; y++) for (let x = 2; x < W; x++) { const i = (y * W + x) * 4, v = Math.abs(lum(i) - lum(i - 8)); if (v > 14) ink[(y >> 2) * X + (x >> 3)] += v; }
+    const cuts = [new Array(X).fill(0)]; for (let s = 1; s < n; s++) { // đi từ mép trái sang mép phải theo lối ít mực nhất
+      const a = Math.round(Y * (s - 0.3) / n), h = Math.round(Y * 0.6 / n), way = []; let t = new Float32Array(h); for (let x = 0; x < X; x++) { const u = new Float32Array(h), w = new Int8Array(h); for (let y = 0; y < h; y++) { let m = t[y], z = 0; if (y && t[y - 1] + 12 < m) { m = t[y - 1] + 12; z = -1; } if (y < h - 1 && t[y + 1] + 12 < m) { m = t[y + 1] + 12; z = 1; } u[y] = m + ink[(a + y) * X + x] + Math.abs(y - h / 2) * 0.05; w[y] = z; } way.push(w); t = u; }
+      let y = t.indexOf(Math.min(...t)); const l = []; for (let x = X - 1; x >= 0; x--) { l[x] = (a + y) * 4 + 2; y += way[x][y]; } cuts.push(l); }
+    cuts.push(new Array(X).fill(H)); const at = (cuts[1][X >> 1] * W + (W >> 1)) * 4, paper = `rgb(${d[at]},${d[at + 1]},${d[at + 2]})`, out = cuts.slice(1).map((b, i) => { const t = cuts[i], y0 = Math.min(...t), h = Math.max(...b) - y0, [o, z] = can(h); z.drawImage(c, 0, y0, W, h, 0, 0, W, h); z.fillStyle = paper; for (let x = 0; x < X; x++) { z.fillRect(x * 8, 0, 8, t[x] - y0); z.fillRect(x * 8, b[x] - y0, 8, h); } return o; }); // phần của dải bên cạnh được tô màu giấy
+    let l = out.map(o => o.toDataURL("image/jpeg", 0.85)); if (l.reduce((m, x) => m + x.length, 0) > 2.6e6) l = out.map(o => o.toDataURL("image/jpeg", 0.6)); return l;
+  }
   // Thay số thứ tự hình bằng mã hình thật; hình không đọc được thì báo ở đúng câu đó
   async function images(e, list, say) {
     const done = new Map(), all = new Set(), scan = t => { for (const m of (t || "").matchAll(/\[\[hinh:(\d+)(?::(\d+))?\]\]/g)) all.add(m[1] + ":" + (m[2] || "")); }; e.items.forEach(x => [x.text, x.sol, ...x.opts, ...(x.rubric || []).map(r => r.t)].forEach(scan)); e.ctxs.forEach(scan); let n = 0; for (const k of all) { const [i, w] = k.split(":"); if (++n % 4 === 0) say(`Đang chuyển hình ${n}/${all.size}…`); done.set(k, await picture(list[+i] || {}, +w || 0)); }
@@ -169,5 +181,5 @@ const ExamTool = (() => {
   }
   const save = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name.replace(/[\\/:*?"<>|]+/g, " ").trim(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); };
   const sample = () => save(book([{ name: "Câu hỏi", widths: [6, 50, 18, 18, 18, 18, 12, 9, 40], rows: [["STT", "Câu hỏi", "A", "B", "C", "D", "Đáp án", "Điểm", "Lời giải"], [1, "Đơn vị cấu tạo của cơ thể sống là", "mô", "tế bào", "cơ quan", "hệ cơ quan", "B", 0.5, "Tế bào là đơn vị cơ sở."], [2, "Nghiệm dương của $x^2=9$ là", "1", "2", "3", "9", "C", 0.5, ""], [3, "Xét các ý sau về số 12", "là số chẵn", "chia hết cho 5", "chia hết cho 3", "là số nguyên tố", "ĐSĐS", 1, "Câu đúng sai: ghi Đ hoặc S cho từng ý"], [4, "Tính 5 : 2", "", "", "", "", "2,5", 1, "Câu trả lời ngắn: để trống A, B, C, D"], [5, "Nêu vai trò của rừng.", "", "", "", "", "", 2, "Rừng điều hoà khí hậu. Rừng là nơi ở của động vật."]] }]), "mau-de-thi.xlsx");
-  return { ACCEPT, crashed, store, picture, pack, keep, readExam, again, readKey, useKey, points, newId, canTranslate, translate, trText, book, save, sample, base, KEYNAME };
+  return { ACCEPT, crashed, store, picture, pack, keep, strips, readExam, again, readKey, useKey, points, newId, canTranslate, translate, trText, book, save, sample, base, KEYNAME };
 })();

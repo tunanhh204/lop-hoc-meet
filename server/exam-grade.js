@@ -89,13 +89,21 @@ function essay(q, key, text, photos = 0) {
   const raw = out.reduce((s, x) => s + x.max * x.f, 0), step = max >= 1 ? 0.25 : 0.05, p = Math.min(max, Math.round(raw / step) * step); return { p: r2(p), ideas: out.map(({ f, soft, old, step, ...x }) => ({ ...x, max: r2(x.max), p: r2(x.max * f), ...(step.length ? { step } : {}) })), look: photos > 0 || out.some(x => x.flip) };
 }
 
+// ---- Bài chụp ảnh đã được AI đọc ----
+// Điểm gợi ý theo nhận xét từng ý của AI, vì AI hiểu cả lời văn và thấy được kết quả sai. Cách so ở trên để đối chiếu: hai bên nói ngược nhau thì nhắc cô xem lại ảnh.
+const LV = { du: 1, phan: 0.5, sai: 0 }, sign = (l, text) => require("crypto").createHash("sha1").update([...(l || []).map(x => x.t), text].join("\u0001")).digest("hex").slice(0, 16); // đáp án hoặc bài làm đổi chữ nào thì nhận xét cũ hết hiệu lực
+function verdict(m, r, max, text) {
+  if (!r.steps || !r.steps.length || r.sig !== sign(m.ideas, text)) return; m.ideas = m.ideas.map((x, i) => { const s = r.steps[i]; if (!s || !s.v) return x; const f = s.v in LV ? LV[s.v] : x.max ? x.p / x.max : 0; return { ...x, p: r2(x.max * f), ai: s.v, why: s.t || "", ...(s.v === "du" && !x.p && [...x.miss, ...(x.step || [])].some(y => /=/.test(y)) || s.v === "sai" && x.p && x.p >= x.max * 0.7 ? { ngo: true } : {}) }; }); // ngo: hai cách so nói ngược nhau
+  const step = max >= 1 ? 0.25 : 0.05; m.p = r2(Math.min(max, Math.round(m.ideas.reduce((t, x) => t + x.p, 0) / step) * step));
+}
+
 // ---- Cả bài ----
-// content: { qs: [{ id, type, pts, text, opts }] }, key: { id: { a, sol, rubric } }, ans: { id: "B" | "ĐS-Đ" | "2,5" | { t, n } }, manual: { id: { p, note } }
+// content: { qs: [{ id, type, pts, text, opts }] }, key: { id: { a, sol, rubric } }, ans: { id: "B" | "ĐS-Đ" | "2,5" | { t, n, r } } (n: số ảnh, r: phần AI đọc từ ảnh), manual: { id: { p, note } }
 function grade(content, key, ans, manual = {}, set = {}) {
   const marks = {}; let auto = 0, hand = 0, wait = 0, max = 0;
   for (const q of content.qs || []) {
     const k = key[q.id] || {}, a = ans[q.id], M = +q.pts || 0, m = { max: M }; max += M;
-    if (q.type === "essay") { const t = a && typeof a === "object" ? a.t || "" : a || "", n = a && typeof a === "object" ? a.n || 0 : 0, h = manual[q.id]; Object.assign(m, essay(q, k, t, n)); m.sug = m.p; if (h && h.p !== undefined && h.p !== null) { m.p = Math.max(0, Math.min(M, +h.p || 0)); m.done = true; } else if (m.empty) { m.p = 0; m.done = true; } else { m.p = null; wait++; } hand += m.p || 0; }
+    if (q.type === "essay") { const t = a && typeof a === "object" ? a.t || "" : a || "", n = a && typeof a === "object" ? a.n || 0 : 0, r = a && a.r, h = manual[q.id], full = r && r.text ? [t, r.text].filter(Boolean).join("\n\n") : t; Object.assign(m, essay(q, k, full, n)); if (r && r.text) verdict(m, r, M, full); m.sug = m.p; if (h && h.p !== undefined && h.p !== null) { m.p = Math.max(0, Math.min(M, +h.p || 0)); m.done = true; } else if (m.empty) { m.p = 0; m.done = true; } else { m.p = null; wait++; } hand += m.p || 0; }
     else {
       const h = manual[q.id]; if (q.type === "mc") { m.ok = !!k.a && a === k.a; m.p = m.ok ? M : 0; } else if (q.type === "short") { m.ok = short(k.a, a); m.p = m.ok ? M : 0; }
       else if (q.type === "tf") { const n = (q.opts || []).length || 4, s = String(a || ""), c = [...String(k.a || "")]; m.each = c.map((x, i) => s[i] === x); const r = m.each.filter(Boolean).length; m.p = !c.length ? 0 : n === 4 && set.tf !== "deu" ? M * TF[r] : M * r / n; m.ok = r === n && c.length > 0; }
@@ -105,4 +113,4 @@ function grade(content, key, ans, manual = {}, set = {}) {
   }
   return { marks, auto: r2(auto), hand: r2(hand), score: r2(auto + hand), max: r2(max), wait };
 }
-module.exports = { VER, grade, essay, short, values, plain, ideas, r2, TF };
+module.exports = { VER, grade, essay, sign, short, values, plain, ideas, r2, TF };

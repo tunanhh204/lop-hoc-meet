@@ -19,6 +19,29 @@ Phần bài thi thêm bốn bảng mới (`server/migrations/004_bai_thi.sql`), 
 
 Phần làm bài trên máy khác thêm một bảng và hai cột (`server/migrations/005_may_lam_bai.sql`), máy chủ tự thêm khi khởi động. Không cần cập nhật extension. Link bài thi đã gửi vẫn chạy. Quay lại bản cũ thì link bài thi tạo bằng bản mới không mở được, phải sao chép lại link.
 
+Phần AI đọc ảnh bài viết tay thêm hai bảng và một cột (`server/migrations/006_doc_anh.sql`), máy chủ tự thêm khi khởi động. Không cần cập nhật extension. Chưa làm mục dưới đây thì phần này tắt, mọi thứ chạy như trước.
+
+## Bật AI đọc ảnh bài viết tay
+
+Làm một lần, khoảng 10 phút. Không cần thẻ ngân hàng.
+
+1. Tạo tài khoản ở `dash.cloudflare.com`, hoặc đăng nhập tài khoản có sẵn. Giữ gói **Workers Free**, đừng nâng lên Workers Paid: ở gói miễn phí, hết lượt thì AI chỉ dừng lại tới 7 giờ sáng hôm sau, không tính tiền.
+2. Tìm mục **Workers AI** → **Use REST API**.
+3. Bấm **Create a Workers AI API Token** → **Create API Token** → **Copy API Token**. Khoá chỉ hiện một lần.
+4. Cùng trang đó có **Account ID**, bấm để chép.
+5. Render → dịch vụ `lop-hoc-meet` → **Environment** → thêm hai biến rồi lưu. Render tự chạy lại.
+
+| Biến | Giá trị |
+| --- | --- |
+| `CLOUDFLARE_ACCOUNT_ID` | Account ID ở bước 4 |
+| `CLOUDFLARE_API_TOKEN` | Khoá ở bước 3. Chỉ dán vào Render, không gửi cho ai, không dán vào chat |
+
+Kiểm tra: mở bài làm có ảnh, thấy nút **AI đọc ảnh** là đã bật. Báo "Khoá hoặc mã tài khoản Cloudflare chưa đúng" thì xem lại hai biến.
+
+Tắt: xoá một trong hai biến. Chữ AI đã đọc vẫn còn, không ảnh nào được gửi thêm. Khoá bị lộ thì xoá khoá đó trên Cloudflare rồi tạo khoá mới.
+
+Cloudflare đổi loại AI thì đặt `AI_MODEL` (đọc thường và so) hoặc `AI_MODEL_KY` (đọc kỹ) thành tên loại mới, không cần sửa mã.
+
 ## Ngay sau khi lên 3.0
 
 - Điều khoản học sinh đã đổi (thêm mục chế độ tập trung) nên **mỗi em phải mở lại link lớp và tích lại một lần**. Cô gửi lại link vào nhóm.

@@ -32,7 +32,7 @@ module.exports = ({ teacherAuth, auth, normCode, cls, classes, push, ev, esc, bo
   } else console.warn("Chưa bật hệ thống đồng ý, thiếu: " + missing.join(", ") + ". Không chụp ảnh học sinh nào.");
 
   const init = () => initing ||= (async () => {
-    for (const f of ["schema.sql", "migrations/003_meet_focus.sql", "migrations/004_bai_thi.sql", "migrations/005_may_lam_bai.sql"]) await pool.query(fs.readFileSync(path.join(__dirname, f), "utf8"));
+    for (const f of ["schema.sql", "migrations/003_meet_focus.sql", "migrations/004_bai_thi.sql", "migrations/005_may_lam_bai.sql", "migrations/006_doc_anh.sql"]) await pool.query(fs.readFileSync(path.join(__dirname, f), "utf8"));
     await pool.query("INSERT INTO terms_versions(content_id,version,content) VALUES($1,$2,$3) ON CONFLICT DO NOTHING", [CONTENT_ID, VERSION, JSON.stringify(filled)]);
     await purge(); E.renewAll().catch(e => console.error("Chấm lại bài cũ:", e.message));
   })().catch(e => { initing = null; throw e; });

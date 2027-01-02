@@ -5,10 +5,10 @@
   "scripts": {
     "start": "node server/server.js",
     "build": "node scripts/dong-goi.js",
-    "test": "npm run test:unit && node test/chay.js auth consent focus exam exam-live",
+    "test": "npm run test:unit && node test/chay.js auth consent focus exam exam-live exam-ai",
     "test:unit": "node --test test/unit.test.js test/phan-mem.test.js test/exam-read.test.js test/exam-tex.test.js test/exam-formula.test.js test/exam-scan.test.js",
     "test:upgrade": "node test/chay.js upgrade",
-    "test:ui": "node test/chay.js ui browser exam-ui",
+    "test:ui": "node test/chay.js ui browser exam-ui exam-ai-ui",
     "test:e2e": "bash test/e2e.sh",
     "test:load": "node test/load.js 30 50 100"
   },

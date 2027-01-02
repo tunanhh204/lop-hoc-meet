@@ -43,6 +43,9 @@
 - Nội dung đề và bài làm hiện bằng chữ thuần, không chạy mã lạ dù file đề có cài sẵn.
 - File đề đọc trong trình duyệt của cô, không gửi cho dịch vụ nào khác. Bộ dịch là của Chrome, Edge, chạy trên máy cô.
 - Mã QR gửi ảnh sống 20 phút và chỉ gửi được vào đúng một câu của đúng một em.
+- **AI đọc ảnh bài viết tay** (chỉ khi đã bật): cô bấm thì ảnh bài làm của em được gửi cho AI của Cloudflare để chép thành chữ, rồi chữ đó, đề và đáp án được gửi thêm một lần để so. Phần mềm không gửi tên em, lớp hay trường; nhưng em viết tên trong ảnh thì AI thấy. Trang làm bài báo cho em biết trước khi gửi ảnh, em không muốn thì gõ bài. Theo tài liệu của Cloudflare, họ không dùng nội dung này để dạy AI.
+- Khoá Cloudflare chỉ nằm trong biến môi trường của Render. Không hiện ra trang, không ghi vào nhật ký. Nhật ký máy chủ chỉ ghi mã lỗi, không ghi bài làm.
+- Chữ trong ảnh không điều khiển được AI chấm: AI được dặn coi đó là bài làm, kết quả chỉ là gợi ý, và cách so công thức sẵn có được dùng để đối chiếu.
 
 ## Thời hạn lưu
 
@@ -55,6 +58,7 @@
 | Nhật ký thao tác, yêu cầu gỡ đã xử lý | 180 ngày |
 | Đề thi, bài làm, điểm | Tới khi cô xoá bài. Lớp bị xoá hoặc em bị xoá khỏi danh sách thì tự xoá sau 30 ngày |
 | Ảnh bài viết tay | 30 ngày |
+| Chữ AI chép từ ảnh, nhận xét của AI | Cùng bài làm |
 | Máy nối thêm để làm bài | 200 ngày kể từ lần dùng cuối |
 | Bằng chứng đồng ý | Giữ, chỉ ghi thêm, có chuỗi băm chống sửa |
 

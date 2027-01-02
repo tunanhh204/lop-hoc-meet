@@ -30,3 +30,8 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
+      # AI đọc ảnh bài viết tay (Cloudflare Workers AI, gói miễn phí). Thiếu một biến thì phần này tắt hẳn.
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false

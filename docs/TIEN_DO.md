@@ -6,6 +6,7 @@ Cập nhật 02/01/2027. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 
 | Nhánh | Là gì |
 | --- | --- |
+| `ai-doc-anh` | AI đọc ảnh bài viết tay. Xong, đã thử bằng AI giả. Chờ chủ dự án cho gộp, rồi dán khoá Cloudflare để thử thật |
 | `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX, đáp án, cách chấm tự luận và thêm quét ảnh đề cùng ngày; 01/01/2027 làm bài trên mọi máy, cô theo dõi trực tiếp). Bản 02/01/2027 đã gộp vào đây: sửa đọc đề Văn (câu dính nhau, chú thích cuối trang, bài đọc trong PDF) và màn hình chấm bài chụp ảnh. Làm tiếp thì tạo nhánh mới từ đây |
 
 ## Bài thi trực tuyến
@@ -32,20 +33,28 @@ Cập nhật 02/01/2027. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 - Em làm bài trên máy khác thì nối bằng mã hoặc cô cho vào, không có ô nhập tên. Người chưa từng vào lớp thì chưa có tên để cô chọn.
 - Quét ảnh không dùng dịch vụ ngoài: không mất phí, không gửi đề của cô đi đâu. Mô hình tự dạy thêm từ bộ PaddleOCR (giấy phép Apache 2.0), ghi công ở `server/lib/quet/1/GIAY_PHEP.txt`.
 
-### Chữ viết tay trong ảnh bài làm: chưa làm, chờ chủ dự án chọn
+### AI đọc ảnh bài viết tay: làm xong, chờ khoá để thử thật
 
-Bộ quét hiện có chỉ học chữ in. Thử trên một ảnh bài làm thật (02/01/2027) thì ra toàn ký hiệu vô nghĩa. Đã tìm hiểu:
+Chủ dự án chọn AI của Cloudflare (Workers AI, gói miễn phí) ngày 02/01/2027. Mã ở `server/exam-ai.js`, `migrations/006_doc_anh.sql` (chỉ thêm), phần "AI đọc ảnh" trong `exam.js`, `exam-grade.js`, `exam-ui.js`, và `strips()` trong `exam-tool.js`.
 
-| Cách | Được | Vướng |
-| --- | --- | --- |
-| AI đọc ảnh của Cloudflare (Workers AI) | Miễn phí mỗi ngày một lượng, ước chừng đủ hơn trăm ảnh; đọc cả chữ lẫn công thức | Ảnh của em phải gửi ra ngoài; chưa biết đọc chữ Việt viết tay tốt tới đâu, phải thử |
-| Google Cloud Vision | Miễn phí 1.000 ảnh mỗi tháng | Phải khai thẻ; ảnh gửi ra ngoài; Google ghi chữ Việt viết tay là "thử nghiệm" |
-| Gemini API | | Điều khoản cấm dùng cho phần mềm mà người dưới 18 tuổi có thể vào. Không dùng |
-| AI có sẵn trong Chrome | Chạy trên máy cô | Không hỗ trợ tiếng Việt, cần máy mạnh |
-| VietOCR dạy thêm chữ viết tay | Chạy trên máy cô, ảnh không đi đâu, miễn phí | Chỉ đọc từng dòng chữ, không đọc công thức. Chưa thử được trên ảnh thật |
-| Em gõ thêm kết quả từng ý dưới ảnh | Chắc chắn, không cần đọc ảnh | Em phải gõ thêm vài con số |
+**Đã chốt cách làm:**
+- Chưa có khoá trên Render thì tắt hẳn: không nút, không dòng báo, không gửi gì.
+- Chỉ gửi khi cô bấm, và chỉ ảnh bài em đã nộp. Không gửi tên em.
+- Lúc đọc ảnh, AI **không được thấy đề và đáp án**, để không "đọc" ra đúng số của đáp án khi em viết sai. So với đáp án là lần hỏi thứ hai, chỉ gửi chữ.
+- AI chỉ gợi ý. Bài có ảnh không bao giờ được chốt hàng loạt.
+- Em phải thấy dòng báo trước khi gửi ảnh. Ảnh cũ chưa có dòng báo thì hỏi cô trước.
 
-Làm cách nào gửi ảnh ra ngoài thì trang làm bài phải ghi cho em biết. Chữ máy đọc được phải hiện cạnh ảnh để cô so, không tự chốt điểm.
+**Chưa biết, phải thử trên ảnh thật:** AI đọc chữ Việt viết tay đúng tới đâu. Nơi viết mã không vào được Cloudflare nên mới thử bằng AI giả. Số ảnh đọc được mỗi ngày (khoảng 100 đến 150 với loại nhẹ, khoảng 30 với loại đọc kỹ) là ước tính theo bảng giá. Loại đọc kỹ (Qwen 3.8) có trong gói miễn phí hay không thì Cloudflare không ghi rõ; không có thì trang báo cho cô.
+
+Các cách khác đã xem và không dùng:
+
+| Cách | Vì sao không |
+| --- | --- |
+| Google Cloud Vision | Phải khai thẻ; Google ghi chữ Việt viết tay là "thử nghiệm" |
+| Gemini API | Điều khoản cấm dùng cho phần mềm mà người dưới 18 tuổi có thể vào |
+| AI có sẵn trong Chrome | Không hỗ trợ tiếng Việt, cần máy mạnh |
+| VietOCR chạy trên máy cô | Chỉ đọc từng dòng chữ, không đọc công thức. Chưa thử được trên ảnh thật |
+| Em gõ thêm kết quả từng ý dưới ảnh | Vẫn làm được nếu AI đọc kém: chắc chắn, nhưng em phải gõ thêm |
 
 ### Còn lại, theo thứ tự
 
@@ -61,7 +70,7 @@ Làm cách nào gửi ảnh ra ngoài thì trang làm bài phải ghi cho em bi�
 
 ### Chưa làm được
 
-- Đọc chữ viết tay trong ảnh. Bảng số liệu trong ảnh: giữ thành hình. Hình vẽ bằng TikZ trong LaTeX: trang báo đúng câu để cô dán hình vào.
+- Bảng số liệu trong ảnh đề: giữ thành hình. Hình vẽ bằng TikZ trong LaTeX: trang báo đúng câu để cô dán hình vào.
 - Chấm tự luận bằng AI: chưa làm, vì cần khoá API riêng và phải gửi bài của học sinh ra ngoài.
 - Máy không hiểu lập luận. Bài chứng minh hình học chỉ so được các quan hệ và từ khoá, cô vẫn phải đọc.
 
