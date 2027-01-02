@@ -6,6 +6,7 @@
 - **AI chép số đúng thay cho số em viết sai.** Thử thật: em ghi "= 38%", AI thấy cả phép tính thì tự tính rồi chép thành "= 36%" và cho đủ điểm. Giờ máy cắt riêng phần sau mỗi dấu bằng cho AI đọc thêm một lần. Hai lần ra hai số khác nhau thì máy lấy số đọc riêng, và hiện đúng mẩu ảnh đó ở ô **Cô nhìn kỹ chỗ này**.
 - AI nói "đủ" mà số đọc riêng khác đáp án thì ý đó ghi "cô xem ảnh" và không được gợi ý trọn điểm.
 - Máy soát được mấy kết quả thì nói mấy. Không soát được thì có dòng nhắc cô nhìn kỹ.
+- **Em tính sai một bước mà máy vẫn gợi ý trọn điểm** (bài gõ chữ cũng bị). Đáp án "N = 50, 6+5 = 11", em ghi "N = 50, 6+5 = 13" thì trước đây máy coi là thiếu bước nên không trừ. Giờ ghi phép tính đó mà ra số khác thì ý đó không được trọn điểm; chỉ không ghi bước thì vẫn không trừ. Bài cũ được tính lại điểm gợi ý, điểm cô đã chốt giữ nguyên.
 - **Trang của cô không tự nối lại sau khi máy chủ khởi động lại.** Trang ghi "Mất kết nối, đang nối lại…" mãi, danh sách em đứng yên tới khi cô tải lại trang. Giờ tự nối lại được.
 
 ### Đổi

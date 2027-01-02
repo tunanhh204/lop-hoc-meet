@@ -1,6 +1,6 @@
 // Chấm bài. Trắc nghiệm, đúng sai, trả lời ngắn: máy chấm ngay. Tự luận: so từng ý trong đáp án với bài làm rồi GỢI Ý điểm, cô là người chốt.
 const F = require("./exam-formula"); // đọc và so công thức theo nghĩa
-const VER = 2; // tăng lên 1 khi đổi cách chấm: bài cũ sẽ được chấm lại, điểm cô đã chốt giữ nguyên
+const VER = 3; // tăng lên 1 khi đổi cách chấm: bài cũ sẽ được chấm lại, điểm cô đã chốt giữ nguyên
 const TF = [0, 0.1, 0.25, 0.5, 1]; // câu đúng sai 4 ý theo cách tính của Bộ GD&ĐT từ 2025: đúng 1, 2, 3, 4 ý được 10%, 25%, 50%, 100% điểm câu
 const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 
@@ -53,7 +53,7 @@ function maths(q, list, text) {
   try {
     const clean = t => t.replace(/[(\[]\s*\d(?:[.,]\d+)?\s*(?:điểm|đ)\s*[)\]]|(?<=\s)0[.,]\d+\s*(?:điểm|đ)(?!\p{L})/giu, " "), Q = F.read(q.text), K = list.map(x => F.read(clean(x.t))), known = F.known([Q, ...K]), de = F.facts(Q), mine = F.read(text, known), me = F.facts(mine), asked = new Set(toks(q.text)), N = K.map(k => F.needs(k, de)), all = N.flat();
     const o = { known, quiz: de.ids, asked: new Set(de.ex.map(v => v.s)), said: new Set(de.rels.map(F.relKey)), pairs: new Set(all.filter(x => x.tup).flatMap(x => x.l.map(y => y.L.id))) }, main = all.some(x => !x.opt && !x.calc);
-    N.forEach((n, i) => n.forEach(x => { if (main && x.calc && !x.opt) { x.opt = true; x.w = 0.6; } if (x.t !== "val" || x.opt || x.R.num) return; const y = N.slice(0, i).flat().find(z => z.t === "val" && z.L.id === x.L.id && z.R.s !== x.R.s && F.same(z.R, x.R)); if (y) { x.not = y.R.s; if (list[i].auto) { x.opt = true; x.w = 0.6; } } })); // phép tính, hoặc viết lại kết quả của ý trước dưới dạng khác: là bước
+    N.forEach((n, i) => n.forEach(x => { if (main && x.calc && !x.opt && !F.sai(x, me)) { x.opt = true; x.w = 0.6; } if (x.t !== "val" || x.opt || x.R.num) return; const y = N.slice(0, i).flat().find(z => z.t === "val" && z.L.id === x.L.id && z.R.s !== x.R.s && F.same(z.R, x.R)); if (y) { x.not = y.R.s; if (list[i].auto) { x.opt = true; x.w = 0.6; } } })); // phép tính, hoặc viết lại kết quả của ý trước dưới dạng khác: là bước. Em ghi phép tính đó mà ra số khác thì vẫn tính là sai
     const own = l => [...new Set(l.flatMap(r => [...r.names]))].filter(x => /^[a-zA-Z]$/.test(x)), ta = own([F.read(text)]), da = own(K).filter(x => !Q.names.has(x) && !ta.includes(x)), la = ta.filter(x => !known.has(x)), ren = new Map(la.slice(0, 4).map((x, i) => [x, da[i]]).filter(x => x[1])), me2 = ren.size ? F.facts(F.read(text, Object.assign(new Set(known), { subs: known.subs, ren }))) : null; // em đặt ẩn là a, b còn đáp án là x, y
     return K.map((k, i) => {
       const n = N[i], miss = [], step = [], old = n.every(x => x.given); if (!n.length) return null; let w = 0, g = 0, rw = 0, rg = 0; const thu = m => n.map(x => { const l = []; return [F.got(x, m, l, o), l]; }), sum = l => l.reduce((s, x, j) => s + x[0] * n[j].w, 0); let G1 = thu(me); if (me2) { const z = thu(me2); if (sum(z) > sum(G1)) G1 = z; }

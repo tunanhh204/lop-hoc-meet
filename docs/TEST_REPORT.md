@@ -6,7 +6,7 @@ Ngày 25/12/2026. Môi trường: Linux, Chrome for Testing 159, Brave 1.102.72 
 
 | Bộ thử | Kết quả |
 | --- | --- |
-| Hàm lõi, đọc đề, chấm, quét ảnh (`test:unit`), thêm 2 bài | 72/72 |
+| Hàm lõi, đọc đề, chấm, quét ảnh (`test:unit`), thêm 3 bài | 73/73 |
 | AI đọc ảnh, API (`exam-ai`), thêm 1 bài | 14/14 |
 | AI đọc ảnh trên trình duyệt (`exam-ai-ui`), thêm 2 bài | 7/7 |
 | Trang của cô, trang vào lớp (`ui`, `browser`), thêm 1 bài | 28/28 |

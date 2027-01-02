@@ -7,7 +7,7 @@ Cập nhật 02/01/2027. Ai làm tiếp thì đọc [CLAUDE.md](../CLAUDE.md) tr
 | Nhánh | Là gì |
 | --- | --- |
 | `main` | Bản đang chạy trên Render: 3.0.0, trang tải phần mềm máy tính 0.2.1, và **bài thi trực tuyến** (deploy 30/12/2026, sửa phần đọc đề LaTeX, đáp án, cách chấm tự luận và thêm quét ảnh đề cùng ngày; 01/01/2027 làm bài trên mọi máy, cô theo dõi trực tiếp). Bản 02/01/2027 đã gộp vào đây: sửa đọc đề Văn (câu dính nhau, chú thích cuối trang, bài đọc trong PDF) và màn hình chấm bài chụp ảnh; AI đọc ảnh bài viết tay (đã deploy và bật 02/01/2027). Làm tiếp thì tạo nhánh mới từ đây |
-| `sau-khi-bat-ai` | Tách từ `main`, **chờ chủ dự án cho gộp và deploy**: đọc riêng từng kết quả để AI không sửa hộ số em tính sai; trang của cô tự nối lại sau khi máy chủ khởi động lại. Chưa thử phần đọc riêng này với AI thật trên trang thật |
+| `sau-khi-bat-ai` | Tách từ `main`, **chờ chủ dự án cho gộp và deploy**: đọc riêng từng kết quả để AI không sửa hộ số em tính sai; em tính sai một bước thì không gợi ý trọn điểm (`VER` lên 3, bài cũ được tính lại điểm gợi ý); trang của cô tự nối lại sau khi máy chủ khởi động lại. Chưa thử phần đọc riêng này với AI thật trên trang thật |
 
 ## Bài thi trực tuyến
 
