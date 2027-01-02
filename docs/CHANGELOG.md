@@ -1,5 +1,14 @@
 # Thay đổi
 
+## Điểm gợi ý câu tự luận sát hơn khi em tính sai (02/01/2027)
+
+Áp dụng cho cả bài gõ chữ và bài chụp ảnh. Bài cũ được tính lại điểm gợi ý, điểm cô đã chốt giữ nguyên.
+
+### Sửa
+- **Câu trả lời bị coi là bước phụ.** Đáp án ghi "Số bạn đạt chỉ tiêu là: 6+5 = 11 (học sinh)" thì 11 là câu trả lời, trước đây máy chỉ chia cho 0,06 điểm. Giờ ý nào nêu tên rồi ra một con số, mà số đó không dùng lại ở phía sau, thì tính như một kết quả.
+- **Kết quả viết xuống dòng dưới bị bỏ qua.** Em ghi "18/50 · 100%" rồi xuống dòng "= 38%" thì trước đây máy thấy phép tính có giá trị đúng nên cho đủ điểm.
+- **Con số đúng nằm tình cờ ở chỗ khác.** Em ghi "18 : 50 = 38%", câu sau có "36 bạn" thì trước đây máy tưởng em có ghi 36%.
+
 ## AI không sửa hộ số em tính sai; trang theo dõi tự nối lại (02/01/2027)
 
 ### Sửa

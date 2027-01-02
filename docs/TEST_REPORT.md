@@ -2,6 +2,20 @@
 
 Ngày 25/12/2026. Môi trường: Linux, Chrome for Testing 159, Brave 1.102.72 (nhân Chromium 160), Node 22, PostgreSQL 16.
 
+## Điểm gợi ý khi em tính sai (02/01/2027)
+
+| Bộ thử | Kết quả |
+| --- | --- |
+| Hàm lõi, đọc đề, chấm, quét ảnh (`test:unit`), thêm 2 bài | 75/75 |
+| Bài thi API, nối máy, AI đọc ảnh (`exam`, `exam-live`, `exam-ai`) | 44/44 |
+| Bài thi, AI đọc ảnh trên trình duyệt (`exam-ui`, `exam-ai-ui`) | 26/26 |
+| Nâng cấp từ bản cũ (`upgrade`) | 6/6 |
+
+Làm thêm bằng tay:
+- **1.236 lời giải** trong 142 file đề mẫu, chấm bằng cách cũ và cách mới. Chép đúng lời giải thì vẫn đủ điểm như cũ (1.236/1.236 với LaTeX, 1.230/1.236 khi gõ thẳng). Chép đề, chép lời giải câu khác, đổi số: gần như không đổi.
+- Các câu Toán 9, Lý, Hoá đã dựng từ trước: không câu nào đổi điểm.
+- Dựng lại đúng hai câu của lần thử AI thật: câu 1 từ 0,75 xuống 0,5; câu 2 giữ 0,25, hết chỗ cho nhầm điểm.
+
 ## Đọc riêng từng kết quả; trang của cô tự nối lại (02/01/2027)
 
 | Bộ thử | Kết quả |
@@ -21,7 +35,7 @@ Làm thêm bằng tay:
 - Cố ý phá 4 chỗ (trang chỉ có một hai kết quả, đưa cả phép tính đi, im lặng khi không cắt được, tin số AI chép cả dòng): lần nào bài thử cũng báo hỏng.
 - Bài thử "máy chủ trả lời lỗi 503 lúc khởi động lại" chạy trên trang cũ thì trượt, trên trang mới thì đạt. Lỗi này gặp thật trên trang đang chạy.
 
-**Chưa thử với AI thật:** phần đọc riêng mới chạy với AI giả. Trước khi viết, đã đưa từng mẩu cắt tay cho AI thật đọc: đúng cả.
+**Thử với AI thật** sau khi deploy: ảnh có hai số sai thì bắt được cả hai; trang chữ viết tay giả có 10 phép tính thì kết luận đúng cả 10, không báo oan. Chi tiết ở [TIEN_DO](TIEN_DO.md).
 
 ## AI đọc ảnh bài viết tay (02/01/2027)
 
